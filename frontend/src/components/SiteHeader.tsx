@@ -77,39 +77,64 @@ export function SiteHeader({ activePage, onNavigate }: SiteHeaderProps) {
           </button>
           <button
             onClick={() => setMenuOpen((v) => !v)}
-            className="md:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition"
+            className="md:hidden relative w-9 h-9 rounded-xl text-slate-600 hover:bg-slate-100 transition flex items-center justify-center"
             aria-label="Toggle menu"
+            aria-expanded={menuOpen}
           >
-            {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            <Menu
+              className={`w-5 h-5 absolute transition-all duration-200 ease-out ${
+                menuOpen ? 'opacity-0 rotate-90 scale-75' : 'opacity-100 rotate-0 scale-100'
+              }`}
+            />
+            <X
+              className={`w-5 h-5 absolute transition-all duration-200 ease-out ${
+                menuOpen ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 -rotate-90 scale-75'
+              }`}
+            />
           </button>
         </div>
       </div>
 
-      {/* Mobile menu */}
-      {menuOpen && (
-        <div className="md:hidden border-t border-slate-100 bg-white px-4 py-3 space-y-1 shadow-lg">
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => go(item.id)}
-              className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold transition ${
-                activePage === item.id
-                  ? 'bg-[#004B8D]/10 text-[#004B8D]'
-                  : 'text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-          <button
-            onClick={() => go('planner')}
-            className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#004B8D] text-white py-2.5 text-sm font-bold"
+      {/* Mobile menu with smooth slide + fade collapse */}
+      <div
+        aria-hidden={!menuOpen}
+        className={`md:hidden grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+          menuOpen
+            ? 'grid-rows-[1fr] opacity-100'
+            : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+        }`}
+      >
+        <div className="overflow-hidden">
+          <div
+            className={`border-t border-slate-100 bg-white px-4 py-3 space-y-1 shadow-lg transition-transform duration-300 ease-out ${
+              menuOpen ? 'translate-y-0' : '-translate-y-2'
+            }`}
           >
-            Try This App
-            <ArrowRight className="w-4 h-4" />
-          </button>
+            {NAV_ITEMS.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => go(item.id)}
+                tabIndex={menuOpen ? 0 : -1}
+                className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold transition ${
+                  activePage === item.id
+                    ? 'bg-[#004B8D]/10 text-[#004B8D]'
+                    : 'text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+            <button
+              onClick={() => go('planner')}
+              tabIndex={menuOpen ? 0 : -1}
+              className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#004B8D] text-white py-2.5 text-sm font-bold"
+            >
+              Try This App
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
-      )}
+      </div>
     </header>
   );
 }

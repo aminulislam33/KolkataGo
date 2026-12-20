@@ -246,7 +246,7 @@ export function SearchPanel({
 
   return (
     <aside
-      className={`fixed inset-x-0 bottom-0 z-30 w-full rounded-t-3xl md:rounded-2xl md:inset-x-auto md:top-4 md:left-4 md:bottom-4 md:w-[392px] flex flex-col bg-white/96 backdrop-blur-md border border-slate-200/90 shadow-[0_-10px_35px_rgba(15,23,42,0.14)] md:shadow-float overflow-hidden pointer-events-auto pb-safe md:pb-0 transition-[max-height] duration-250 ease-out ${
+      className={`fixed inset-x-0 bottom-0 z-30 w-full rounded-t-3xl md:rounded-2xl md:inset-x-auto md:top-4 md:left-4 md:bottom-4 md:w-[392px] flex flex-col bg-white border border-slate-200/90 shadow-[0_-10px_35px_rgba(15,23,42,0.14)] md:shadow-float overflow-hidden pointer-events-auto pb-safe md:pb-0 transition-[max-height] duration-250 ease-out ${
         sheetState === 'peek'
           ? 'max-h-[172px] md:max-h-none'
           : sheetState === 'full'

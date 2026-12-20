@@ -22,7 +22,7 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
           />
         </picture>
         {/* Soft sky gradient matching the artwork sky so text pops crisply */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#F7F9FC]/96 sm:from-[#F7F9FC] via-[#F7F9FC]/72 via-[42%] sm:via-[52%] to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#F7F9FC]/95 sm:from-[#F7F9FC] via-[#F7F9FC]/70 via-[42%] sm:via-[52%] to-transparent" />
         {/* Very subtle left/right edge vignette for large screens */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 sm:h-16 bg-gradient-to-t from-[#F6F9FC]/35 sm:from-[#F6F9FC]/45 to-transparent" />
 

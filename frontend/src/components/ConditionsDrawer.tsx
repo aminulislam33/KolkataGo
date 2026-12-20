@@ -29,7 +29,7 @@ export function ConditionsDrawer({
   onOpenReportModal,
 }: ConditionsDrawerProps) {
   return (
-    <div className="fixed inset-x-3 top-14 bottom-3 md:left-auto md:top-16 md:right-4 md:bottom-4 z-40 md:w-[360px] flex flex-col rounded-2xl bg-white/96 backdrop-blur-md border border-slate-200 shadow-float overflow-hidden pb-safe md:pb-0">
+    <div className="fixed inset-x-3 top-14 bottom-3 md:left-auto md:top-16 md:right-4 md:bottom-4 z-40 md:w-[360px] flex flex-col rounded-2xl bg-white border border-slate-200 shadow-float overflow-hidden pb-safe md:pb-0">
       <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-100">
         <div>
           <h2 className="text-sm font-bold text-slate-900">Live Traffic & Advisories</h2>

@@ -102,20 +102,76 @@ export function SearchPanel({
   const [geocodeMsg, setGeocodeMsg] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'list' | 'detail'>('list');
   const [sheetState, setSheetState] = useState<'peek' | 'half' | 'full'>('half');
+  const [sheetHeightPx, setSheetHeightPx] = useState<number | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
+  const sheetRef = useRef<HTMLElement | null>(null);
+  const dragStartRef = useRef<{ y: number; height: number } | null>(null);
   const sheetExpanded = sheetState !== 'peek';
   const searchTimerRef = useRef<number | null>(null);
   const geocodeAbortRef = useRef<AbortController | null>(null);
 
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  function applySheetPreset(preset: 'peek' | 'half' | 'full') {
+    setSheetHeightPx(null);
+    setSheetState(preset);
+  }
+
+  function handleSheetPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    if (!isMobile) return;
+    // Ignore drags that begin on one of the Map / Split / Full buttons.
+    if ((e.target as HTMLElement).closest('button')) return;
+    const rect = sheetRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragStartRef.current = { y: e.clientY, height: rect.height };
+    setIsDragging(true);
+  }
+
+  function handleSheetPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (!dragStartRef.current) return;
+    const deltaY = dragStartRef.current.y - e.clientY;
+    const minH = 140;
+    const maxH = Math.round(window.innerHeight * 0.9);
+    const nextH = Math.max(minH, Math.min(maxH, Math.round(dragStartRef.current.height + deltaY)));
+    setSheetHeightPx(nextH);
+
+    // Update active button indicator & compact header state live as the user slides freely.
+    const ratio = nextH / window.innerHeight;
+    if (nextH < 210) setSheetState('peek');
+    else if (ratio > 0.72) setSheetState('full');
+    else setSheetState('half');
+  }
+
+  function handleSheetPointerEnd(e: React.PointerEvent<HTMLDivElement>) {
+    if (!dragStartRef.current) return;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    dragStartRef.current = null;
+    setIsDragging(false);
+  }
+
   // Auto-collapse mobile sheet when picking a pin on the map so the map is unobstructed.
   useEffect(() => {
     if (pickMode === 'origin' || pickMode === 'destination') {
-      setSheetState('peek');
+      applySheetPreset('peek');
     }
   }, [pickMode]);
 
   // Open mobile sheet to split view when routes load so the map polyline stays visible above the cards.
   useEffect(() => {
     if (loadingRoutes || routes.length > 0) {
+      setSheetHeightPx(null);
       setSheetState((cur) => (cur === 'peek' ? 'half' : cur === 'full' ? 'half' : cur));
     }
   }, [loadingRoutes, routes.length]);
@@ -246,28 +302,40 @@ export function SearchPanel({
 
   return (
     <aside
-      className={`fixed inset-x-0 bottom-0 z-30 w-full rounded-t-3xl md:rounded-2xl md:inset-x-auto md:top-4 md:left-4 md:bottom-4 md:w-[392px] flex flex-col bg-white border border-slate-200/90 shadow-[0_-10px_35px_rgba(15,23,42,0.14)] md:shadow-float overflow-hidden pointer-events-auto pb-safe md:pb-0 transition-[max-height] duration-250 ease-out ${
-        sheetState === 'peek'
-          ? 'max-h-[172px] md:max-h-none'
+      ref={sheetRef}
+      style={
+        isMobile && sheetHeightPx !== null
+          ? { height: `${sheetHeightPx}px`, maxHeight: '90dvh' }
+          : undefined
+      }
+      className={`fixed inset-x-0 bottom-0 z-30 w-full rounded-t-3xl md:rounded-2xl md:inset-x-auto md:top-4 md:left-4 md:bottom-4 md:w-[392px] flex flex-col bg-white border border-slate-200/90 shadow-[0_-10px_35px_rgba(15,23,42,0.14)] md:shadow-float overflow-hidden pointer-events-auto pb-safe md:pb-0 ${
+        isDragging ? '' : 'transition-[height,max-height] duration-200 ease-out'
+      } ${
+        sheetHeightPx !== null && isMobile
+          ? ''
+          : sheetState === 'peek'
+          ? 'h-[172px] md:h-auto max-h-[172px] md:max-h-none'
           : sheetState === 'full'
-          ? 'max-h-[85dvh] md:max-h-none'
-          : 'max-h-[54dvh] md:max-h-none'
+          ? 'h-[85dvh] md:h-auto max-h-[85dvh] md:max-h-none'
+          : 'h-[54dvh] md:h-auto max-h-[54dvh] md:max-h-none'
       }`}
     >
-      {/* Mobile sheet controls: always keeps the map accessible */}
-      <div className="md:hidden px-4 pt-2 pb-1.5 flex items-center justify-between border-b border-slate-100/80 shrink-0">
-        <button
-          type="button"
-          onClick={() => setSheetState((s) => (s === 'peek' ? 'half' : s === 'half' ? 'full' : 'peek'))}
-          className="flex items-center gap-2 py-0.5 text-left"
-          aria-label="Cycle panel height"
-        >
-          <span className="w-8 h-1 rounded-full bg-slate-300" />
-        </button>
-        <div className="inline-flex rounded-full bg-slate-100 p-0.5 text-[10px] font-bold">
+      {/* Mobile sheet controls: slide up/down freely OR tap Map / Split / Full */}
+      <div
+        onPointerDown={handleSheetPointerDown}
+        onPointerMove={handleSheetPointerMove}
+        onPointerUp={handleSheetPointerEnd}
+        onPointerCancel={handleSheetPointerEnd}
+        className="md:hidden px-4 pt-2 pb-1.5 flex items-center justify-between border-b border-slate-100/80 shrink-0 touch-none select-none cursor-grab active:cursor-grabbing"
+      >
+        <div className="flex-1 flex items-center gap-2 py-1 pr-2">
+          <span className="w-10 h-1.5 rounded-full bg-slate-300" />
+          <span className="text-[10px] font-semibold text-slate-400">Drag</span>
+        </div>
+        <div className="inline-flex rounded-full bg-slate-100 p-0.5 text-[10px] font-bold shrink-0">
           <button
             type="button"
-            onClick={() => setSheetState('peek')}
+            onClick={() => applySheetPreset('peek')}
             className={`px-2.5 py-1 rounded-full transition ${
               sheetState === 'peek' ? 'bg-white text-[#004B8D] shadow-sm' : 'text-slate-500'
             }`}
@@ -276,7 +344,7 @@ export function SearchPanel({
           </button>
           <button
             type="button"
-            onClick={() => setSheetState('half')}
+            onClick={() => applySheetPreset('half')}
             className={`px-2.5 py-1 rounded-full transition ${
               sheetState === 'half' ? 'bg-white text-[#004B8D] shadow-sm' : 'text-slate-500'
             }`}
@@ -285,7 +353,7 @@ export function SearchPanel({
           </button>
           <button
             type="button"
-            onClick={() => setSheetState('full')}
+            onClick={() => applySheetPreset('full')}
             className={`px-2.5 py-1 rounded-full transition ${
               sheetState === 'full' ? 'bg-white text-[#004B8D] shadow-sm' : 'text-slate-500'
             }`}
@@ -360,7 +428,7 @@ export function SearchPanel({
                 value={originText}
                 onFocus={() => {
                   setActiveField('origin');
-                  setSheetState('full');
+                  applySheetPreset('full');
                 }}
                 onChange={(e) => setOriginText(e.target.value)}
                 onKeyDown={(e) => {
@@ -401,7 +469,7 @@ export function SearchPanel({
                 value={destText}
                 onFocus={() => {
                   setActiveField('destination');
-                  setSheetState('full');
+                  applySheetPreset('full');
                 }}
                 onChange={(e) => setDestText(e.target.value)}
                 onKeyDown={(e) => {

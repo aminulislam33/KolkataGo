@@ -1,0 +1,47 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kolkata-go-backend
+    restart: unless-stopped
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8080"
+      NETWORK_PATH: "/app/static/kolkata_network.json"
+      DATABASE_PATH: "/app/db/transit.db"
+    volumes:
+      - sqlite_data:/app/db
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD-SHELL", "grep -q '' /proc/1/cmdline || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_BASE: "/api"
+        VITE_CARTO_API_KEY: "${VITE_CARTO_API_KEY:-}"
+    container_name: kolkata-go-web
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: "${SITE_ADDRESS:-:80}"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+
+volumes:
+  sqlite_data:
+  caddy_data:
+  caddy_config:

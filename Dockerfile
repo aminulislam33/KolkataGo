@@ -26,15 +26,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-RUN mkdir -p /app/data
+RUN mkdir -p /app/static /app/db
 
 COPY --from=builder /src/backend/target/release/kolkata-transit-backend /app/kolkata-transit-backend
-COPY data/kolkata_network.json /app/data/kolkata_network.json
+COPY data/kolkata_network.json /app/static/kolkata_network.json
 
 ENV HOST=0.0.0.0
 ENV PORT=8080
-ENV NETWORK_PATH=/app/data/kolkata_network.json
-ENV DATABASE_PATH=/app/data/transit.db
+ENV NETWORK_PATH=/app/static/kolkata_network.json
+ENV DATABASE_PATH=/app/db/transit.db
 
 EXPOSE 8080
 

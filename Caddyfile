@@ -1,0 +1,17 @@
+{$SITE_ADDRESS::80} {
+    encode zstd gzip
+
+    # Reverse-proxy API requests (including unbuffered SSE /api/events)
+    handle /api/* {
+        reverse_proxy backend:8080 {
+            flush_interval -1
+        }
+    }
+
+    # Serve static Vite frontend with SPA fallback
+    handle {
+        root * /srv
+        try_files {path} /index.html
+        file_server
+    }
+}

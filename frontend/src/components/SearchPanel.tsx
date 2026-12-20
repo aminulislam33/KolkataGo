@@ -101,21 +101,22 @@ export function SearchPanel({
   const [geocoding, setGeocoding] = useState(false);
   const [geocodeMsg, setGeocodeMsg] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'list' | 'detail'>('list');
-  const [sheetExpanded, setSheetExpanded] = useState(true);
+  const [sheetState, setSheetState] = useState<'peek' | 'half' | 'full'>('half');
+  const sheetExpanded = sheetState !== 'peek';
   const searchTimerRef = useRef<number | null>(null);
   const geocodeAbortRef = useRef<AbortController | null>(null);
 
   // Auto-collapse mobile sheet when picking a pin on the map so the map is unobstructed.
   useEffect(() => {
     if (pickMode === 'origin' || pickMode === 'destination') {
-      setSheetExpanded(false);
+      setSheetState('peek');
     }
   }, [pickMode]);
 
-  // Auto-expand mobile sheet when fresh routes load or user starts loading.
+  // Open mobile sheet to split view when routes load so the map polyline stays visible above the cards.
   useEffect(() => {
     if (loadingRoutes || routes.length > 0) {
-      setSheetExpanded(true);
+      setSheetState((cur) => (cur === 'peek' ? 'half' : cur === 'full' ? 'half' : cur));
     }
   }, [loadingRoutes, routes.length]);
 
@@ -246,24 +247,56 @@ export function SearchPanel({
   return (
     <aside
       className={`fixed inset-x-0 bottom-0 z-30 w-full rounded-t-3xl md:rounded-2xl md:inset-x-auto md:top-4 md:left-4 md:bottom-4 md:w-[392px] flex flex-col bg-white/96 backdrop-blur-md border border-slate-200/90 shadow-[0_-10px_35px_rgba(15,23,42,0.14)] md:shadow-float overflow-hidden pointer-events-auto pb-safe md:pb-0 transition-[max-height] duration-250 ease-out ${
-        sheetExpanded ? 'max-h-[78dvh] md:max-h-none' : 'max-h-[212px] md:max-h-none'
+        sheetState === 'peek'
+          ? 'max-h-[172px] md:max-h-none'
+          : sheetState === 'full'
+          ? 'max-h-[85dvh] md:max-h-none'
+          : 'max-h-[54dvh] md:max-h-none'
       }`}
     >
-      {/* Mobile drag / collapse handle */}
-      <button
-        type="button"
-        onClick={() => setSheetExpanded((v) => !v)}
-        className="md:hidden w-full pt-2.5 pb-1 flex flex-col items-center gap-1 shrink-0 active:bg-slate-50"
-        aria-label={sheetExpanded ? 'Collapse panel to view map' : 'Expand planner panel'}
-      >
-        <span className="w-10 h-1 rounded-full bg-slate-300" />
-        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-          {sheetExpanded ? 'Tap to show map' : 'Tap to show routes & options'}
-        </span>
-      </button>
+      {/* Mobile sheet controls: always keeps the map accessible */}
+      <div className="md:hidden px-4 pt-2 pb-1.5 flex items-center justify-between border-b border-slate-100/80 shrink-0">
+        <button
+          type="button"
+          onClick={() => setSheetState((s) => (s === 'peek' ? 'half' : s === 'half' ? 'full' : 'peek'))}
+          className="flex items-center gap-2 py-0.5 text-left"
+          aria-label="Cycle panel height"
+        >
+          <span className="w-8 h-1 rounded-full bg-slate-300" />
+        </button>
+        <div className="inline-flex rounded-full bg-slate-100 p-0.5 text-[10px] font-bold">
+          <button
+            type="button"
+            onClick={() => setSheetState('peek')}
+            className={`px-2.5 py-1 rounded-full transition ${
+              sheetState === 'peek' ? 'bg-white text-[#004B8D] shadow-sm' : 'text-slate-500'
+            }`}
+          >
+            Map
+          </button>
+          <button
+            type="button"
+            onClick={() => setSheetState('half')}
+            className={`px-2.5 py-1 rounded-full transition ${
+              sheetState === 'half' ? 'bg-white text-[#004B8D] shadow-sm' : 'text-slate-500'
+            }`}
+          >
+            Split
+          </button>
+          <button
+            type="button"
+            onClick={() => setSheetState('full')}
+            className={`px-2.5 py-1 rounded-full transition ${
+              sheetState === 'full' ? 'bg-white text-[#004B8D] shadow-sm' : 'text-slate-500'
+            }`}
+          >
+            Full
+          </button>
+        </div>
+      </div>
 
-      {/* Brand header */}
-      <div className="px-4 pt-2 md:pt-3.5 pb-2.5 flex items-center justify-between border-b border-slate-100 shrink-0">
+      {/* Brand header (hidden in compact mobile Map peek mode so inputs stay visible) */}
+      <div className={`px-4 pt-2 md:pt-3.5 pb-2.5 items-center justify-between border-b border-slate-100 shrink-0 ${sheetState === 'peek' ? 'hidden md:flex' : 'flex'}`}>
         <div className="flex items-center gap-2.5">
           <button
             onClick={onBackHome}
@@ -317,7 +350,7 @@ export function SearchPanel({
       </div>
 
       {/* Minimal-input origin/destination card */}
-      <div className="px-4 pt-3 pb-3 space-y-2.5 border-b border-slate-100 relative">
+      <div className="px-4 pt-2.5 md:pt-3 pb-2.5 md:pb-3 space-y-2 md:space-y-2.5 border-b border-slate-100 relative">
         <div className="flex items-center gap-2">
           <div className="flex-1 space-y-2">
             {/* Origin input */}
@@ -327,7 +360,7 @@ export function SearchPanel({
                 value={originText}
                 onFocus={() => {
                   setActiveField('origin');
-                  setSheetExpanded(true);
+                  setSheetState('full');
                 }}
                 onChange={(e) => setOriginText(e.target.value)}
                 onKeyDown={(e) => {
@@ -368,7 +401,7 @@ export function SearchPanel({
                 value={destText}
                 onFocus={() => {
                   setActiveField('destination');
-                  setSheetExpanded(true);
+                  setSheetState('full');
                 }}
                 onChange={(e) => setDestText(e.target.value)}
                 onKeyDown={(e) => {

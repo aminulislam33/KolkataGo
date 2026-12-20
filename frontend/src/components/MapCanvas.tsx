@@ -294,10 +294,13 @@ export function MapCanvas({
 
     if (bounds.isValid() && lastFitRouteRef.current !== selected.id) {
       lastFitRouteRef.current = selected.id;
+      const isMobile = window.innerWidth < 768;
       map.fitBounds(bounds, {
-        paddingTopLeft: [420, 90],
-        paddingBottomRight: [60, 60],
-        maxZoom: 15,
+        paddingTopLeft: isMobile ? [24, 68] : [420, 90],
+        paddingBottomRight: isMobile
+          ? [24, Math.round(window.innerHeight * 0.54)]
+          : [60, 60],
+        maxZoom: isMobile ? 14 : 15,
         animate: true,
       });
     }

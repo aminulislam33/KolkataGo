@@ -13,7 +13,7 @@ export const SITE_CONFIG = {
     linkedin: 'https://www.linkedin.com/in/aminulee',
     location: 'IIEST Shibpur, Howrah - 711103, West Bengal',
     photo: '/developer.jpg',
-    bio: 'Built to solve everyday multi-modal commuting across Kolkata and Howrah — combining real transit corridors, transparent fare and time trade-offs, and live crowdsourced disruption updates.',
+    bio: 'Built in Kolkata to make everyday commuting simpler, faster, and more transparent — uniting Metro, suburban rail, buses, minibuses, and shared autos with honest time/fare trade-offs, verified live disruption reports, and community-reviewed route updates.',
   },
   zoneProgress: [
     { zone: 'Kolkata Metro (All 5 Lines)', status: 'Complete', pct: 100, note: 'Blue, Green, Orange, Purple & Yellow operational lines with real OSM tracks.' },

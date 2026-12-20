@@ -26,16 +26,17 @@ export function AboutPage({ stats, onNavigate }: PageProps) {
         />
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-[#004B8D]">
-            About the Project
+            About Kolkata Go
           </span>
           <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 mt-1">
-            Built for how Kolkata actually travels
+            Built for how Kolkata actually moves
           </h1>
           <p className="text-sm sm:text-base text-slate-600 mt-2 leading-relaxed">
-            Kolkata has one of India’s richest yet most fragmented public transit ecosystems —
-            Metro corridors, suburban trains, WBTC/AC buses, private buses, minibuses, and shared
-            autos rarely talk to one another. <strong>{SITE_CONFIG.appName}</strong> models all of
-            them inside one unified routing graph.
+            Kolkata has one of India’s most vibrant — and most wonderfully chaotic — public transit
+            networks. A real trip might mean an auto to the Metro, a quick walk across a crossing,
+            and a private bus across the river. <strong>{SITE_CONFIG.appName}</strong> brings every
+            Metro line, suburban train, bus, minibus, and shared auto together into one honest,
+            easy-to-read companion.
           </p>
         </div>
       </div>
@@ -45,26 +46,26 @@ export function AboutPage({ stats, onNavigate }: PageProps) {
         <InfoCard
           index="01"
           accent="border-t-[#004B8D] text-[#004B8D]"
-          title="Weighted, Directed Multi-Graph"
-          body="Models transit stops as nodes and every bus, minibus, metro, suburban rail, auto, and pedestrian link as separate directed edges — capturing real Kolkata one-way loops and asymmetric return routes accurately."
+          title="Every Turn & One-Way Loop Modeled"
+          body="Unlike basic point-to-point apps, every bus, minibus, metro, rail, auto, and walking link is modeled directionally — capturing real Kolkata loops where the return trip takes a completely different road (like Mini Bus RT-6 or C-23A)."
         />
         <InfoCard
           index="02"
           accent="border-t-[#009B5D] text-[#009B5D]"
-          title="Multi-Seed Nearest-Node Snapping"
-          body="Your live GPS or pinned coordinate resolves to multiple nearby viable boarding points across all modes via a spatial grid index, avoiding bad snaps to a single stop."
+          title="Smart Search From Any Street or Shop"
+          body="You don’t need to know the nearest stop name. Start from live GPS or type any shop, road, or landmark — we find the closest viable stops across all modes automatically."
         />
         <InfoCard
           index="03"
           accent="border-t-[#F5B700] text-[#B45309]"
-          title="Rust + SQLite High-Speed Engine"
-          body="The graph lives hot in memory inside a Rust (Axum + Tokio) server running state-expanded A* pathfinding in milliseconds, while SQLite persists live disruptions, votes, and visitor stats."
+          title="Fast Rust Engine, Clean Map"
+          body="Powered by an in-memory Rust routing engine running multi-criteria pathfinding in milliseconds, paired with crisp street-matched OSRM routes and curved OpenStreetMap Metro tracks."
         />
         <InfoCard
           index="04"
           accent="border-t-rose-500 text-rose-600"
-          title="Dynamic Weight Overlays"
-          body="Traffic presets (Normal, Office Peak, Heavy Monsoon, Late Night) and real-time commuter reports dynamically penalize or suspend affected corridors without modifying static topology."
+          title="Grows With Every Commuter"
+          body="Daily riders keep the map alive — reporting delays with GPS and live Open-Meteo rain checks, and adding missing routes, railway stations, or auto stands through 3-peer community review."
         />
       </div>
 
@@ -94,14 +95,38 @@ export function AboutPage({ stats, onNavigate }: PageProps) {
         </div>
       )}
 
+      {/* Community highlight */}
+      <div className="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="text-xs font-bold uppercase tracking-wider text-[#009B5D]">
+            Community-Built Together
+          </div>
+          <h2 className="text-lg font-extrabold text-[#0B2D4D]">
+            Your local knowledge belongs on the map
+          </h2>
+          <p className="text-xs sm:text-sm text-emerald-900/80 leading-relaxed">
+            Submit even partial info about a missing bus, railway station, or auto stand. We check
+            OpenStreetMap &amp; Wikipedia to fill the gaps, let you review the preview first, and
+            promote it live once 3 independent commuters confirm it.
+          </p>
+        </div>
+        <button
+          onClick={() => onNavigate('contribute')}
+          className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-[#009B5D] hover:bg-[#007f4c] text-white px-5 py-3 text-sm font-bold transition"
+        >
+          Contribute Now
+          <ArrowRight className="w-4 h-4" />
+        </button>
+      </div>
+
       {/* Known roadmap */}
       <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-3 shadow-card">
         <h2 className="text-lg font-bold text-slate-900">What’s coming next</h2>
         <ul className="space-y-2 text-sm text-slate-600 list-disc pl-5">
-          <li>Completing Howrah Zone (North Kolkata, Central short-distance termini & local Howrah suburbs).</li>
-          <li>Expanding into Central, East, North, and South Kolkata originating hubs with automatic deduplication.</li>
-          <li>Official distance-based Metro (₹5–₹25) and WBTC stage fare-slab enforcement.</li>
-          <li>Automated live weather (rainfall/waterlogging) feed integration via Open-Meteo.</li>
+          <li>Expanding zone-by-zone into East, North, and South Kolkata originating bus hubs (Howrah &amp; all 8 Central Kolkata hubs are already live).</li>
+          <li>Exact official distance-based Metro and WBTC stage fare-slab enforcement.</li>
+          <li>Saved favorite daily commutes and quick Bengali language toggle.</li>
+          <li>Even richer peer-verified auto stand networks and local suburban rail feeders.</li>
         </ul>
       </div>
     </div>
@@ -130,21 +155,11 @@ export function DataCredibilityPage({ stats, onNavigate }: PageProps) {
         <SourceCard
           badge="High Accuracy"
           badgeClass="bg-emerald-50 text-emerald-700 border-emerald-200"
-          title="OpenStreetMap (Overpass API)"
+          title="OpenStreetMap & OSRM Streets"
           points={[
             'Exact station coordinates for Kolkata Metro (51 snapped) and Suburban Rail (14 snapped).',
             'Real curved track geometry for all 5 operational Metro lines (Blue, Green, Orange, Purple, Yellow).',
-            'Verified bus stop positions across Howrah, South, South-West & East Kolkata.',
-          ]}
-        />
-        <SourceCard
-          badge="Street-Matched"
-          badgeClass="bg-blue-50 text-blue-700 border-blue-200"
-          title="OSRM Road Routing Geometry"
-          points={[
-            'Every bus, minibus, and auto branch is snapped to real Kolkata & Howrah streets.',
-            'Road distances are derived from actual street curvature (not straight-line approximations).',
-            'Cached locally so graph rebuilds are repeatable and audited.',
+            'Every bus, minibus, and auto branch is snapped to real Kolkata & Howrah street polylines (765+ unique road pairs).',
           ]}
         />
         <SourceCard
@@ -152,19 +167,29 @@ export function DataCredibilityPage({ stats, onNavigate }: PageProps) {
           badgeClass="bg-amber-50 text-amber-800 border-amber-200"
           title="Curated & Cross-Checked Routes"
           points={[
-            'Bus & minibus routes are collected hub-by-hub starting with Howrah Zone.',
-            'Both outbound and return paths are checked to capture asymmetric one-way loops (e.g., RT-6, 24A/1, 110).',
-            'A persistent registry prevents duplicates when overlapping zones are imported.',
+            'All Howrah Zone and all 8 Central Kolkata hubs imported with stop-by-stop granularity.',
+            'Outbound and return directions checked individually to capture one-way loops (e.g., RT-6, C-23A, 24A/1).',
+            'Automatic deduplication prevents overlapping routes across zones.',
           ]}
         />
         <SourceCard
-          badge="Live / Dynamic"
-          badgeClass="bg-rose-50 text-rose-700 border-rose-200"
-          title="Crowdsourced Commuter Telemetry"
+          badge="Community"
+          badgeClass="bg-blue-50 text-blue-700 border-blue-200"
+          title="Peer-Reviewed Route Additions"
           points={[
-            'Commuters report congestion, waterlogging, roadblocks, diversions, and suspended routes.',
-            'Automatic time-decay TTL (45 min–3 hrs) prevents stale reports from sticking forever.',
-            'Quorum voting (“Still here” / “Clear now”) adjusts penalties and suspends blocked road links.',
+            'Any commuter can submit a missing route, railway station, auto stand, or route correction.',
+            'Missing zones, coordinates, and intermediate stops are enriched from OpenStreetMap & Wikipedia for user confirmation first.',
+            'Submissions stay under peer review until 3 independent commuters confirm them (no self-approvals).',
+          ]}
+        />
+        <SourceCard
+          badge="Verified Live"
+          badgeClass="bg-rose-50 text-rose-700 border-rose-200"
+          title="Smart Disruption Checks"
+          points={[
+            'Report by typing a shop/landmark out the window, tapping GPS, or picking a map pin.',
+            'Single-vote per device/IP, rate limiting, and automatic 300 m duplicate merging stop spam.',
+            'On-scene GPS bonus (≤ 500 m) and live Open-Meteo rainfall verification boost trustworthy waterlogging alerts.',
           ]}
         />
       </div>
@@ -228,7 +253,14 @@ export function DataCredibilityPage({ stats, onNavigate }: PageProps) {
         </div>
       </div>
 
-      <div className="flex justify-center pt-2">
+      <div className="flex flex-wrap justify-center gap-3 pt-2">
+        <button
+          onClick={() => onNavigate('contribute')}
+          className="inline-flex items-center gap-2 rounded-2xl bg-[#009B5D] hover:bg-[#007f4c] text-white px-7 py-3.5 text-sm font-bold shadow-card transition"
+        >
+          Add or Correct a Route
+          <ArrowRight className="w-4 h-4" />
+        </button>
         <button
           onClick={() => onNavigate('planner')}
           className="inline-flex items-center gap-2 rounded-2xl bg-[#004B8D] hover:bg-[#003a6e] text-white px-7 py-3.5 text-sm font-bold shadow-card transition"

@@ -37,7 +37,7 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
           </div>
 
           <div className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] sm:tracking-[0.18em] text-[#004B8D] mb-3 sm:mb-4">
-            Kolkata Multi-Modal Transit Planner
+            Built for &amp; by Kolkata Commuters
           </div>
 
           <h1 className="text-[2.05rem] sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#0B2D4D] leading-[1.08] drop-shadow-[0_1px_12px_rgba(255,255,255,0.9)]">
@@ -48,12 +48,12 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
           </h1>
 
           <p className="mt-3.5 sm:mt-4 max-w-2xl mx-auto text-[14.5px] sm:text-lg text-slate-700 leading-relaxed drop-shadow-[0_1px_8px_rgba(255,255,255,0.95)]">
-            Combine <strong className="font-semibold text-[#004B8D]">Metro</strong>,{' '}
+            One fast map uniting <strong className="font-semibold text-[#004B8D]">Metro</strong>,{' '}
             <strong className="font-semibold text-[#004B8D]">Suburban Rail</strong>,{' '}
             <strong className="font-semibold text-[#B45309]">Buses</strong>,{' '}
             <strong className="font-semibold text-rose-700">Minibuses</strong>, and{' '}
-            <strong className="font-semibold text-[#009B5D]">Autos</strong> into a single door-to-door
-            itinerary — with honest time, fare, and traffic trade-offs.
+            <strong className="font-semibold text-[#009B5D]">Shared Autos</strong>. Search any street
+            or shop, compare real time vs. fare trade-offs, and help keep Kolkata moving together.
           </p>
 
           {/* BIG centered primary CTA button */}
@@ -68,17 +68,24 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
 
             <div className="flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-4 gap-y-1.5 rounded-full bg-white/90 backdrop-blur-sm border border-slate-200/80 px-4 py-1.5 text-xs sm:text-sm font-medium text-slate-600 shadow-sm">
               <button
-                onClick={() => onNavigate('data')}
+                onClick={() => onNavigate('routes')}
                 className="hover:text-[#004B8D] transition"
               >
-                How our data is verified
+                Bus Routes
               </button>
               <span className="text-slate-300">•</span>
               <button
-                onClick={() => onNavigate('about')}
-                className="hover:text-[#004B8D] transition"
+                onClick={() => onNavigate('metro')}
+                className="hover:text-[#009B5D] transition"
               >
-                Learn how it works
+                Metro Lines
+              </button>
+              <span className="text-slate-300">•</span>
+              <button
+                onClick={() => onNavigate('contribute')}
+                className="font-semibold text-[#009B5D] hover:text-[#007f4c] transition"
+              >
+                Add a Missing Route
               </button>
             </div>
           </div>
@@ -112,50 +119,112 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
       </section>
 
       {/* Core Capabilities */}
-      <section className="max-w-6xl w-full mx-auto px-4 sm:px-6 pb-16">
-        <div className="grid md:grid-cols-3 gap-5">
+      <section className="max-w-6xl w-full mx-auto px-4 sm:px-6 pb-12 space-y-6">
+        <div className="text-center max-w-2xl mx-auto">
+          <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#004B8D]">
+            Why Commuters Love Kolkata Go
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B2D4D] mt-1.5">
+            Stop guessing which bus to take or where to switch
+          </h2>
+          <p className="text-sm sm:text-base text-slate-600 mt-2">
+            From daily office runs to monsoon evenings and first-time visits — everything you need
+            to cross Kolkata with confidence.
+          </p>
+        </div>
+
+        <div className="grid sm:grid-cols-2 gap-5">
           <FeatureCard
             index="01"
             accent="text-[#004B8D] border-t-[#004B8D]"
-            title="True Multi-Modal Routing"
-            description="Automatically snaps your GPS or pinned spot to nearby stops across Metro, Suburban Rail, Bus, Minibus, and Auto, linking transfers smoothly."
+            title="Every Mode, One Seamless Trip"
+            description="Type any shop, street, landmark, or use live GPS. We match nearby stops across Metro, Suburban Rail, Bus, Minibus, and Auto — then compare fastest, cheapest, shortest, and AC options side by side."
           />
           <FeatureCard
             index="02"
             accent="text-[#009B5D] border-t-[#009B5D]"
-            title="Side-by-Side Trade-Offs"
-            description="Compare the fastest, cheapest, shortest, and most comfortable AC routes together so you pick based on budget, luggage, or urgency."
+            title="Instant Bus & Metro Directory"
+            description="Look up any bus route by number, name, or source-to-destination stop pair with street-matched maps and full stop lists — plus explore all 5 operational Kolkata Metro lines and interchanges."
           />
           <FeatureCard
             index="03"
             accent="text-[#B45309] border-t-[#F5B700]"
-            title="Live Traffic & Crowdsourcing"
-            description="Commuters can report congestion, waterlogging, roadblocks, or suspended buses in real time to immediately warn and reroute others."
+            title="Verified Real-World Conditions"
+            description="Report waterlogging, jams, or roadblocks by typing the shop outside your window, using GPS, or dropping a pin. Reports merge duplicates, check live Kolkata rainfall via Open-Meteo, and reward on-scene confirmations."
           />
+          <FeatureCard
+            index="04"
+            accent="text-rose-600 border-t-rose-500"
+            title="Community-Powered & Peer-Reviewed"
+            description="Missing your neighborhood bus, railway station, or auto stand? Share whatever partial stops you know — we auto-fill missing details from OpenStreetMap & Wikipedia, let you verify first, and push it live once 3 peers confirm."
+          />
+        </div>
+      </section>
+
+      {/* Community Callout Banner */}
+      <section className="max-w-6xl w-full mx-auto px-4 sm:px-6 pb-16">
+        <div className="rounded-3xl bg-[#0B2D4D] text-white p-7 sm:p-10 shadow-float flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="max-w-2xl space-y-2">
+            <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#F5B700]">
+              Community Driven · Open &amp; Honest
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+              Know a Kolkata route we missed? Help the whole city travel smarter.
+            </h2>
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+              Kolkata doesn’t have one official live feed for private buses, minibuses, and autos —
+              so daily riders are our superpower. Every new route, corrected stop, and peer review
+              makes tomorrow’s commute better for everyone.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
+            <button
+              onClick={() => onNavigate('contribute')}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#009B5D] hover:bg-[#007f4c] text-white px-6 py-3.5 text-sm font-extrabold transition"
+            >
+              Add or Correct a Route
+              <ArrowRight className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => onNavigate('data')}
+              className="inline-flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-white px-6 py-3 text-xs sm:text-sm font-semibold transition"
+            >
+              See How Data Is Verified
+            </button>
+          </div>
         </div>
       </section>
 
       {/* Clean Footer */}
       <footer className="mt-auto border-t border-slate-200/80 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 text-center sm:text-left">
             <img
               src="/logo.png"
               alt={SITE_CONFIG.appName}
-              className="w-6 h-6 object-contain mix-blend-multiply"
+              className="w-6 h-6 object-contain mix-blend-multiply shrink-0"
             />
             <span className="font-semibold text-[#004B8D]">{SITE_CONFIG.appName}</span>
-            <span>· {SITE_CONFIG.developer.name} · {SITE_CONFIG.developer.affiliation}</span>
+            <span>· Made with love by {SITE_CONFIG.developer.name} · {SITE_CONFIG.developer.affiliation}</span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <button onClick={() => onNavigate('routes')} className="hover:text-[#004B8D]">
+              Bus Routes
+            </button>
+            <button onClick={() => onNavigate('metro')} className="hover:text-[#004B8D]">
+              Metro
+            </button>
+            <button onClick={() => onNavigate('contribute')} className="hover:text-[#009B5D]">
+              Contribute
+            </button>
             <button onClick={() => onNavigate('about')} className="hover:text-[#004B8D]">
               About
             </button>
             <button onClick={() => onNavigate('data')} className="hover:text-[#004B8D]">
-              Data & Credibility
+              Data
             </button>
             <button onClick={() => onNavigate('contact')} className="hover:text-[#004B8D]">
-              Contact Developer
+              Contact
             </button>
             {stats && (
               <span className="inline-flex items-center rounded-full bg-[#F6F9FC] border border-slate-200 px-2.5 py-1 font-semibold text-slate-700">

@@ -1,5 +1,5 @@
 # ---- Stage 1: Build Rust release binary ----
-FROM rust:1.85-slim-bookworm AS builder
+FROM rust:slim-bookworm AS builder
 
 WORKDIR /src/backend
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Cache dependencies separately for fast rebuilds
 COPY backend/Cargo.toml backend/Cargo.lock* ./
 RUN mkdir -p src && echo "fn main() {}" > src/main.rs
-RUN cargo build --release || true
+RUN cargo build --release
 
 # Copy real source and compile release binary
 COPY backend/src ./src

@@ -200,7 +200,7 @@ export function DataCredibilityPage({ stats, onNavigate }: PageProps) {
           <h2 className="text-lg font-bold text-slate-900">Coverage Rollout Status</h2>
           {stats && (
             <span className="text-xs font-semibold text-slate-500">
-              v{stats.version}
+              App v{stats.appVersion ?? SITE_CONFIG.appVersion} · Data v{stats.version}
             </span>
           )}
         </div>

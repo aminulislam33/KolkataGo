@@ -1,6 +1,7 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Download } from 'lucide-react';
 import type { AppPage, SiteStats } from '../types/transit';
 import { SITE_CONFIG } from '../config/site';
+import { usePwaInstall } from '../hooks/usePwaInstall';
 
 interface HomePageProps {
   stats: SiteStats | null;
@@ -8,6 +9,7 @@ interface HomePageProps {
 }
 
 export function HomePage({ stats, onNavigate }: HomePageProps) {
+  const { canInstall, triggerInstall } = usePwaInstall();
   return (
     <div className="min-h-[calc(100vh-4rem)] flex flex-col bg-[#F6F9FC]">
       {/* Centered Hero Section with full Kolkata skyline illustration */}
@@ -58,13 +60,25 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
 
           {/* BIG centered primary CTA button */}
           <div className="mt-6 sm:mt-8 flex flex-col items-center justify-center gap-3">
-            <button
-              onClick={() => onNavigate('planner')}
-              className="group w-full max-w-xs sm:w-auto inline-flex items-center justify-center gap-3 rounded-2xl bg-[#004B8D] hover:bg-[#003a6e] active:scale-[0.99] text-white px-8 py-4 sm:px-10 sm:py-5 text-base sm:text-xl font-extrabold tracking-tight shadow-[0_14px_34px_rgba(0,75,141,0.36)] hover:shadow-[0_18px_42px_rgba(0,75,141,0.44)] ring-4 ring-white/80 transition-all"
-            >
-              Try This App
-              <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6 group-hover:translate-x-1 transition-transform" />
-            </button>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full">
+              <button
+                onClick={() => onNavigate('planner')}
+                className="group w-full max-w-xs sm:w-auto inline-flex items-center justify-center gap-3 rounded-2xl bg-[#004B8D] hover:bg-[#003a6e] active:scale-[0.99] text-white px-8 py-4 sm:px-10 sm:py-5 text-base sm:text-xl font-extrabold tracking-tight shadow-[0_14px_34px_rgba(0,75,141,0.36)] hover:shadow-[0_18px_42px_rgba(0,75,141,0.44)] ring-4 ring-white/80 transition-all"
+              >
+                Try This App
+                <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6 group-hover:translate-x-1 transition-transform" />
+              </button>
+
+              {canInstall && (
+                <button
+                  onClick={triggerInstall}
+                  className="w-full max-w-xs sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-white hover:bg-emerald-50 border-2 border-[#009B5D] text-[#009B5D] px-6 py-3.5 sm:py-4 text-sm sm:text-base font-extrabold shadow-card transition-all"
+                >
+                  <Download className="w-4 h-4 sm:w-5 sm:h-5" />
+                  Install App
+                </button>
+              )}
+            </div>
 
             <div className="flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-4 gap-y-1.5 rounded-full bg-white/90 backdrop-blur-sm border border-slate-200/80 px-4 py-1.5 text-xs sm:text-sm font-medium text-slate-600 shadow-sm">
               <button

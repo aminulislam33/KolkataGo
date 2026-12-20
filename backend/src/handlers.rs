@@ -91,6 +91,7 @@ pub async fn health(State(state): State<Arc<AppState>>) -> impl IntoResponse {
     let graph = state.graph.read().await;
     Json(serde_json::json!({
         "status": "ok",
+        "appVersion": env!("CARGO_PKG_VERSION"),
         "city": graph.city,
         "nodes": graph.nodes.len(),
         "edges": graph.edges.len(),
@@ -139,6 +140,7 @@ async fn build_stats_json(state: &Arc<AppState>, visitor_count: i64) -> serde_js
         "autoRoutesCount": auto_routes.len(),
         "activeReportsCount": live.active_reports_count,
         "scenario": live.scenario,
+        "appVersion": env!("CARGO_PKG_VERSION"),
         "version": graph.version
     })
 }

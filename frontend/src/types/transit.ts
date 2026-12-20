@@ -221,6 +221,7 @@ export interface SiteStats {
   autoRoutesCount: number;
   activeReportsCount: number;
   scenario: TrafficScenario;
+  appVersion?: string;
   version: string;
 }
 

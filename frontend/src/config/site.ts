@@ -3,6 +3,7 @@
  */
 export const SITE_CONFIG = {
   appName: 'Kolkata Go',
+  appVersion: '1.2.0',
   tagline: 'One route across Metro, Rail, Bus, Minibus & Auto',
   developer: {
     name: 'Aminul Islam',

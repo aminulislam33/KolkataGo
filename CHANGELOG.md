@@ -1,0 +1,54 @@
+# Changelog — Kolkata Go
+
+All notable changes to **Kolkata Go** are documented in this file.
+This project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
+
+---
+
+## [1.2.0] — 2026-12-20
+
+### Added
+- **Community Contributions & Peer Review (`#contribute`):** Add missing routes, correct existing routes, or add railway stations / bus stops / auto stands across all modes.
+  - Auto-enriches incomplete inputs using the live transit graph, OpenStreetMap Nominatim (zone & GPS inference), intermediate corridor stop suggestions, and Wikipedia reference links.
+  - Interactive Leaflet preview map & editable stop list before submission.
+  - 3-peer confirmation quorum with 1-vote-per-device/IP dedup, no self-approval, automatic live graph promotion, and `GET /api/contributions/export`.
+- **4-Layer Commuter Report Verification:**
+  - Anonymous `X-Device-Id` / IP single-vote dedup (`409 Conflict`) and 5-per-15-min rate limiting (`429 Too Many Requests`).
+  - Automatic duplicate report merging within 300 m (`N× reported`).
+  - GPS “On scene” verification bonus (`≤ 500 m`).
+  - Live **Open-Meteo** Kolkata rainfall check every 15 min boosting `Waterlogging` confidence (`Rain verified`).
+- **Typed Address & Shop Search in Report Modal:** Report issues by typing any shop name, road, or landmark visible outside the bus window, using GPS, or picking a map pin.
+- **Dedicated Bus Routes & Metro Directory (`#routes`, `#metro`):** Search by route number, name, or source→destination stops with real OSRM/OSM map previews, stop-by-stop timelines, and Metro interchange badges; linked directly inside the Trip Planner.
+- **Free Cloud Deployment Setup:** Added multi-stage `Dockerfile` (`rust:slim-bookworm` → `debian:bookworm-slim`), `.dockerignore`, `.gitignore`, `render.yaml`, and configurable `HOST=0.0.0.0` binding.
+- **App Versioning:** Added `VERSION`, `CHANGELOG.md`, `scripts/bump_version.mjs`, and `appVersion` in `/api/health` and `/api/stats`.
+
+### Changed
+- **Mobile UI Overhaul:** Added free drag-to-resize bottom sheet with `Map` / `Split` / `Full` quick toggles, mobile-aware `fitBounds` padding so routes stay centered above the sheet, solid clean `bg-white` sheet background (fixed invalid Tailwind opacity classes), smooth hamburger menu animation (`duration-300`), horizontally scrollable directory tabs, and `100dvh` safe-area support.
+- **Expanded Network Data (`463` nodes, `6,352` directed edges, `257` routes):**
+  - Completed **Central Kolkata Zone (all 8 hubs):** Esplanade, Babughat, B.B.D. Bagh, Sealdah, Park Circus, Manictala, Beliaghata, and Razabazar.
+  - Expanded **Mini Bus RT-6** (asymmetric outbound 18 stops & return 17 stops) and added **Barasat–B. Garden** direct bus (50 stops, two-way).
+  - Updated website copy across Home, About, Data & Credibility, and Contact pages.
+
+### Fixed
+- Upgraded Docker builder image from `rust:1.85-slim-bookworm` to `rust:slim-bookworm` to satisfy `uuid@1.29.3` (`rustc >= 1.89`).
+- Fixed invalid Tailwind v3 opacity utilities (`bg-white/96`, `/92`, `/72`) and `duration-250` class.
+
+---
+
+## [1.1.0] — 2026-12-19
+
+### Added
+- Completed **Howrah Zone** (South, South-West, East, North, Central short-distance, local suburbs, and Mini Bus RT-6).
+- All 5 operational **Kolkata Metro** lines (Blue, Green, Orange, Purple, Yellow) with real curved OSM tracks.
+- OSRM street-matched road polylines across buses, minibuses, and autos.
+- Free-text origin/destination geocoding via Komoot Photon (`photon.komoot.io`).
+- Home, About, Data & Credibility, and Contact pages with live SQLite visitor counter and custom Kolkata branding.
+
+---
+
+## [1.0.0] — Initial Release
+
+### Added
+- Weighted, directed multi-graph routing engine in Rust (`axum` + `tokio` + `rusqlite`) with state-expanded A* pathfinding.
+- Multi-criteria route comparison (`Fastest`, `Cheapest`, `Shortest`, `Comfort`), luggage/AC filters, and real-time SSE updates.
+- React + TypeScript + Vite + Tailwind CSS + Leaflet frontend with zero-key OpenStreetMap light tiles.

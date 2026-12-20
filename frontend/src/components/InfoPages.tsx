@@ -245,17 +245,17 @@ export function ContactPage({ stats, onNavigate }: PageProps) {
   const dev = SITE_CONFIG.developer;
 
   return (
-    <div className="relative min-h-[calc(100vh-4rem)] overflow-hidden bg-[#F7F9FC]">
+    <div className="relative min-h-[calc(100dvh-4rem)] overflow-hidden bg-[#F7F9FC]">
       {/* Subtle line-art background featuring Howrah Bridge & Victoria Memorial */}
       <img
         src="/contact-bg.jpg"
         alt=""
         aria-hidden="true"
-        className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-right-bottom opacity-85"
+        className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-[76%_bottom] sm:object-right-bottom opacity-80 sm:opacity-85"
       />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#F7F9FC]/85 via-[#F7F9FC]/35 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b sm:bg-gradient-to-r from-[#F7F9FC]/92 sm:from-[#F7F9FC]/85 via-[#F7F9FC]/55 sm:via-[#F7F9FC]/35 to-transparent" />
 
-      <div className="relative max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+      <div className="relative max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 pb-20 sm:pb-12 space-y-6 sm:space-y-8">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-[#004B8D]">
             Developer & Feedback

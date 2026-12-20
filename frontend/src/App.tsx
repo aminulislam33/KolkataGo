@@ -333,7 +333,7 @@ export default function App() {
   const activeReportsCount = conditions?.activeReports.length ?? 0;
 
   return (
-    <div className="relative w-full h-screen overflow-hidden bg-slate-100">
+    <div className="relative w-full h-[100dvh] overflow-hidden bg-slate-100">
       <MapCanvas
         network={network}
         origin={origin}
@@ -379,11 +379,11 @@ export default function App() {
         onOpenRoutes={(mode) => navigate(mode === 'metro' ? 'metro' : 'routes')}
       />
 
-      <div className="fixed top-4 right-4 z-30 flex items-center gap-2">
-        <div className="relative">
+      <div className="fixed top-3 left-3 right-3 md:left-auto md:top-4 md:right-4 z-30 flex items-center justify-end gap-1.5 md:gap-2 pointer-events-none">
+        <div className="relative pointer-events-auto">
           <button
             onClick={() => setLayersOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-card hover:bg-slate-50 transition"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md border border-slate-200 px-3 md:px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-card hover:bg-slate-50 transition"
           >
             <Layers className="w-3.5 h-3.5 text-slate-500" />
             Layers
@@ -444,7 +444,7 @@ export default function App() {
 
         <button
           onClick={() => setConditionsOpen((v) => !v)}
-          className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold shadow-card backdrop-blur-md transition ${
+          className={`pointer-events-auto inline-flex items-center gap-1.5 md:gap-2 rounded-full border px-3 md:px-3.5 py-2 text-xs font-semibold shadow-card backdrop-blur-md transition ${
             conditions?.scenario === 'heavy_monsoon'
               ? 'bg-sky-600 text-white border-sky-600'
               : conditions?.scenario === 'office_peak'
@@ -472,7 +472,7 @@ export default function App() {
             setPickedReportCoords(null);
             setReportDraft(INITIAL_DRAFT);
           }}
-          className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 text-white px-3.5 py-2 text-xs font-semibold shadow-card hover:bg-slate-800 transition"
+          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-slate-900 text-white px-3 md:px-3.5 py-2 text-xs font-semibold shadow-card hover:bg-slate-800 transition"
         >
           <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
           Report
@@ -480,7 +480,7 @@ export default function App() {
       </div>
 
       {pickMode && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 rounded-full bg-slate-900 text-white px-4 py-2 text-xs font-semibold shadow-float">
+        <div className="fixed top-16 md:top-20 left-1/2 -translate-x-1/2 z-40 w-[calc(100vw-2rem)] max-w-sm flex items-center justify-between md:justify-center gap-2 rounded-full bg-slate-900 text-white px-4 py-2 text-xs font-semibold shadow-float">
           <MapPin className="w-3.5 h-3.5 text-amber-400" />
           Click anywhere on the map to set{' '}
           {pickMode === 'origin'

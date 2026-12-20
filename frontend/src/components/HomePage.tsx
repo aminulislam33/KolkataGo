@@ -11,7 +11,7 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
   return (
     <div className="min-h-[calc(100vh-4rem)] flex flex-col bg-[#F6F9FC]">
       {/* Centered Hero Section with full Kolkata skyline illustration */}
-      <section className="relative overflow-hidden bg-[#F7F9FC] border-b border-slate-200/70">
+      <section className="relative overflow-hidden bg-[#F7F9FC] border-b border-slate-200/70 min-h-[calc(100dvh-4rem)] sm:min-h-0 flex flex-col justify-start">
         {/* Background illustration anchored cleanly at bottom (portrait on mobile, landscape on desktop) */}
         <picture className="pointer-events-none select-none">
           <source media="(max-width: 639px)" srcSet="/hero-bg-mobile.jpg" />
@@ -22,13 +22,13 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
           />
         </picture>
         {/* Soft sky gradient matching the artwork sky so text pops crisply */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#F7F9FC]/95 sm:from-[#F7F9FC] via-[#F7F9FC]/68 sm:via-[#F7F9FC]/72 via-[46%] sm:via-[52%] to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#F7F9FC]/96 sm:from-[#F7F9FC] via-[#F7F9FC]/72 via-[42%] sm:via-[52%] to-transparent" />
         {/* Very subtle left/right edge vignette for large screens */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#F6F9FC]/45 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 sm:h-16 bg-gradient-to-t from-[#F6F9FC]/35 sm:from-[#F6F9FC]/45 to-transparent" />
 
-        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-72 sm:pb-60 lg:pb-72 text-center">
+        <div className="relative max-w-4xl mx-auto px-5 sm:px-6 pt-8 sm:pt-14 pb-[46vw] min-[480px]:pb-64 sm:pb-60 lg:pb-72 text-center">
           {/* Logo centerpiece */}
-          <div className="mx-auto w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white/95 backdrop-blur-sm shadow-float border border-slate-200/80 p-2 flex items-center justify-center mb-5">
+          <div className="mx-auto w-20 h-20 sm:w-28 sm:h-28 rounded-2xl sm:rounded-3xl bg-white/95 backdrop-blur-sm shadow-float border border-slate-200/80 p-1.5 sm:p-2 flex items-center justify-center mb-4 sm:mb-5">
             <img
               src="/logo.png"
               alt={`${SITE_CONFIG.appName} logo`}
@@ -36,18 +36,18 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
             />
           </div>
 
-          <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#004B8D] mb-4">
+          <div className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] sm:tracking-[0.18em] text-[#004B8D] mb-3 sm:mb-4">
             Kolkata Multi-Modal Transit Planner
           </div>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#0B2D4D] leading-[1.08] drop-shadow-[0_1px_12px_rgba(255,255,255,0.9)]">
+          <h1 className="text-[2.05rem] sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#0B2D4D] leading-[1.08] drop-shadow-[0_1px_12px_rgba(255,255,255,0.9)]">
             Navigate Kolkata{' '}
             <span className="bg-gradient-to-r from-[#004B8D] via-[#009B5D] to-[#D99B00] bg-clip-text text-transparent">
               in one smart route
             </span>
           </h1>
 
-          <p className="mt-4 max-w-2xl mx-auto text-base sm:text-lg text-slate-700 leading-relaxed drop-shadow-[0_1px_8px_rgba(255,255,255,0.95)]">
+          <p className="mt-3.5 sm:mt-4 max-w-2xl mx-auto text-[14.5px] sm:text-lg text-slate-700 leading-relaxed drop-shadow-[0_1px_8px_rgba(255,255,255,0.95)]">
             Combine <strong className="font-semibold text-[#004B8D]">Metro</strong>,{' '}
             <strong className="font-semibold text-[#004B8D]">Suburban Rail</strong>,{' '}
             <strong className="font-semibold text-[#B45309]">Buses</strong>,{' '}
@@ -57,16 +57,16 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
           </p>
 
           {/* BIG centered primary CTA button */}
-          <div className="mt-8 flex flex-col items-center justify-center gap-3.5">
+          <div className="mt-6 sm:mt-8 flex flex-col items-center justify-center gap-3">
             <button
               onClick={() => onNavigate('planner')}
-              className="group inline-flex items-center justify-center gap-3 rounded-2xl bg-[#004B8D] hover:bg-[#003a6e] active:scale-[0.99] text-white px-10 py-5 text-lg sm:text-xl font-extrabold tracking-tight shadow-[0_14px_34px_rgba(0,75,141,0.36)] hover:shadow-[0_18px_42px_rgba(0,75,141,0.44)] ring-4 ring-white/80 transition-all"
+              className="group w-full max-w-xs sm:w-auto inline-flex items-center justify-center gap-3 rounded-2xl bg-[#004B8D] hover:bg-[#003a6e] active:scale-[0.99] text-white px-8 py-4 sm:px-10 sm:py-5 text-base sm:text-xl font-extrabold tracking-tight shadow-[0_14px_34px_rgba(0,75,141,0.36)] hover:shadow-[0_18px_42px_rgba(0,75,141,0.44)] ring-4 ring-white/80 transition-all"
             >
               Try This App
-              <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6 group-hover:translate-x-1 transition-transform" />
             </button>
 
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-full bg-white/85 backdrop-blur-sm border border-slate-200/80 px-4 py-1.5 text-xs sm:text-sm font-medium text-slate-600 shadow-sm">
+            <div className="flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-4 gap-y-1.5 rounded-full bg-white/90 backdrop-blur-sm border border-slate-200/80 px-4 py-1.5 text-xs sm:text-sm font-medium text-slate-600 shadow-sm">
               <button
                 onClick={() => onNavigate('data')}
                 className="hover:text-[#004B8D] transition"
@@ -86,7 +86,7 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
       </section>
 
       {/* Live Network & Visitor Stats Strip */}
-      <section className="relative z-10 max-w-5xl w-full mx-auto px-4 sm:px-6 -mt-8 pb-12">
+      <section className="relative z-10 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5 sm:pt-0 sm:-mt-8 pb-10 sm:pb-12">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
           <StatCard
             value={stats ? stats.nodesCount.toLocaleString() : '463'}

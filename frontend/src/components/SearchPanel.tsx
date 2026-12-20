@@ -101,8 +101,23 @@ export function SearchPanel({
   const [geocoding, setGeocoding] = useState(false);
   const [geocodeMsg, setGeocodeMsg] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'list' | 'detail'>('list');
+  const [sheetExpanded, setSheetExpanded] = useState(true);
   const searchTimerRef = useRef<number | null>(null);
   const geocodeAbortRef = useRef<AbortController | null>(null);
+
+  // Auto-collapse mobile sheet when picking a pin on the map so the map is unobstructed.
+  useEffect(() => {
+    if (pickMode === 'origin' || pickMode === 'destination') {
+      setSheetExpanded(false);
+    }
+  }, [pickMode]);
+
+  // Auto-expand mobile sheet when fresh routes load or user starts loading.
+  useEffect(() => {
+    if (loadingRoutes || routes.length > 0) {
+      setSheetExpanded(true);
+    }
+  }, [loadingRoutes, routes.length]);
 
   useEffect(() => {
     if (activeField !== 'origin') {
@@ -229,9 +244,26 @@ export function SearchPanel({
   }
 
   return (
-    <aside className="fixed top-4 left-4 bottom-4 z-30 w-[392px] max-w-[calc(100vw-2rem)] flex flex-col rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-float overflow-hidden pointer-events-auto">
+    <aside
+      className={`fixed inset-x-0 bottom-0 z-30 w-full rounded-t-3xl md:rounded-2xl md:inset-x-auto md:top-4 md:left-4 md:bottom-4 md:w-[392px] flex flex-col bg-white/96 backdrop-blur-md border border-slate-200/90 shadow-[0_-10px_35px_rgba(15,23,42,0.14)] md:shadow-float overflow-hidden pointer-events-auto pb-safe md:pb-0 transition-[max-height] duration-250 ease-out ${
+        sheetExpanded ? 'max-h-[78dvh] md:max-h-none' : 'max-h-[212px] md:max-h-none'
+      }`}
+    >
+      {/* Mobile drag / collapse handle */}
+      <button
+        type="button"
+        onClick={() => setSheetExpanded((v) => !v)}
+        className="md:hidden w-full pt-2.5 pb-1 flex flex-col items-center gap-1 shrink-0 active:bg-slate-50"
+        aria-label={sheetExpanded ? 'Collapse panel to view map' : 'Expand planner panel'}
+      >
+        <span className="w-10 h-1 rounded-full bg-slate-300" />
+        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          {sheetExpanded ? 'Tap to show map' : 'Tap to show routes & options'}
+        </span>
+      </button>
+
       {/* Brand header */}
-      <div className="px-4 pt-3.5 pb-2.5 flex items-center justify-between border-b border-slate-100">
+      <div className="px-4 pt-2 md:pt-3.5 pb-2.5 flex items-center justify-between border-b border-slate-100 shrink-0">
         <div className="flex items-center gap-2.5">
           <button
             onClick={onBackHome}
@@ -269,7 +301,7 @@ export function SearchPanel({
       </div>
 
       {/* Quick directory links: Bus Routes & Metro Lines */}
-      <div className="px-4 py-2 bg-[#F6F9FC] border-b border-slate-100 flex items-center gap-2">
+      <div className={`px-4 py-2 bg-[#F6F9FC] border-b border-slate-100 flex items-center gap-2 shrink-0 ${sheetExpanded ? '' : 'hidden md:flex'}`}>
         <button
           onClick={() => onOpenRoutes('bus')}
           className="flex-1 rounded-lg bg-white border border-slate-200 hover:border-[#004B8D]/40 hover:text-[#004B8D] px-2.5 py-1.5 text-[11px] font-bold text-slate-700 transition text-center"
@@ -293,7 +325,10 @@ export function SearchPanel({
               <div className="absolute left-3 w-2.5 h-2.5 rounded-full bg-blue-600 ring-4 ring-blue-100 pointer-events-none" />
               <input
                 value={originText}
-                onFocus={() => setActiveField('origin')}
+                onFocus={() => {
+                  setActiveField('origin');
+                  setSheetExpanded(true);
+                }}
                 onChange={(e) => setOriginText(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
@@ -302,7 +337,7 @@ export function SearchPanel({
                   }
                 }}
                 placeholder="Any address, place or GPS start..."
-                className="w-full rounded-xl bg-slate-50 border border-slate-200 pl-8 pr-16 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500 transition"
+                className="w-full rounded-xl bg-slate-50 border border-slate-200 pl-8 pr-16 py-2 text-[15px] md:text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500 transition"
               />
               <div className="absolute right-1.5 flex items-center gap-0.5">
                 <button
@@ -331,7 +366,10 @@ export function SearchPanel({
               <div className="absolute left-3 w-2.5 h-2.5 rounded-full bg-rose-600 ring-4 ring-rose-100 pointer-events-none" />
               <input
                 value={destText}
-                onFocus={() => setActiveField('destination')}
+                onFocus={() => {
+                  setActiveField('destination');
+                  setSheetExpanded(true);
+                }}
                 onChange={(e) => setDestText(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
@@ -340,7 +378,7 @@ export function SearchPanel({
                   }
                 }}
                 placeholder="Type any place, street or landmark..."
-                className="w-full rounded-xl bg-slate-50 border border-slate-200 pl-8 pr-20 py-2.5 text-xs font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:bg-white focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition"
+                className="w-full rounded-xl bg-slate-50 border border-slate-200 pl-8 pr-20 py-2.5 text-[15px] md:text-xs font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:bg-white focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition"
               />
               <div className="absolute right-1.5 flex items-center gap-0.5">
                 {destText.trim().length > 1 && (
@@ -392,7 +430,7 @@ export function SearchPanel({
 
         {/* Hybrid Autocomplete: Exact Places & Addresses + Transit Hubs */}
         {activeField && (placeSuggestions.length > 0 || suggestions.length > 0 || geocoding) && (
-          <div className="absolute left-4 right-4 top-[102px] z-50 rounded-xl bg-white border border-slate-200 shadow-float max-h-72 overflow-y-auto slim-scroll">
+          <div className="absolute left-4 right-4 top-[114px] md:top-[102px] z-50 rounded-xl bg-white border border-slate-200 shadow-float max-h-[48dvh] md:max-h-72 overflow-y-auto slim-scroll">
             <div className="flex items-center justify-between px-3 py-1.5 border-b border-slate-100 bg-slate-50">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 {activeField === 'origin' ? 'Choose start or press Enter' : 'Choose place or press Enter'}
@@ -490,7 +528,7 @@ export function SearchPanel({
         )}
 
         {/* Objective pills */}
-        <div className="grid grid-cols-4 gap-1 bg-slate-100/90 p-1 rounded-xl">
+        <div className={`grid grid-cols-4 gap-1 bg-slate-100/90 p-1 rounded-xl ${sheetExpanded ? '' : 'hidden md:grid'}`}>
           {OBJECTIVES.map((obj) => {
             const active = objective === obj.id;
             return (
@@ -510,7 +548,7 @@ export function SearchPanel({
         </div>
 
         {/* Context filters */}
-        <div className="flex items-center gap-1.5">
+        <div className={`flex items-center gap-1.5 ${sheetExpanded ? '' : 'hidden md:flex'}`}>
           <button
             onClick={onToggleLuggage}
             className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
@@ -537,7 +575,7 @@ export function SearchPanel({
       </div>
 
       {/* Main Content Area: Empty State / Route Comparison List / Step-by-Step Itinerary */}
-      <div className="flex-1 overflow-hidden flex flex-col">
+      <div className={`flex-1 overflow-hidden flex flex-col ${sheetExpanded ? '' : 'hidden md:flex'}`}>
         {viewMode === 'detail' && selectedRoute ? (
           <ItineraryDrawer
             route={selectedRoute}

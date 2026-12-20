@@ -42,6 +42,16 @@ export function RoutesDirectoryPage({
   const [disruptedOnly, setDisruptedOnly] = useState(false);
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
   const [showSuggestField, setShowSuggestField] = useState<'from' | 'to' | null>(null);
+  const detailRef = useRef<HTMLDivElement | null>(null);
+
+  function selectRoute(routeId: string) {
+    setSelectedRouteId(routeId);
+    if (window.innerWidth < 1024) {
+      window.setTimeout(() => {
+        detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+  }
 
   useEffect(() => {
     setActiveMode(initialMode);
@@ -165,7 +175,7 @@ export function RoutesDirectoryPage({
         </div>
 
         {/* Mode Switcher Tabs */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
+        <div className="flex items-center gap-2 border-b border-slate-200 pb-3 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
           {MODE_TABS.map((tab) => {
             const active = activeMode === tab.id;
             return (
@@ -177,7 +187,7 @@ export function RoutesDirectoryPage({
                   setSelectedRouteId(null);
                   setShowSuggestField(null);
                 }}
-                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition ${
+                className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition ${
                   active
                     ? 'bg-[#0B2D4D] text-white shadow-sm'
                     : 'bg-white border border-slate-200 text-slate-600 hover:text-[#004B8D] hover:border-slate-300'
@@ -345,7 +355,7 @@ export function RoutesDirectoryPage({
               return (
                 <button
                   key={line.routeId}
-                  onClick={() => setSelectedRouteId(line.routeId)}
+                  onClick={() => selectRoute(line.routeId)}
                   className={`rounded-2xl bg-white border p-4 text-left transition ${
                     selected
                       ? 'border-[#0B2D4D] ring-2 ring-[#0B2D4D]/15 shadow-float'
@@ -390,7 +400,7 @@ export function RoutesDirectoryPage({
         ) : (
           <div className="grid lg:grid-cols-[400px_1fr] gap-5 items-start">
             {/* Left Route List */}
-            <div className="space-y-2 max-h-[calc(100vh-14rem)] overflow-y-auto slim-scroll pr-1">
+            <div className="space-y-2 max-h-[52vh] lg:max-h-[calc(100vh-14rem)] overflow-y-auto slim-scroll pr-1">
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1 pb-1">
                 {filteredRoutes.length} {filteredRoutes.length === 1 ? 'route' : 'routes'} found
               </div>
@@ -400,7 +410,7 @@ export function RoutesDirectoryPage({
                 return (
                   <button
                     key={route.routeId}
-                    onClick={() => setSelectedRouteId(route.routeId)}
+                    onClick={() => selectRoute(route.routeId)}
                     className={`w-full text-left rounded-2xl border p-3.5 transition ${
                       selected
                         ? 'bg-white border-[#004B8D] ring-2 ring-[#004B8D]/15 shadow-float'
@@ -456,13 +466,15 @@ export function RoutesDirectoryPage({
 
             {/* Right Detail Pane: Real Map Preview + Full Stop-by-Stop Timeline */}
             {activeEntry && (
-              <RouteDetailPane
-                route={activeEntry.route}
-                fromIdx={activeEntry.fromIdx}
-                toIdx={activeEntry.toIdx}
-                metroInterchanges={activeMode === 'metro' ? metroInterchanges : null}
-                onPlan={() => handlePlan(activeEntry.route, activeEntry.fromIdx, activeEntry.toIdx)}
-              />
+              <div ref={detailRef} className="scroll-mt-20">
+                <RouteDetailPane
+                  route={activeEntry.route}
+                  fromIdx={activeEntry.fromIdx}
+                  toIdx={activeEntry.toIdx}
+                  metroInterchanges={activeMode === 'metro' ? metroInterchanges : null}
+                  onPlan={() => handlePlan(activeEntry.route, activeEntry.fromIdx, activeEntry.toIdx)}
+                />
+              </div>
             )}
           </div>
         )}
@@ -624,7 +636,7 @@ function RouteDetailPane({
       </div>
 
       {/* Real OSRM / OSM Mini Map */}
-      <div className="h-64 sm:h-72 w-full bg-slate-100 border-b border-slate-100 relative z-0">
+      <div className="h-56 sm:h-72 w-full bg-slate-100 border-b border-slate-100 relative z-0">
         <div ref={mapElRef} className="w-full h-full" />
       </div>
 

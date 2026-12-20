@@ -205,7 +205,9 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
               className="w-6 h-6 object-contain mix-blend-multiply shrink-0"
             />
             <span className="font-semibold text-[#004B8D]">{SITE_CONFIG.appName}</span>
-            <span>· Made with love by {SITE_CONFIG.developer.name} · {SITE_CONFIG.developer.affiliation}</span>
+            <span className="rounded-full bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+              v{stats?.appVersion ?? SITE_CONFIG.appVersion}
+            </span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <button onClick={() => onNavigate('routes')} className="hover:text-[#004B8D]">

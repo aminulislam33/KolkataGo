@@ -1,3 +1,4 @@
+mod contributions;
 mod db;
 mod dynamic;
 mod graph;
@@ -36,8 +37,21 @@ async fn main() {
         .map(PathBuf::from)
         .unwrap_or_else(|_| PathBuf::from("./data/transit.db"));
 
-    let graph = TransitGraph::load_from_file(&network_path)
+    let mut graph = TransitGraph::load_from_file(&network_path)
         .expect("Failed to load Kolkata transit network JSON");
+    let db = Database::open(&db_path).expect("Failed to initialize SQLite database");
+
+    // Re-apply all peer-approved community contributions on startup so they stay live!
+    if let Ok(approved) = db.list_contributions(Some("approved")) {
+        let count = approved.len();
+        for rec in &approved {
+            graph.apply_approved_contribution(rec);
+        }
+        if count > 0 {
+            tracing::info!("Applied {count} approved community contributions to live graph");
+        }
+    }
+
     tracing::info!(
         "Loaded {} transit network: |V|={} nodes, |E|={} directed edges",
         graph.city,
@@ -45,7 +59,6 @@ async fn main() {
         graph.edges.len()
     );
 
-    let db = Database::open(&db_path).expect("Failed to initialize SQLite database");
     let scenario = db.get_scenario().expect("Failed to read scenario");
     let initial_reports = db.list_active_reports().expect("Failed to load active reports");
     let overlays = compute_overlays(&graph, scenario, &initial_reports);
@@ -53,7 +66,7 @@ async fn main() {
 
     let (events_tx, _) = broadcast::channel(64);
     let state = Arc::new(AppState {
-        graph,
+        graph: RwLock::new(graph),
         db,
         live: RwLock::new(LiveState {
             scenario,
@@ -131,6 +144,22 @@ async fn main() {
         )
         .route("/api/reports/{id}/upvote", post(handlers::upvote_report))
         .route("/api/reports/{id}/resolve", post(handlers::resolve_report))
+        .route(
+            "/api/contributions/enrich",
+            post(handlers::enrich_contribution_handler),
+        )
+        .route(
+            "/api/contributions/export",
+            get(handlers::export_contributions_handler),
+        )
+        .route(
+            "/api/contributions",
+            get(handlers::list_contributions_handler).post(handlers::create_contribution_handler),
+        )
+        .route(
+            "/api/contributions/{id}/vote",
+            post(handlers::vote_contribution_handler),
+        )
         .route("/api/events", get(handlers::sse_events))
         .layer(cors)
         .with_state(state);

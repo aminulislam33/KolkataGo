@@ -12,13 +12,15 @@ use tokio::sync::{broadcast, RwLock};
 use tokio_stream::wrappers::BroadcastStream;
 use tokio_stream::StreamExt;
 
-use crate::db::{Database, ReportSubmitError, VoteOutcome};
+use crate::contributions::{confirm_threshold, enrich_contribution};
+use crate::db::{ContribVoteOutcome, Database, ReportSubmitError, VoteOutcome};
 use crate::dynamic::compute_overlays;
 use crate::graph::TransitGraph;
 use crate::models::{
-    ConditionsResponse, CreateReportRequest, EdgeOverlay, EdgeStatus, LatLng, LiveEvent,
-    NetworkEdgeView, NetworkResponse, RouteRequest, ScenarioInfo, SetScenarioRequest,
-    TrafficScenario, WeatherSnapshot,
+    ConditionsResponse, CreateContributionRequest, CreateReportRequest, EdgeOverlay, EdgeStatus,
+    EnrichContributionRequest, LatLng, LiveEvent, NetworkEdgeView, NetworkResponse, RouteRequest,
+    ScenarioInfo, SetScenarioRequest, TrafficScenario, VoteContributionRequest,
+    VoteContributionResponse, WeatherSnapshot,
 };
 use crate::routing::compute_routes;
 
@@ -29,7 +31,7 @@ pub struct LiveState {
 }
 
 pub struct AppState {
-    pub graph: TransitGraph,
+    pub graph: RwLock<TransitGraph>,
     pub db: Database,
     pub live: RwLock<LiveState>,
     pub weather: RwLock<Option<WeatherSnapshot>>,
@@ -64,7 +66,10 @@ impl AppState {
         let scenario = self.db.get_scenario()?;
         let reports = self.db.list_active_reports()?;
         let active_reports_count = reports.len();
-        let overlays = compute_overlays(&self.graph, scenario, &reports);
+        let overlays = {
+            let graph = self.graph.read().await;
+            compute_overlays(&graph, scenario, &reports)
+        };
         {
             let mut live = self.live.write().await;
             live.scenario = scenario;
@@ -83,11 +88,12 @@ impl AppState {
 
 pub async fn health(State(state): State<Arc<AppState>>) -> impl IntoResponse {
     let live = state.live.read().await;
+    let graph = state.graph.read().await;
     Json(serde_json::json!({
         "status": "ok",
-        "city": state.graph.city,
-        "nodes": state.graph.nodes.len(),
-        "edges": state.graph.edges.len(),
+        "city": graph.city,
+        "nodes": graph.nodes.len(),
+        "edges": graph.edges.len(),
         "scenario": live.scenario,
         "activeReports": live.active_reports_count
     }))
@@ -95,12 +101,13 @@ pub async fn health(State(state): State<Arc<AppState>>) -> impl IntoResponse {
 
 async fn build_stats_json(state: &Arc<AppState>, visitor_count: i64) -> serde_json::Value {
     let live = state.live.read().await;
+    let graph = state.graph.read().await;
     let mut route_ids = std::collections::HashSet::new();
     let mut metro_routes = std::collections::HashSet::new();
     let mut rail_routes = std::collections::HashSet::new();
     let mut bus_routes = std::collections::HashSet::new();
     let mut auto_routes = std::collections::HashSet::new();
-    for e in &state.graph.edges {
+    for e in &graph.edges {
         if e.data.mode == crate::models::TransportMode::Walk {
             continue;
         }
@@ -123,8 +130,8 @@ async fn build_stats_json(state: &Arc<AppState>, visitor_count: i64) -> serde_js
     }
     serde_json::json!({
         "visitorCount": visitor_count,
-        "nodesCount": state.graph.nodes.len(),
-        "edgesCount": state.graph.edges.len(),
+        "nodesCount": graph.nodes.len(),
+        "edgesCount": graph.edges.len(),
         "routesCount": route_ids.len(),
         "metroRoutesCount": metro_routes.len(),
         "railRoutesCount": rail_routes.len(),
@@ -132,7 +139,7 @@ async fn build_stats_json(state: &Arc<AppState>, visitor_count: i64) -> serde_js
         "autoRoutesCount": auto_routes.len(),
         "activeReportsCount": live.active_reports_count,
         "scenario": live.scenario,
-        "version": state.graph.version
+        "version": graph.version
     })
 }
 
@@ -148,14 +155,14 @@ pub async fn record_visit(State(state): State<Arc<AppState>>) -> impl IntoRespon
 
 pub async fn get_network(State(state): State<Arc<AppState>>) -> impl IntoResponse {
     let live = state.live.read().await;
-    let edges: Vec<NetworkEdgeView> = state
-        .graph
+    let graph = state.graph.read().await;
+    let edges: Vec<NetworkEdgeView> = graph
         .edges
         .iter()
         .map(|e| {
             let ov = &live.overlays[e.idx];
-            let from_n = &state.graph.nodes[e.from];
-            let to_n = &state.graph.nodes[e.to];
+            let from_n = &graph.nodes[e.from];
+            let to_n = &graph.nodes[e.to];
             let polyline = e.data.polyline.clone().unwrap_or_else(|| {
                 vec![
                     LatLng {
@@ -191,11 +198,11 @@ pub async fn get_network(State(state): State<Arc<AppState>>) -> impl IntoRespons
         .collect();
 
     Json(NetworkResponse {
-        city: state.graph.city.clone(),
-        version: state.graph.version.clone(),
-        bounds: state.graph.bounds.clone(),
+        city: graph.city.clone(),
+        version: graph.version.clone(),
+        bounds: graph.bounds.clone(),
         scenario: live.scenario,
-        nodes: state.graph.nodes.clone(),
+        nodes: graph.nodes.clone(),
         edges,
     })
 }
@@ -215,7 +222,8 @@ pub async fn search_nodes(
     State(state): State<Arc<AppState>>,
     Query(query): Query<SearchQuery>,
 ) -> impl IntoResponse {
-    let matches = state.graph.search_nodes(&query.q, query.limit.min(30));
+    let graph = state.graph.read().await;
+    let matches = graph.search_nodes(&query.q, query.limit.min(30));
     Json(matches)
 }
 
@@ -224,8 +232,9 @@ pub async fn post_route(
     Json(req): Json<RouteRequest>,
 ) -> impl IntoResponse {
     let live = state.live.read().await;
+    let graph = state.graph.read().await;
     let res = compute_routes(
-        &state.graph,
+        &graph,
         &live.overlays,
         live.scenario,
         live.active_reports_count,
@@ -391,4 +400,105 @@ pub async fn sse_events(
         Err(_) => None,
     });
     Sse::new(stream).keep_alive(KeepAlive::new().interval(Duration::from_secs(20)).text("ping"))
+}
+
+// ---- Community Contributions & Peer Review ----
+
+pub async fn enrich_contribution_handler(
+    State(state): State<Arc<AppState>>,
+    Json(req): Json<EnrichContributionRequest>,
+) -> impl IntoResponse {
+    let graph_snap = { state.graph.read().await.clone() };
+    let enriched = enrich_contribution(&graph_snap, &req).await;
+    Json(enriched)
+}
+
+pub async fn create_contribution_handler(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(req): Json<CreateContributionRequest>,
+) -> impl IntoResponse {
+    if req.stops.is_empty() {
+        return (
+            StatusCode::BAD_REQUEST,
+            "At least one verified stop is required.",
+        )
+            .into_response();
+    }
+    let submitter_key = extract_client_key(&headers);
+    match state
+        .db
+        .create_contribution(&req, &submitter_key, confirm_threshold())
+    {
+        Ok(rec) => (StatusCode::CREATED, Json(rec)).into_response(),
+        Err(ReportSubmitError::RateLimited(msg)) => {
+            (StatusCode::TOO_MANY_REQUESTS, msg).into_response()
+        }
+        Err(ReportSubmitError::Db(err)) => (StatusCode::INTERNAL_SERVER_ERROR, err).into_response(),
+    }
+}
+
+#[derive(Deserialize)]
+pub struct ContribQuery {
+    pub status: Option<String>,
+}
+
+pub async fn list_contributions_handler(
+    State(state): State<Arc<AppState>>,
+    Query(q): Query<ContribQuery>,
+) -> impl IntoResponse {
+    match state.db.list_contributions(q.status.as_deref()) {
+        Ok(list) => Json(list).into_response(),
+        Err(err) => (StatusCode::INTERNAL_SERVER_ERROR, err).into_response(),
+    }
+}
+
+pub async fn vote_contribution_handler(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+    Json(req): Json<VoteContributionRequest>,
+) -> impl IntoResponse {
+    if req.vote != "approve" && req.vote != "reject" {
+        return (StatusCode::BAD_REQUEST, "Vote must be 'approve' or 'reject'.").into_response();
+    }
+    let voter_key = extract_client_key(&headers);
+    match state.db.vote_contribution(&id, &voter_key, &req.vote) {
+        Ok(ContribVoteOutcome::Applied {
+            record,
+            promoted_live,
+        }) => {
+            if promoted_live {
+                {
+                    let mut graph = state.graph.write().await;
+                    graph.apply_approved_contribution(&record);
+                }
+                let _ = state.refresh_overlays("network_updated").await;
+            }
+            (
+                StatusCode::OK,
+                Json(VoteContributionResponse {
+                    contribution: record,
+                    promoted_live,
+                }),
+            )
+                .into_response()
+        }
+        Ok(ContribVoteOutcome::Duplicate) => (
+            StatusCode::CONFLICT,
+            "You have already reviewed this submission (or it is closed).",
+        )
+            .into_response(),
+        Ok(ContribVoteOutcome::NotFound) => {
+            (StatusCode::NOT_FOUND, "Contribution not found.").into_response()
+        }
+        Err(err) => (StatusCode::INTERNAL_SERVER_ERROR, err).into_response(),
+    }
+}
+
+pub async fn export_contributions_handler(State(state): State<Arc<AppState>>) -> impl IntoResponse {
+    match state.db.list_contributions(Some("approved")) {
+        Ok(list) => Json(list).into_response(),
+        Err(err) => (StatusCode::INTERNAL_SERVER_ERROR, err).into_response(),
+    }
 }

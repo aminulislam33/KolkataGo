@@ -16,6 +16,7 @@ interface RoutesDirectoryPageProps {
   initialMode: 'bus' | 'metro';
   onPlanRoute: (origin: PlacePoint, destination: PlacePoint) => void;
   onOpenPlanner: () => void;
+  onOpenContribute: () => void;
 }
 
 const MODE_TABS: { id: TransportMode; label: string }[] = [
@@ -32,6 +33,7 @@ export function RoutesDirectoryPage({
   initialMode,
   onPlanRoute,
   onOpenPlanner,
+  onOpenContribute,
 }: RoutesDirectoryPageProps) {
   const [activeMode, setActiveMode] = useState<TransportMode>(initialMode);
   const [searchTab, setSearchTab] = useState<'code' | 'endpoints'>('code');
@@ -165,13 +167,21 @@ export function RoutesDirectoryPage({
                 : 'Search any route by number, corridor name, or source and destination stops with full stop-by-stop timelines.'}
             </p>
           </div>
-          <button
-            onClick={onOpenPlanner}
-            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full bg-[#004B8D] hover:bg-[#003a6e] text-white px-5 py-2.5 text-sm font-bold shadow-sm transition"
-          >
-            Back to Trip Planner
-            <ArrowRight className="w-4 h-4" />
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              onClick={onOpenContribute}
+              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-white border border-slate-200 hover:border-[#009B5D]/50 text-slate-700 hover:text-[#009B5D] px-4 py-2.5 text-xs sm:text-sm font-bold shadow-sm transition"
+            >
+              + Add / Correct Route
+            </button>
+            <button
+              onClick={onOpenPlanner}
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#004B8D] hover:bg-[#003a6e] text-white px-5 py-2.5 text-xs sm:text-sm font-bold shadow-sm transition"
+            >
+              Back to Trip Planner
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Mode Switcher Tabs */}

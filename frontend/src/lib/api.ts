@@ -1,7 +1,11 @@
 import type {
   ConditionsResponse,
+  ContributionRecord,
+  CreateContributionRequest,
   CreateReportRequest,
   CreateReportResponse,
+  EnrichContributionRequest,
+  EnrichContributionResponse,
   NetworkResponse,
   RouteRequest,
   RouteResponse,
@@ -9,6 +13,7 @@ import type {
   TrafficScenario,
   TransitNode,
   TransitReport,
+  VoteContributionResponse,
 } from '../types/transit';
 
 const API_BASE = import.meta.env.VITE_API_BASE || '/api';
@@ -76,6 +81,25 @@ export const api = {
   resolveReport: (id: string) =>
     requestJson<{ ok: boolean }>(`/reports/${encodeURIComponent(id)}/resolve`, {
       method: 'POST',
+    }),
+  enrichContribution: (payload: EnrichContributionRequest) =>
+    requestJson<EnrichContributionResponse>('/contributions/enrich', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  createContribution: (payload: CreateContributionRequest) =>
+    requestJson<ContributionRecord>('/contributions', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  listContributions: (status?: string) =>
+    requestJson<ContributionRecord[]>(
+      status ? `/contributions?status=${encodeURIComponent(status)}` : '/contributions'
+    ),
+  voteContribution: (id: string, vote: 'approve' | 'reject') =>
+    requestJson<VoteContributionResponse>(`/contributions/${encodeURIComponent(id)}/vote`, {
+      method: 'POST',
+      body: JSON.stringify({ vote }),
     }),
   subscribeEvents: (onEvent: (evt: { eventType: string; scenario: TrafficScenario; activeReportsCount: number }) => void) => {
     const es = new EventSource(`${API_BASE}/events`);

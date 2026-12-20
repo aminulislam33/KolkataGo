@@ -224,4 +224,98 @@ export interface SiteStats {
   version: string;
 }
 
-export type AppPage = 'home' | 'planner' | 'routes' | 'metro' | 'about' | 'data' | 'contact';
+export type AppPage = 'home' | 'planner' | 'routes' | 'metro' | 'contribute' | 'about' | 'data' | 'contact';
+
+export type ContributionKind = 'add_route' | 'correct_route' | 'add_stop';
+
+export interface DraftStop {
+  id: string | null;
+  name: string;
+  lat: number;
+  lng: number;
+  zone: string;
+  nodeType: NodeType;
+  source: 'user' | 'graph' | 'osm' | 'suggested' | 'unresolved';
+  confidence: number;
+}
+
+export interface VerificationSource {
+  title: string;
+  url: string;
+  snippet: string;
+}
+
+export interface EnrichContributionRequest {
+  kind: ContributionKind;
+  mode: TransportMode;
+  routeId?: string | null;
+  routeCode?: string;
+  routeName?: string;
+  corridor?: string;
+  ac?: boolean;
+  bidirectional?: boolean;
+  stopNames: string[];
+  areaHint?: string;
+  stopLat?: number;
+  stopLng?: number;
+  notes?: string;
+}
+
+export interface EnrichContributionResponse {
+  kind: ContributionKind;
+  mode: TransportMode;
+  routeId: string;
+  routeCode: string;
+  routeName: string;
+  corridor: string;
+  zone: string;
+  ac: boolean;
+  bidirectional: boolean;
+  stops: DraftStop[];
+  sources: VerificationSource[];
+  warnings: string[];
+  confidenceScore: number;
+  notes: string;
+}
+
+export interface CreateContributionRequest {
+  kind: ContributionKind;
+  mode: TransportMode;
+  routeId?: string | null;
+  routeCode?: string;
+  routeName: string;
+  corridor: string;
+  zone: string;
+  ac: boolean;
+  bidirectional: boolean;
+  stops: DraftStop[];
+  sources: VerificationSource[];
+  notes?: string;
+}
+
+export interface ContributionRecord {
+  id: string;
+  kind: ContributionKind;
+  mode: TransportMode;
+  routeId: string | null;
+  routeCode: string;
+  routeName: string;
+  corridor: string;
+  zone: string;
+  ac: boolean;
+  bidirectional: boolean;
+  stops: DraftStop[];
+  sources: VerificationSource[];
+  notes: string;
+  status: 'pending_review' | 'approved' | 'rejected';
+  approvals: number;
+  rejections: number;
+  confirmThreshold: number;
+  createdAt: string;
+  approvedAt: string | null;
+}
+
+export interface VoteContributionResponse {
+  contribution: ContributionRecord;
+  promotedLive: boolean;
+}

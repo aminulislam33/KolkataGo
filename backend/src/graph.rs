@@ -2,7 +2,10 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 
-use crate::models::{Bounds, NetworkFile, TransitEdge, TransitNode, TransportMode};
+use crate::models::{
+    Bounds, ContributionKind, ContributionRecord, DraftStop, LatLng, NetworkFile, TransitEdge,
+    TransitNode, TransportMode,
+};
 
 const EARTH_RADIUS_KM: f64 = 6371.0088;
 const GRID_SIZE: usize = 32;
@@ -31,6 +34,7 @@ pub struct NearbyCandidate {
     pub walk_time_min: f64,
 }
 
+#[derive(Debug, Clone)]
 pub struct TransitGraph {
     pub city: String,
     pub version: String,
@@ -284,6 +288,281 @@ impl TransitGraph {
 
         scored.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.name.cmp(&b.1.name)));
         scored.into_iter().take(limit).map(|(_, n)| n.clone()).collect()
+    }
+
+    fn ensure_node(&mut self, stop: &DraftStop) -> usize {
+        if let Some(ref id) = stop.id {
+            if let Some(&idx) = self.node_index.get(id) {
+                return idx;
+            }
+        }
+        // Check by exact lowercase name too to avoid duplicate nodes
+        let name_l = stop.name.trim().to_lowercase();
+        if let Some((idx, _)) = self
+            .nodes
+            .iter()
+            .enumerate()
+            .find(|(_, n)| n.name.to_lowercase() == name_l)
+        {
+            return idx;
+        }
+
+        let slug: String = name_l
+            .chars()
+            .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+            .collect::<String>()
+            .trim_matches('_')
+            .chars()
+            .take(24)
+            .collect();
+        let mut id = format!("c_{slug}");
+        let mut seq = 1;
+        while self.node_index.contains_key(&id) {
+            id = format!("c_{slug}_{seq}");
+            seq += 1;
+        }
+
+        let idx = self.nodes.len();
+        let node = TransitNode {
+            id: id.clone(),
+            name: stop.name.trim().to_string(),
+            lat: stop.lat,
+            lng: stop.lng,
+            node_type: stop.node_type.clone(),
+            zone: stop.zone.clone(),
+            aliases: vec![],
+            ac_available: false,
+            step_free: false,
+            covered: false,
+        };
+        let cell = grid_cell(node.lat, node.lng, &self.bounds, self.lat_step, self.lng_step);
+        self.grid[cell].push(idx);
+        self.node_index.insert(id, idx);
+        self.nodes.push(node);
+        self.adj.push(Vec::new());
+
+        // Link newly added stop with walking transfers to nearby hubs (<= 0.55 km) so it's immediately routable.
+        let mut nearby: Vec<(usize, f64)> = Vec::new();
+        for (other_idx, other) in self.nodes.iter().enumerate() {
+            if other_idx == idx {
+                continue;
+            }
+            let d = haversine_km(stop.lat, stop.lng, other.lat, other.lng);
+            if d <= 0.55 {
+                nearby.push((other_idx, d));
+            }
+        }
+        nearby.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
+        for (other_idx, d) in nearby.into_iter().take(4) {
+            let walk_dist = ((d * 1.2).max(0.05) * 100.0).round() / 100.0;
+            let walk_min = ((walk_dist / 4.2) * 60.0).max(1.0);
+            let a_id = self.nodes[idx].id.clone();
+            let b_id = self.nodes[other_idx].id.clone();
+            self.push_edge_raw(
+                idx,
+                other_idx,
+                0,
+                TransitEdge {
+                    id: format!("e_comm_w_{}_{}", idx, other_idx),
+                    from: a_id.clone(),
+                    to: b_id.clone(),
+                    mode: TransportMode::Walk,
+                    route_id: "walk_transfer".to_string(),
+                    route_name: "Walking Transfer".to_string(),
+                    line_color: "#64748B".to_string(),
+                    base_time_min: walk_min,
+                    distance_km: walk_dist,
+                    fare_inr: 0.0,
+                    boarding_fare_inr: 0.0,
+                    ac: false,
+                    luggage_friendly: true,
+                    frequency_min: 1.0,
+                    reliability_score: 0.99,
+                    corridor: "Walking Transfer".to_string(),
+                    polyline: None,
+                },
+            );
+            self.push_edge_raw(
+                other_idx,
+                idx,
+                0,
+                TransitEdge {
+                    id: format!("e_comm_w_{}_{}", other_idx, idx),
+                    from: b_id,
+                    to: a_id,
+                    mode: TransportMode::Walk,
+                    route_id: "walk_transfer".to_string(),
+                    route_name: "Walking Transfer".to_string(),
+                    line_color: "#64748B".to_string(),
+                    base_time_min: walk_min,
+                    distance_km: walk_dist,
+                    fare_inr: 0.0,
+                    boarding_fare_inr: 0.0,
+                    ac: false,
+                    luggage_friendly: true,
+                    frequency_min: 1.0,
+                    reliability_score: 0.99,
+                    corridor: "Walking Transfer".to_string(),
+                    polyline: None,
+                },
+            );
+        }
+        idx
+    }
+
+    fn push_edge_raw(&mut self, from: usize, to: usize, route_idx: u16, data: TransitEdge) {
+        let idx = self.edges.len();
+        self.edge_index.insert(data.id.clone(), idx);
+        self.adj[from].push(idx);
+        self.edges.push(IndexedEdge {
+            idx,
+            from,
+            to,
+            route_idx,
+            data,
+        });
+    }
+
+    /// Promotes a peer-approved community contribution straight into the live in-memory graph.
+    pub fn apply_approved_contribution(&mut self, rec: &ContributionRecord) {
+        if rec.stops.is_empty() {
+            return;
+        }
+        let node_indices: Vec<usize> = rec.stops.iter().map(|s| self.ensure_node(s)).collect();
+        if rec.kind == ContributionKind::AddStop || node_indices.len() < 2 {
+            return;
+        }
+
+        let target_route_id = rec
+            .route_id
+            .clone()
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or_else(|| format!("comm_{}", rec.id));
+
+        // If correcting an existing route, drop its previous edges and rebuild adj/edge_index cleanly.
+        if rec.kind == ContributionKind::CorrectRoute {
+            self.edges.retain(|e| e.data.route_id != target_route_id);
+            self.adj = vec![Vec::new(); self.nodes.len()];
+            self.edge_index.clear();
+            for (new_idx, e) in self.edges.iter_mut().enumerate() {
+                e.idx = new_idx;
+                self.edge_index.insert(e.data.id.clone(), new_idx);
+                self.adj[e.from].push(new_idx);
+            }
+        }
+
+        let next_route_idx = self
+            .edges
+            .iter()
+            .map(|e| e.route_idx)
+            .max()
+            .unwrap_or(1)
+            .saturating_add(1);
+
+        let line_color = match rec.mode {
+            TransportMode::Metro => "#004B8D",
+            TransportMode::Rail => "#64748B",
+            TransportMode::Auto => "#009B5D",
+            TransportMode::Bus | TransportMode::Walk => {
+                if rec.ac {
+                    "#0EA5E9"
+                } else {
+                    "#0284C7"
+                }
+            }
+        };
+        let speed_kmh = match rec.mode {
+            TransportMode::Metro => 34.0,
+            TransportMode::Rail => 38.0,
+            TransportMode::Auto => 18.0,
+            TransportMode::Bus | TransportMode::Walk => 17.5,
+        };
+        let (fare_per_km, boarding_fare) = match rec.mode {
+            TransportMode::Metro => (1.5, 5.0),
+            TransportMode::Rail => (0.5, 5.0),
+            TransportMode::Auto => (2.5, 10.0),
+            TransportMode::Bus | TransportMode::Walk => {
+                if rec.ac {
+                    (2.2, 20.0)
+                } else {
+                    (1.4, 10.0)
+                }
+            }
+        };
+
+        let mut seq = 0usize;
+        for w in node_indices.windows(2) {
+            let (u, v) = (w[0], w[1]);
+            if u == v {
+                continue;
+            }
+            let a = self.nodes[u].clone();
+            let b = self.nodes[v].clone();
+            let dist_km = ((haversine_km(a.lat, a.lng, b.lat, b.lng) * 1.25).max(0.25) * 100.0).round() / 100.0;
+            let base_time_min = (((dist_km / speed_kmh) * 60.0 + 1.0) * 10.0).round() / 10.0;
+            let polyline = Some(vec![
+                LatLng { lat: a.lat, lng: a.lng },
+                LatLng { lat: b.lat, lng: b.lng },
+            ]);
+
+            self.push_edge_raw(
+                u,
+                v,
+                next_route_idx,
+                TransitEdge {
+                    id: format!("e_comm_{}_{}", rec.id, seq),
+                    from: a.id.clone(),
+                    to: b.id.clone(),
+                    mode: rec.mode,
+                    route_id: target_route_id.clone(),
+                    route_name: rec.route_name.clone(),
+                    line_color: line_color.to_string(),
+                    base_time_min,
+                    distance_km: dist_km,
+                    fare_inr: fare_per_km,
+                    boarding_fare_inr: boarding_fare,
+                    ac: rec.ac,
+                    luggage_friendly: matches!(rec.mode, TransportMode::Metro | TransportMode::Rail) || rec.ac,
+                    frequency_min: 14.0,
+                    reliability_score: 0.72,
+                    corridor: rec.corridor.clone(),
+                    polyline: polyline.clone(),
+                },
+            );
+            seq += 1;
+
+            if rec.bidirectional {
+                let rev_poly = polyline.map(|mut p| {
+                    p.reverse();
+                    p
+                });
+                self.push_edge_raw(
+                    v,
+                    u,
+                    next_route_idx,
+                    TransitEdge {
+                        id: format!("e_comm_{}_{}", rec.id, seq),
+                        from: b.id,
+                        to: a.id,
+                        mode: rec.mode,
+                        route_id: target_route_id.clone(),
+                        route_name: rec.route_name.clone(),
+                        line_color: line_color.to_string(),
+                        base_time_min,
+                        distance_km: dist_km,
+                        fare_inr: fare_per_km,
+                        boarding_fare_inr: boarding_fare,
+                        ac: rec.ac,
+                        luggage_friendly: matches!(rec.mode, TransportMode::Metro | TransportMode::Rail) || rec.ac,
+                        frequency_min: 14.0,
+                        reliability_score: 0.72,
+                        corridor: rec.corridor.clone(),
+                        polyline: rev_poly,
+                    },
+                );
+                seq += 1;
+            }
+        }
     }
 }
 

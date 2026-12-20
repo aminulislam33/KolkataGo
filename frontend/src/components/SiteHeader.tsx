@@ -12,6 +12,7 @@ const NAV_ITEMS: { id: AppPage; label: string }[] = [
   { id: 'home', label: 'Home' },
   { id: 'routes', label: 'Bus Routes' },
   { id: 'metro', label: 'Metro' },
+  { id: 'contribute', label: 'Contribute' },
   { id: 'about', label: 'About' },
   { id: 'data', label: 'Data' },
   { id: 'contact', label: 'Contact' },

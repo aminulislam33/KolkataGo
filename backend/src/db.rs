@@ -6,8 +6,19 @@ use rusqlite::{params, Connection};
 use uuid::Uuid;
 
 use crate::models::{
-    CreateReportRequest, CreateReportResponse, ReportIssueType, TrafficScenario, TransitReport,
+    ContributionKind, ContributionRecord, CreateContributionRequest, CreateReportRequest,
+    CreateReportResponse, DraftStop, ReportIssueType, TrafficScenario, TransitReport,
+    TransportMode, VerificationSource,
 };
+
+pub enum ContribVoteOutcome {
+    Applied {
+        record: ContributionRecord,
+        promoted_live: bool,
+    },
+    Duplicate,
+    NotFound,
+}
 
 pub enum VoteOutcome {
     Applied,
@@ -81,7 +92,36 @@ impl Database {
                  created_at TEXT NOT NULL
              );
              CREATE INDEX IF NOT EXISTS idx_rate_limits_client_time
-                 ON report_rate_limits (client_key, created_at);",
+                 ON report_rate_limits (client_key, created_at);
+             CREATE TABLE IF NOT EXISTS contributions (
+                 id TEXT PRIMARY KEY,
+                 kind TEXT NOT NULL,
+                 mode TEXT NOT NULL,
+                 route_id TEXT,
+                 route_code TEXT NOT NULL,
+                 route_name TEXT NOT NULL,
+                 corridor TEXT NOT NULL,
+                 zone TEXT NOT NULL,
+                 ac INTEGER NOT NULL DEFAULT 0,
+                 bidirectional INTEGER NOT NULL DEFAULT 1,
+                 stops_json TEXT NOT NULL,
+                 sources_json TEXT NOT NULL,
+                 notes TEXT NOT NULL DEFAULT '',
+                 status TEXT NOT NULL DEFAULT 'pending_review',
+                 approvals INTEGER NOT NULL DEFAULT 0,
+                 rejections INTEGER NOT NULL DEFAULT 0,
+                 confirm_threshold INTEGER NOT NULL DEFAULT 3,
+                 submitter_key TEXT,
+                 created_at TEXT NOT NULL,
+                 approved_at TEXT
+             );
+             CREATE TABLE IF NOT EXISTS contribution_votes (
+                 contribution_id TEXT NOT NULL,
+                 voter_key TEXT NOT NULL,
+                 vote TEXT NOT NULL,
+                 created_at TEXT NOT NULL,
+                 PRIMARY KEY (contribution_id, voter_key)
+             );",
         )
         .map_err(|e| format!("Failed to initialize SQLite schema: {e}"))?;
 
@@ -566,5 +606,275 @@ impl Database {
         )
         .map_err(|e| e.to_string())?;
         Ok(VoteOutcome::Applied)
+    }
+
+    pub fn create_contribution(
+        &self,
+        req: &CreateContributionRequest,
+        submitter_key: &str,
+        confirm_threshold: i64,
+    ) -> Result<ContributionRecord, ReportSubmitError> {
+        let now = Utc::now();
+        let now_str = now.to_rfc3339();
+        let window_start = (now - Duration::minutes(15)).to_rfc3339();
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|_| ReportSubmitError::Db("DB lock poisoned".to_string()))?;
+
+        // Reuse rate-limit table: max 5 new contributions per 15 min per device/IP.
+        let recent: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM report_rate_limits WHERE client_key = ?1 AND created_at >= ?2",
+                params![format!("contrib:{submitter_key}"), window_start],
+                |row| row.get(0),
+            )
+            .map_err(|e| ReportSubmitError::Db(e.to_string()))?;
+        if recent >= 5 {
+            return Err(ReportSubmitError::RateLimited(
+                "Too many contributions submitted recently. Please wait a few minutes.".to_string(),
+            ));
+        }
+
+        let id = format!("ctb_{}", Uuid::new_v4().simple());
+        let mode_str = match req.mode {
+            TransportMode::Metro => "metro",
+            TransportMode::Rail => "rail",
+            TransportMode::Auto => "auto",
+            TransportMode::Walk => "walk",
+            TransportMode::Bus => "bus",
+        };
+        let route_code = req
+            .route_code
+            .clone()
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or_else(|| mode_str.to_uppercase());
+        let stops_json = serde_json::to_string(&req.stops).unwrap_or_else(|_| "[]".into());
+        let sources_json = serde_json::to_string(&req.sources).unwrap_or_else(|_| "[]".into());
+        let notes = req.notes.trim().chars().take(320).collect::<String>();
+
+        conn.execute(
+            "INSERT INTO contributions (id, kind, mode, route_id, route_code, route_name, corridor, zone, ac, bidirectional, stops_json, sources_json, notes, status, approvals, rejections, confirm_threshold, submitter_key, created_at, approved_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, 'pending_review', 0, 0, ?14, ?15, ?16, NULL)",
+            params![
+                id,
+                req.kind.as_str(),
+                mode_str,
+                req.route_id,
+                route_code,
+                req.route_name.trim(),
+                req.corridor.trim(),
+                req.zone.trim(),
+                if req.ac { 1 } else { 0 },
+                if req.bidirectional { 1 } else { 0 },
+                stops_json,
+                sources_json,
+                notes,
+                confirm_threshold,
+                submitter_key,
+                now_str
+            ],
+        )
+        .map_err(|e| ReportSubmitError::Db(e.to_string()))?;
+
+        // Prevent submitter from self-approving their own contribution.
+        let _ = conn.execute(
+            "INSERT OR IGNORE INTO contribution_votes (contribution_id, voter_key, vote, created_at)
+             VALUES (?1, ?2, 'submitter', ?3)",
+            params![id, submitter_key, now_str],
+        );
+        let _ = conn.execute(
+            "INSERT INTO report_rate_limits (client_key, created_at) VALUES (?1, ?2)",
+            params![format!("contrib:{submitter_key}"), now_str],
+        );
+
+        Ok(ContributionRecord {
+            id,
+            kind: req.kind,
+            mode: req.mode,
+            route_id: req.route_id.clone(),
+            route_code,
+            route_name: req.route_name.trim().to_string(),
+            corridor: req.corridor.trim().to_string(),
+            zone: req.zone.trim().to_string(),
+            ac: req.ac,
+            bidirectional: req.bidirectional,
+            stops: req.stops.clone(),
+            sources: req.sources.clone(),
+            notes,
+            status: "pending_review".to_string(),
+            approvals: 0,
+            rejections: 0,
+            confirm_threshold,
+            created_at: now_str,
+            approved_at: None,
+        })
+    }
+
+    pub fn list_contributions(&self, status_filter: Option<&str>) -> Result<Vec<ContributionRecord>, String> {
+        let conn = self.conn.lock().map_err(|_| "DB lock poisoned".to_string())?;
+        let sql = if status_filter.is_some() {
+            "SELECT id, kind, mode, route_id, route_code, route_name, corridor, zone, ac, bidirectional, stops_json, sources_json, notes, status, approvals, rejections, confirm_threshold, created_at, approved_at
+             FROM contributions WHERE status = ?1 ORDER BY created_at DESC LIMIT 100"
+        } else {
+            "SELECT id, kind, mode, route_id, route_code, route_name, corridor, zone, ac, bidirectional, stops_json, sources_json, notes, status, approvals, rejections, confirm_threshold, created_at, approved_at
+             FROM contributions WHERE status IN ('pending_review', 'approved') ORDER BY created_at DESC LIMIT 100"
+        };
+        let mut stmt = conn.prepare(sql).map_err(|e| e.to_string())?;
+        let map_row = |row: &rusqlite::Row| -> rusqlite::Result<ContributionRecord> {
+            let kind_s: String = row.get(1)?;
+            let mode_s: String = row.get(2)?;
+            let stops_j: String = row.get(10)?;
+            let sources_j: String = row.get(11)?;
+            let mode = match mode_s.as_str() {
+                "metro" => TransportMode::Metro,
+                "rail" => TransportMode::Rail,
+                "auto" => TransportMode::Auto,
+                "walk" => TransportMode::Walk,
+                _ => TransportMode::Bus,
+            };
+            let stops: Vec<DraftStop> = serde_json::from_str(&stops_j).unwrap_or_default();
+            let sources: Vec<VerificationSource> = serde_json::from_str(&sources_j).unwrap_or_default();
+            Ok(ContributionRecord {
+                id: row.get(0)?,
+                kind: ContributionKind::from_db(&kind_s),
+                mode,
+                route_id: row.get(3)?,
+                route_code: row.get(4)?,
+                route_name: row.get(5)?,
+                corridor: row.get(6)?,
+                zone: row.get(7)?,
+                ac: row.get::<_, i64>(8)? != 0,
+                bidirectional: row.get::<_, i64>(9)? != 0,
+                stops,
+                sources,
+                notes: row.get(12)?,
+                status: row.get(13)?,
+                approvals: row.get(14)?,
+                rejections: row.get(15)?,
+                confirm_threshold: row.get(16)?,
+                created_at: row.get(17)?,
+                approved_at: row.get(18)?,
+            })
+        };
+
+        let mut list = Vec::new();
+        if let Some(st) = status_filter {
+            let rows = stmt.query_map(params![st], map_row).map_err(|e| e.to_string())?;
+            for r in rows {
+                list.push(r.map_err(|e| e.to_string())?);
+            }
+        } else {
+            let rows = stmt.query_map([], map_row).map_err(|e| e.to_string())?;
+            for r in rows {
+                list.push(r.map_err(|e| e.to_string())?);
+            }
+        }
+        Ok(list)
+    }
+
+    pub fn vote_contribution(
+        &self,
+        id: &str,
+        voter_key: &str,
+        vote: &str,
+    ) -> Result<ContribVoteOutcome, String> {
+        let is_approve = vote == "approve";
+        let now_str = Utc::now().to_rfc3339();
+        let conn = self.conn.lock().map_err(|_| "DB lock poisoned".to_string())?;
+
+        let current: Option<(String, i64, i64, i64)> = conn
+            .query_row(
+                "SELECT status, approvals, rejections, confirm_threshold FROM contributions WHERE id = ?1",
+                params![id],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+            )
+            .ok();
+
+        let Some((status, approvals, rejections, threshold)) = current else {
+            return Ok(ContribVoteOutcome::NotFound);
+        };
+        if status != "pending_review" {
+            return Ok(ContribVoteOutcome::Duplicate);
+        }
+
+        let inserted = conn
+            .execute(
+                "INSERT OR IGNORE INTO contribution_votes (contribution_id, voter_key, vote, created_at)
+                 VALUES (?1, ?2, ?3, ?4)",
+                params![id, voter_key, if is_approve { "approve" } else { "reject" }, now_str],
+            )
+            .map_err(|e| e.to_string())?;
+        if inserted == 0 {
+            return Ok(ContribVoteOutcome::Duplicate);
+        }
+
+        let new_approvals = if is_approve { approvals + 1 } else { approvals };
+        let new_rejections = if !is_approve { rejections + 1 } else { rejections };
+        let mut promoted_live = false;
+        let new_status = if new_approvals >= threshold {
+            promoted_live = true;
+            "approved"
+        } else if new_rejections >= threshold {
+            "rejected"
+        } else {
+            "pending_review"
+        };
+        let approved_at = if promoted_live { Some(now_str.clone()) } else { None };
+
+        conn.execute(
+            "UPDATE contributions
+             SET approvals = ?1, rejections = ?2, status = ?3, approved_at = COALESCE(?4, approved_at)
+             WHERE id = ?5",
+            params![new_approvals, new_rejections, new_status, approved_at, id],
+        )
+        .map_err(|e| e.to_string())?;
+
+        let record = conn
+            .query_row(
+                "SELECT id, kind, mode, route_id, route_code, route_name, corridor, zone, ac, bidirectional, stops_json, sources_json, notes, status, approvals, rejections, confirm_threshold, created_at, approved_at
+                 FROM contributions WHERE id = ?1",
+                params![id],
+                |row| {
+                    let kind_s: String = row.get(1)?;
+                    let mode_s: String = row.get(2)?;
+                    let stops_j: String = row.get(10)?;
+                    let sources_j: String = row.get(11)?;
+                    let mode = match mode_s.as_str() {
+                        "metro" => TransportMode::Metro,
+                        "rail" => TransportMode::Rail,
+                        "auto" => TransportMode::Auto,
+                        "walk" => TransportMode::Walk,
+                        _ => TransportMode::Bus,
+                    };
+                    Ok(ContributionRecord {
+                        id: row.get(0)?,
+                        kind: ContributionKind::from_db(&kind_s),
+                        mode,
+                        route_id: row.get(3)?,
+                        route_code: row.get(4)?,
+                        route_name: row.get(5)?,
+                        corridor: row.get(6)?,
+                        zone: row.get(7)?,
+                        ac: row.get::<_, i64>(8)? != 0,
+                        bidirectional: row.get::<_, i64>(9)? != 0,
+                        stops: serde_json::from_str(&stops_j).unwrap_or_default(),
+                        sources: serde_json::from_str(&sources_j).unwrap_or_default(),
+                        notes: row.get(12)?,
+                        status: row.get(13)?,
+                        approvals: row.get(14)?,
+                        rejections: row.get(15)?,
+                        confirm_threshold: row.get(16)?,
+                        created_at: row.get(17)?,
+                        approved_at: row.get(18)?,
+                    })
+                },
+            )
+            .map_err(|e| e.to_string())?;
+
+        Ok(ContribVoteOutcome::Applied {
+            record,
+            promoted_live,
+        })
     }
 }

@@ -481,3 +481,156 @@ pub struct LiveEvent {
     pub scenario: TrafficScenario,
     pub active_reports_count: usize,
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ContributionKind {
+    AddRoute,
+    CorrectRoute,
+    AddStop,
+}
+
+impl ContributionKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ContributionKind::AddRoute => "add_route",
+            ContributionKind::CorrectRoute => "correct_route",
+            ContributionKind::AddStop => "add_stop",
+        }
+    }
+
+    pub fn from_db(s: &str) -> Self {
+        match s {
+            "correct_route" => ContributionKind::CorrectRoute,
+            "add_stop" => ContributionKind::AddStop,
+            _ => ContributionKind::AddRoute,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DraftStop {
+    pub id: Option<String>,
+    pub name: String,
+    pub lat: f64,
+    pub lng: f64,
+    pub zone: String,
+    pub node_type: NodeType,
+    /// One of: "user", "graph", "osm", "suggested", "unresolved"
+    pub source: String,
+    pub confidence: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VerificationSource {
+    pub title: String,
+    pub url: String,
+    pub snippet: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EnrichContributionRequest {
+    pub kind: ContributionKind,
+    pub mode: TransportMode,
+    pub route_id: Option<String>,
+    pub route_code: Option<String>,
+    pub route_name: Option<String>,
+    pub corridor: Option<String>,
+    #[serde(default)]
+    pub ac: bool,
+    #[serde(default = "default_true")]
+    pub bidirectional: bool,
+    #[serde(default)]
+    pub stop_names: Vec<String>,
+    pub area_hint: Option<String>,
+    pub stop_lat: Option<f64>,
+    pub stop_lng: Option<f64>,
+    #[serde(default)]
+    pub notes: String,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EnrichContributionResponse {
+    pub kind: ContributionKind,
+    pub mode: TransportMode,
+    pub route_id: String,
+    pub route_code: String,
+    pub route_name: String,
+    pub corridor: String,
+    pub zone: String,
+    pub ac: bool,
+    pub bidirectional: bool,
+    pub stops: Vec<DraftStop>,
+    pub sources: Vec<VerificationSource>,
+    pub warnings: Vec<String>,
+    pub confidence_score: u32,
+    pub notes: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CreateContributionRequest {
+    pub kind: ContributionKind,
+    pub mode: TransportMode,
+    pub route_id: Option<String>,
+    pub route_code: Option<String>,
+    pub route_name: String,
+    pub corridor: String,
+    pub zone: String,
+    #[serde(default)]
+    pub ac: bool,
+    #[serde(default = "default_true")]
+    pub bidirectional: bool,
+    pub stops: Vec<DraftStop>,
+    #[serde(default)]
+    pub sources: Vec<VerificationSource>,
+    #[serde(default)]
+    pub notes: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ContributionRecord {
+    pub id: String,
+    pub kind: ContributionKind,
+    pub mode: TransportMode,
+    pub route_id: Option<String>,
+    pub route_code: String,
+    pub route_name: String,
+    pub corridor: String,
+    pub zone: String,
+    pub ac: bool,
+    pub bidirectional: bool,
+    pub stops: Vec<DraftStop>,
+    pub sources: Vec<VerificationSource>,
+    pub notes: String,
+    /// One of: "pending_review", "approved", "rejected"
+    pub status: String,
+    pub approvals: i64,
+    pub rejections: i64,
+    pub confirm_threshold: i64,
+    pub created_at: String,
+    pub approved_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VoteContributionRequest {
+    /// "approve" or "reject"
+    pub vote: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VoteContributionResponse {
+    pub contribution: ContributionRecord,
+    pub promoted_live: bool,
+}

@@ -25,6 +25,7 @@ import { SiteHeader } from './components/SiteHeader';
 import { HomePage } from './components/HomePage';
 import { AboutPage, ContactPage, DataCredibilityPage } from './components/InfoPages';
 import { RoutesDirectoryPage } from './components/RoutesDirectoryPage';
+import { ContributePage } from './components/ContributePage';
 
 const DEFAULT_ORIGIN: PlacePoint = {
   name: 'Esplanade Metro',
@@ -48,6 +49,7 @@ function parseHashPage(): AppPage {
   if (h === 'planner' || h === 'app') return 'planner';
   if (h === 'routes' || h === 'buses' || h === 'bus') return 'routes';
   if (h === 'metro') return 'metro';
+  if (h === 'contribute' || h === 'add' || h === 'review') return 'contribute';
   if (h === 'about') return 'about';
   if (h === 'data') return 'data';
   if (h === 'contact') return 'contact';
@@ -338,6 +340,14 @@ export default function App() {
               navigate('planner');
             }}
             onOpenPlanner={() => navigate('planner')}
+            onOpenContribute={() => navigate('contribute')}
+          />
+        )}
+        {page === 'contribute' && (
+          <ContributePage
+            network={network}
+            onRefreshNetwork={refreshData}
+            onOpenRoutes={() => navigate('routes')}
           />
         )}
         {page === 'about' && <AboutPage stats={stats} onNavigate={navigate} />}

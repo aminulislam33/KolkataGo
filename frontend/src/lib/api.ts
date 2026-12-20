@@ -1,6 +1,7 @@
 import type {
   ConditionsResponse,
   CreateReportRequest,
+  CreateReportResponse,
   NetworkResponse,
   RouteRequest,
   RouteResponse,
@@ -12,10 +13,31 @@ import type {
 
 const API_BASE = import.meta.env.VITE_API_BASE || '/api';
 
+function getDeviceId(): string {
+  const key = 'kolkata_go_device_id';
+  try {
+    let id = localStorage.getItem(key);
+    if (!id || id.length < 8) {
+      id =
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `kg_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      localStorage.setItem(key, id);
+    }
+    return id;
+  } catch {
+    return 'anon_browser';
+  }
+}
+
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${url}`, {
-    headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
     ...init,
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Device-Id': getDeviceId(),
+      ...(init?.headers || {}),
+    },
   });
   if (!res.ok) {
     const text = await res.text().catch(() => '');
@@ -43,7 +65,7 @@ export const api = {
     }),
   getReports: () => requestJson<TransitReport[]>('/reports'),
   createReport: (payload: CreateReportRequest) =>
-    requestJson<TransitReport>('/reports', {
+    requestJson<CreateReportResponse>('/reports', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),

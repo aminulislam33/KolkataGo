@@ -46,6 +46,22 @@ export function ConditionsDrawer({
       </div>
 
       <div className="flex-1 overflow-y-auto slim-scroll p-4 space-y-5">
+        {/* Live Open-Meteo Weather Sanity Check */}
+        {conditions?.weather && (
+          <div
+            className={`rounded-xl border px-3 py-2.5 text-[11px] font-medium flex items-center justify-between gap-2 ${
+              conditions.weather.isRaining
+                ? 'bg-sky-50 border-sky-200 text-sky-900'
+                : 'bg-slate-50 border-slate-200 text-slate-600'
+            }`}
+          >
+            <span>{conditions.weather.summary}</span>
+            <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide opacity-70">
+              Open-Meteo
+            </span>
+          </div>
+        )}
+
         {/* Scenario Switcher */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
@@ -138,6 +154,25 @@ export function ConditionsDrawer({
                     <div>
                       <div className="text-xs font-semibold text-slate-900">{report.routeName}</div>
                       <div className="text-[11px] text-slate-500">{report.corridor}</div>
+                      {(report.nearScene || report.weatherConfirmed || (report.confirmCount ?? 1) > 1) && (
+                        <div className="flex flex-wrap items-center gap-1 mt-1.5">
+                          {report.nearScene && (
+                            <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                              On scene
+                            </span>
+                          )}
+                          {report.weatherConfirmed && (
+                            <span className="rounded-full bg-sky-50 border border-sky-200 px-2 py-0.5 text-[10px] font-bold text-sky-700">
+                              Rain verified
+                            </span>
+                          )}
+                          {(report.confirmCount ?? 1) > 1 && (
+                            <span className="rounded-full bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+                              {report.confirmCount}× reported
+                            </span>
+                          )}
+                        </div>
+                      )}
                       {report.comment && (
                         <p className="text-[11px] text-slate-700 mt-1 leading-snug bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-100">
                           “{report.comment}”

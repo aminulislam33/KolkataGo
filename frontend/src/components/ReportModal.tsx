@@ -59,8 +59,19 @@ export function ReportModal({
   const [locMsg, setLocMsg] = useState<string | null>(null);
   const [nodeSuggestions, setNodeSuggestions] = useState<TransitNode[]>([]);
   const [placeSuggestions, setPlaceSuggestions] = useState<GeocodedPlace[]>([]);
+  const [reporterGps, setReporterGps] = useState<LatLng | null>(null);
   const timerRef = useRef<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+
+  // Best-effort silent GPS lookup for "Near scene" verification badge (<= 500 m).
+  useEffect(() => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => setReporterGps({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      () => {},
+      { enableHighAccuracy: true, timeout: 4500, maximumAge: 60000 }
+    );
+  }, []);
 
   // Clear typed location if user explicitly picks a pin on the map afterward.
   useEffect(() => {
@@ -172,6 +183,7 @@ export function ReportModal({
     setLocMsg(null);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
+        setReporterGps({ lat: pos.coords.latitude, lng: pos.coords.longitude });
         setCustomLoc({
           name: 'Current GPS location',
           subtitle: `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`,
@@ -215,6 +227,8 @@ export function ReportModal({
           : draft.corridor,
         lat: effectiveLat,
         lng: effectiveLng,
+        reporterLat: reporterGps?.lat,
+        reporterLng: reporterGps?.lng,
         issueType,
         comment: comment.trim(),
       });

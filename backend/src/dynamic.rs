@@ -60,10 +60,21 @@ pub fn compute_overlays(
             }
         }
         // Quorum net score: upvotes corroborate, resolved votes dampen.
-        let quorum = (1 + report.upvotes - report.resolved_votes).max(0);
-        if quorum == 0 {
+        let base_quorum = (1 + report.upvotes - report.resolved_votes).max(0);
+        if base_quorum == 0 {
             continue;
         }
+        // Boost effective weight when GPS confirmed reporter was near the scene (<= 500 m)
+        // or Open-Meteo confirmed rainfall for a waterlogging report.
+        let near_bonus = if report.near_scene { 0.5 } else { 0.0 };
+        let weather_bonus =
+            if report.weather_confirmed && report.issue_type == ReportIssueType::Waterlogging {
+                0.6
+            } else {
+                0.0
+            };
+        let eff_quorum = (base_quorum as f64) + near_bonus + weather_bonus;
+        let quorum = eff_quorum.floor() as i64;
 
         // Freshness decay factor between 0.55 and 1.0
         let age_factor = DateTime::parse_from_rfc3339(&report.created_at)

@@ -5,7 +5,29 @@ use chrono::{Duration, Utc};
 use rusqlite::{params, Connection};
 use uuid::Uuid;
 
-use crate::models::{CreateReportRequest, ReportIssueType, TrafficScenario, TransitReport};
+use crate::models::{
+    CreateReportRequest, CreateReportResponse, ReportIssueType, TrafficScenario, TransitReport,
+};
+
+pub enum VoteOutcome {
+    Applied,
+    Duplicate,
+    NotFound,
+}
+
+pub enum ReportSubmitError {
+    RateLimited(String),
+    Db(String),
+}
+
+fn haversine_km(lat1: f64, lng1: f64, lat2: f64, lng2: f64) -> f64 {
+    let r = 6371.0_f64;
+    let d_lat = (lat2 - lat1).to_radians();
+    let d_lng = (lng2 - lng1).to_radians();
+    let a = (d_lat / 2.0).sin().powi(2)
+        + lat1.to_radians().cos() * lat2.to_radians().cos() * (d_lng / 2.0).sin().powi(2);
+    2.0 * r * a.sqrt().atan2((1.0 - a).max(0.0).sqrt())
+}
 
 pub struct Database {
     conn: Mutex<Connection>,
@@ -46,9 +68,32 @@ impl Database {
              CREATE TABLE IF NOT EXISTS site_stats (
                  key TEXT PRIMARY KEY,
                  value INTEGER NOT NULL DEFAULT 0
-             );",
+             );
+             CREATE TABLE IF NOT EXISTS report_votes (
+                 report_id TEXT NOT NULL,
+                 voter_key TEXT NOT NULL,
+                 vote_type TEXT NOT NULL,
+                 created_at TEXT NOT NULL,
+                 PRIMARY KEY (report_id, voter_key)
+             );
+             CREATE TABLE IF NOT EXISTS report_rate_limits (
+                 client_key TEXT NOT NULL,
+                 created_at TEXT NOT NULL
+             );
+             CREATE INDEX IF NOT EXISTS idx_rate_limits_client_time
+                 ON report_rate_limits (client_key, created_at);",
         )
         .map_err(|e| format!("Failed to initialize SQLite schema: {e}"))?;
+
+        // Safe idempotent column migrations for existing databases.
+        for sql in [
+            "ALTER TABLE reports ADD COLUMN near_scene INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE reports ADD COLUMN weather_confirmed INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE reports ADD COLUMN confirm_count INTEGER NOT NULL DEFAULT 1",
+            "ALTER TABLE reports ADD COLUMN reporter_key TEXT",
+        ] {
+            let _ = conn.execute(sql, []);
+        }
 
         let db = Self {
             conn: Mutex::new(conn),
@@ -178,7 +223,7 @@ impl Database {
         let now_str = Utc::now().to_rfc3339();
         let mut stmt = conn
             .prepare(
-                "SELECT id, edge_ids_json, route_id, route_name, corridor, lat, lng, issue_type, comment, upvotes, resolved_votes, status, created_at, expires_at
+                "SELECT id, edge_ids_json, route_id, route_name, corridor, lat, lng, issue_type, comment, upvotes, resolved_votes, near_scene, weather_confirmed, confirm_count, status, created_at, expires_at
                  FROM reports
                  WHERE status = 'active' AND expires_at > ?1
                  ORDER BY created_at DESC",
@@ -190,6 +235,9 @@ impl Database {
                 let edge_json: String = row.get(1)?;
                 let edge_ids: Vec<String> = serde_json::from_str(&edge_json).unwrap_or_default();
                 let issue_str: String = row.get(7)?;
+                let near_int: i64 = row.get(11)?;
+                let weather_int: i64 = row.get(12)?;
+                let confirm_count: i64 = row.get(13)?;
                 Ok(TransitReport {
                     id: row.get(0)?,
                     edge_ids,
@@ -202,9 +250,12 @@ impl Database {
                     comment: row.get(8)?,
                     upvotes: row.get(9)?,
                     resolved_votes: row.get(10)?,
-                    status: row.get(11)?,
-                    created_at: row.get(12)?,
-                    expires_at: row.get(13)?,
+                    near_scene: near_int != 0,
+                    weather_confirmed: weather_int != 0,
+                    confirm_count: confirm_count.max(1),
+                    status: row.get(14)?,
+                    created_at: row.get(15)?,
+                    expires_at: row.get(16)?,
                 })
             })
             .map_err(|e| e.to_string())?;
@@ -216,10 +267,167 @@ impl Database {
         Ok(list)
     }
 
-    pub fn create_report(&self, req: &CreateReportRequest) -> Result<TransitReport, String> {
-        let id = format!("rep_{}", Uuid::new_v4().simple());
+    pub fn create_report(
+        &self,
+        req: &CreateReportRequest,
+        client_key: &str,
+        is_raining_now: bool,
+    ) -> Result<CreateReportResponse, ReportSubmitError> {
         let now = Utc::now();
+        let now_str = now.to_rfc3339();
+        let window_start = (now - Duration::minutes(15)).to_rfc3339();
         let expires = now + Duration::minutes(req.issue_type.ttl_minutes());
+        let expires_str = expires.to_rfc3339();
+
+        // Check 1: GPS "Near Scene" verification (within 500 m of reported location).
+        let near_scene = match (req.reporter_lat, req.reporter_lng) {
+            (Some(rlat), Some(rlng)) => haversine_km(rlat, rlng, req.lat, req.lng) <= 0.5,
+            _ => false,
+        };
+
+        // Check 2: Open-Meteo weather sanity check for waterlogging reports.
+        let weather_confirmed = req.issue_type == ReportIssueType::Waterlogging && is_raining_now;
+
+        let conn = self
+            .conn
+            .lock()
+            .map_err(|_| ReportSubmitError::Db("DB lock poisoned".to_string()))?;
+
+        // Check 3: Per-device/IP rate limit (max 5 report submissions per 15 minutes).
+        let _ = conn.execute(
+            "DELETE FROM report_rate_limits WHERE created_at < ?1",
+            params![(now - Duration::minutes(60)).to_rfc3339()],
+        );
+        let recent_count: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM report_rate_limits WHERE client_key = ?1 AND created_at >= ?2",
+                params![client_key, window_start],
+                |row| row.get(0),
+            )
+            .map_err(|e| ReportSubmitError::Db(e.to_string()))?;
+        if recent_count >= 5 {
+            return Err(ReportSubmitError::RateLimited(
+                "Too many reports submitted recently. Please wait a few minutes before submitting again.".to_string(),
+            ));
+        }
+
+        // Check 4: Merge duplicate active report of the same issue type within 300 m.
+        let mut duplicate_id: Option<(String, String, i64, i64, i64, i64)> = None;
+        {
+            let mut stmt = conn
+                .prepare(
+                    "SELECT id, lat, lng, comment, upvotes, near_scene, weather_confirmed, confirm_count
+                     FROM reports
+                     WHERE status = 'active' AND expires_at > ?1 AND issue_type = ?2",
+                )
+                .map_err(|e| ReportSubmitError::Db(e.to_string()))?;
+            let candidates = stmt
+                .query_map(params![now_str, req.issue_type.as_str()], |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, f64>(1)?,
+                        row.get::<_, f64>(2)?,
+                        row.get::<_, String>(3)?,
+                        row.get::<_, i64>(4)?,
+                        row.get::<_, i64>(5)?,
+                        row.get::<_, i64>(6)?,
+                        row.get::<_, i64>(7)?,
+                    ))
+                })
+                .map_err(|e| ReportSubmitError::Db(e.to_string()))?;
+
+            let mut best_dist = 0.30_f64;
+            for cand in candidates.flatten() {
+                let d = haversine_km(cand.1, cand.2, req.lat, req.lng);
+                if d <= best_dist {
+                    best_dist = d;
+                    duplicate_id = Some((cand.0, cand.3, cand.4, cand.5, cand.6, cand.7));
+                }
+            }
+        }
+
+        if let Some((dup_id, existing_comment, existing_upvotes, existing_near, existing_weather, existing_confirm)) = duplicate_id {
+            // Only count a confirmation boost if this device/IP hasn't already voted on the merged report.
+            let inserted_vote = conn
+                .execute(
+                    "INSERT OR IGNORE INTO report_votes (report_id, voter_key, vote_type, created_at)
+                     VALUES (?1, ?2, 'confirm', ?3)",
+                    params![dup_id, client_key, now_str],
+                )
+                .unwrap_or(0)
+                > 0;
+
+            let new_upvotes = if inserted_vote { existing_upvotes + 1 } else { existing_upvotes };
+            let new_confirm = if inserted_vote { existing_confirm + 1 } else { existing_confirm };
+            let new_near = if near_scene { 1 } else { existing_near };
+            let new_weather = if weather_confirmed { 1 } else { existing_weather };
+            let trimmed = req.comment.trim().chars().take(280).collect::<String>();
+            let merged_comment = if existing_comment.trim().is_empty() && !trimmed.is_empty() {
+                trimmed
+            } else {
+                existing_comment
+            };
+
+            conn.execute(
+                "UPDATE reports
+                 SET upvotes = ?1,
+                     confirm_count = ?2,
+                     near_scene = ?3,
+                     weather_confirmed = ?4,
+                     comment = ?5,
+                     expires_at = CASE WHEN expires_at < ?6 THEN ?6 ELSE expires_at END
+                 WHERE id = ?7",
+                params![new_upvotes, new_confirm, new_near, new_weather, merged_comment, expires_str, dup_id],
+            )
+            .map_err(|e| ReportSubmitError::Db(e.to_string()))?;
+
+            let _ = conn.execute(
+                "INSERT INTO report_rate_limits (client_key, created_at) VALUES (?1, ?2)",
+                params![client_key, now_str],
+            );
+
+            let report = conn
+                .query_row(
+                    "SELECT id, edge_ids_json, route_id, route_name, corridor, lat, lng, issue_type, comment, upvotes, resolved_votes, near_scene, weather_confirmed, confirm_count, status, created_at, expires_at
+                     FROM reports WHERE id = ?1",
+                    params![dup_id],
+                    |row| {
+                        let edge_json: String = row.get(1)?;
+                        let edge_ids: Vec<String> = serde_json::from_str(&edge_json).unwrap_or_default();
+                        let issue_str: String = row.get(7)?;
+                        Ok(TransitReport {
+                            id: row.get(0)?,
+                            edge_ids,
+                            route_id: row.get(2)?,
+                            route_name: row.get(3)?,
+                            corridor: row.get(4)?,
+                            lat: row.get(5)?,
+                            lng: row.get(6)?,
+                            issue_type: ReportIssueType::from_db(&issue_str),
+                            comment: row.get(8)?,
+                            upvotes: row.get(9)?,
+                            resolved_votes: row.get(10)?,
+                            near_scene: row.get::<_, i64>(11)? != 0,
+                            weather_confirmed: row.get::<_, i64>(12)? != 0,
+                            confirm_count: row.get::<_, i64>(13)?.max(1),
+                            status: row.get(14)?,
+                            created_at: row.get(15)?,
+                            expires_at: row.get(16)?,
+                        })
+                    },
+                )
+                .map_err(|e| ReportSubmitError::Db(e.to_string()))?;
+
+            return Ok(CreateReportResponse {
+                near_scene: report.near_scene,
+                weather_confirmed: report.weather_confirmed,
+                report,
+                merged: true,
+            });
+        }
+
+        // Insert new report.
+        let id = format!("rep_{}", Uuid::new_v4().simple());
         let edge_json = serde_json::to_string(&req.edge_ids).unwrap_or_else(|_| "[]".into());
         let route_name = req
             .route_name
@@ -233,10 +441,9 @@ impl Database {
             .unwrap_or_else(|| "Kolkata Road Network".to_string());
         let comment = req.comment.trim().chars().take(280).collect::<String>();
 
-        let conn = self.conn.lock().map_err(|_| "DB lock poisoned".to_string())?;
         conn.execute(
-            "INSERT INTO reports (id, edge_ids_json, route_id, route_name, corridor, lat, lng, issue_type, comment, upvotes, resolved_votes, status, created_at, expires_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 0, 0, 'active', ?10, ?11)",
+            "INSERT INTO reports (id, edge_ids_json, route_id, route_name, corridor, lat, lng, issue_type, comment, upvotes, resolved_votes, near_scene, weather_confirmed, confirm_count, reporter_key, status, created_at, expires_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 0, 0, ?10, ?11, 1, ?12, 'active', ?13, ?14)",
             params![
                 id,
                 edge_json,
@@ -247,13 +454,27 @@ impl Database {
                 req.lng,
                 req.issue_type.as_str(),
                 comment,
-                now.to_rfc3339(),
-                expires.to_rfc3339()
+                if near_scene { 1 } else { 0 },
+                if weather_confirmed { 1 } else { 0 },
+                client_key,
+                now_str,
+                expires_str
             ],
         )
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| ReportSubmitError::Db(e.to_string()))?;
 
-        Ok(TransitReport {
+        // Record author as having already voted on their own report (prevents self-upvoting).
+        let _ = conn.execute(
+            "INSERT OR IGNORE INTO report_votes (report_id, voter_key, vote_type, created_at)
+             VALUES (?1, ?2, 'author', ?3)",
+            params![id, client_key, now_str],
+        );
+        let _ = conn.execute(
+            "INSERT INTO report_rate_limits (client_key, created_at) VALUES (?1, ?2)",
+            params![client_key, now_str],
+        );
+
+        let report = TransitReport {
             id,
             edge_ids: req.edge_ids.clone(),
             route_id: req.route_id.clone(),
@@ -265,33 +486,85 @@ impl Database {
             comment,
             upvotes: 0,
             resolved_votes: 0,
+            near_scene,
+            weather_confirmed,
+            confirm_count: 1,
             status: "active".into(),
-            created_at: now.to_rfc3339(),
-            expires_at: expires.to_rfc3339(),
+            created_at: now_str,
+            expires_at: expires_str,
+        };
+
+        Ok(CreateReportResponse {
+            report,
+            merged: false,
+            near_scene,
+            weather_confirmed,
         })
     }
 
-    pub fn upvote_report(&self, id: &str) -> Result<bool, String> {
+    pub fn upvote_report(&self, id: &str, voter_key: &str) -> Result<VoteOutcome, String> {
         let conn = self.conn.lock().map_err(|_| "DB lock poisoned".to_string())?;
-        let changed = conn
-            .execute(
-                "UPDATE reports SET upvotes = upvotes + 1 WHERE id = ?1 AND status = 'active'",
+        let exists: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM reports WHERE id = ?1 AND status = 'active'",
                 params![id],
+                |row| row.get(0),
             )
             .map_err(|e| e.to_string())?;
-        Ok(changed > 0)
+        if exists == 0 {
+            return Ok(VoteOutcome::NotFound);
+        }
+
+        let inserted = conn
+            .execute(
+                "INSERT OR IGNORE INTO report_votes (report_id, voter_key, vote_type, created_at)
+                 VALUES (?1, ?2, 'upvote', ?3)",
+                params![id, voter_key, Utc::now().to_rfc3339()],
+            )
+            .map_err(|e| e.to_string())?;
+        if inserted == 0 {
+            return Ok(VoteOutcome::Duplicate);
+        }
+
+        conn.execute(
+            "UPDATE reports SET upvotes = upvotes + 1 WHERE id = ?1 AND status = 'active'",
+            params![id],
+        )
+        .map_err(|e| e.to_string())?;
+        Ok(VoteOutcome::Applied)
     }
 
-    pub fn resolve_report(&self, id: &str) -> Result<bool, String> {
+    pub fn resolve_report(&self, id: &str, voter_key: &str) -> Result<VoteOutcome, String> {
         let conn = self.conn.lock().map_err(|_| "DB lock poisoned".to_string())?;
-        let changed = conn
-            .execute(
-                "UPDATE reports SET resolved_votes = resolved_votes + 1,
-                 status = CASE WHEN resolved_votes + 1 >= 1 + upvotes THEN 'resolved' ELSE status END
-                 WHERE id = ?1 AND status = 'active'",
+        let exists: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM reports WHERE id = ?1 AND status = 'active'",
                 params![id],
+                |row| row.get(0),
             )
             .map_err(|e| e.to_string())?;
-        Ok(changed > 0)
+        if exists == 0 {
+            return Ok(VoteOutcome::NotFound);
+        }
+
+        let inserted = conn
+            .execute(
+                "INSERT OR IGNORE INTO report_votes (report_id, voter_key, vote_type, created_at)
+                 VALUES (?1, ?2, 'resolve', ?3)",
+                params![id, voter_key, Utc::now().to_rfc3339()],
+            )
+            .map_err(|e| e.to_string())?;
+        if inserted == 0 {
+            return Ok(VoteOutcome::Duplicate);
+        }
+
+        conn.execute(
+            "UPDATE reports SET resolved_votes = resolved_votes + 1,
+             status = CASE WHEN resolved_votes + 1 >= 1 + upvotes THEN 'resolved' ELSE status END
+             WHERE id = ?1 AND status = 'active'",
+            params![id],
+        )
+        .map_err(|e| e.to_string())?;
+        Ok(VoteOutcome::Applied)
     }
 }

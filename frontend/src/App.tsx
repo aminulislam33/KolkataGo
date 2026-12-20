@@ -287,21 +287,39 @@ export default function App() {
   }
 
   async function handleCreateReport(payload: CreateReportRequest) {
-    await api.createReport(payload);
+    const res = await api.createReport(payload);
     await refreshData();
-    showToast('Report submitted — routes updated live');
+    if (res.merged) {
+      showToast('Merged with existing nearby report (+1 confirmation)');
+    } else if (res.nearScene && res.weatherConfirmed) {
+      showToast('Report submitted — verified on scene & by rain data');
+    } else if (res.nearScene) {
+      showToast('Report submitted — verified on scene');
+    } else if (res.weatherConfirmed) {
+      showToast('Report submitted — rain confirmed via Open-Meteo');
+    } else {
+      showToast('Report submitted — routes updated live');
+    }
   }
 
   async function handleUpvote(report: TransitReport) {
-    await api.upvoteReport(report.id);
-    await refreshData();
-    showToast('Report confirmed');
+    try {
+      await api.upvoteReport(report.id);
+      await refreshData();
+      showToast('Report confirmed');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Already voted on this report');
+    }
   }
 
   async function handleResolve(report: TransitReport) {
-    await api.resolveReport(report.id);
-    await refreshData();
-    showToast('Marked as clear');
+    try {
+      await api.resolveReport(report.id);
+      await refreshData();
+      showToast('Marked as clear');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Already voted on this report');
+    }
   }
 
   // Informational & landing pages (clean scrollable layout)

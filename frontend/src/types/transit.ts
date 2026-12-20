@@ -155,9 +155,28 @@ export interface TransitReport {
   comment: string;
   upvotes: number;
   resolvedVotes: number;
+  nearScene?: boolean;
+  weatherConfirmed?: boolean;
+  confirmCount?: number;
   status: string;
   createdAt: string;
   expiresAt: string;
+}
+
+export interface WeatherSnapshot {
+  precipitationMm: number;
+  rainMm: number;
+  weatherCode: number;
+  isRaining: boolean;
+  summary: string;
+  updatedAt: string;
+}
+
+export interface CreateReportResponse {
+  report: TransitReport;
+  merged: boolean;
+  nearScene: boolean;
+  weatherConfirmed: boolean;
 }
 
 export interface ScenarioInfo {
@@ -175,6 +194,7 @@ export interface ConditionsResponse {
   congestedEdgesCount: number;
   suspendedEdgesCount: number;
   divertedEdgesCount: number;
+  weather?: WeatherSnapshot;
 }
 
 export interface CreateReportRequest {
@@ -184,6 +204,8 @@ export interface CreateReportRequest {
   corridor?: string;
   lat: number;
   lng: number;
+  reporterLat?: number;
+  reporterLng?: number;
   issueType: ReportIssueType;
   comment: string;
 }

@@ -269,9 +269,39 @@ pub struct TransitReport {
     pub comment: String,
     pub upvotes: i64,
     pub resolved_votes: i64,
+    #[serde(default)]
+    pub near_scene: bool,
+    #[serde(default)]
+    pub weather_confirmed: bool,
+    #[serde(default = "default_confirm_count")]
+    pub confirm_count: i64,
     pub status: String,
     pub created_at: String,
     pub expires_at: String,
+}
+
+fn default_confirm_count() -> i64 {
+    1
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CreateReportResponse {
+    pub report: TransitReport,
+    pub merged: bool,
+    pub near_scene: bool,
+    pub weather_confirmed: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WeatherSnapshot {
+    pub precipitation_mm: f64,
+    pub rain_mm: f64,
+    pub weather_code: i32,
+    pub is_raining: bool,
+    pub summary: String,
+    pub updated_at: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -284,6 +314,8 @@ pub struct CreateReportRequest {
     pub corridor: Option<String>,
     pub lat: f64,
     pub lng: f64,
+    pub reporter_lat: Option<f64>,
+    pub reporter_lng: Option<f64>,
     pub issue_type: ReportIssueType,
     #[serde(default)]
     pub comment: String,
@@ -424,6 +456,8 @@ pub struct ConditionsResponse {
     pub congested_edges_count: usize,
     pub suspended_edges_count: usize,
     pub diverted_edges_count: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub weather: Option<WeatherSnapshot>,
 }
 
 #[derive(Debug, Clone, Serialize)]

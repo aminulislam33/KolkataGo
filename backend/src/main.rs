@@ -60,8 +60,56 @@ async fn main() {
             overlays,
             active_reports_count,
         }),
+        weather: RwLock::new(None),
         events: events_tx,
     });
+
+    // Background Open-Meteo live weather check for Kolkata (free, no API key).
+    // Runs on boot and refreshes every 15 minutes to sanity-check waterlogging reports.
+    {
+        let weather_state = Arc::clone(&state);
+        tokio::spawn(async move {
+            let client = match reqwest::Client::builder()
+                .timeout(std::time::Duration::from_secs(6))
+                .build()
+            {
+                Ok(c) => c,
+                Err(_) => return,
+            };
+            let url = "https://api.open-meteo.com/v1/forecast?latitude=22.5726&longitude=88.3639&current=precipitation,rain,weather_code";
+            loop {
+                if let Ok(resp) = client.get(url).send().await {
+                    if let Ok(json) = resp.json::<serde_json::Value>().await {
+                        let cur = &json["current"];
+                        let precipitation_mm = cur["precipitation"].as_f64().unwrap_or(0.0);
+                        let rain_mm = cur["rain"].as_f64().unwrap_or(0.0);
+                        let weather_code = cur["weather_code"].as_i64().unwrap_or(0) as i32;
+                        let is_raining = precipitation_mm >= 0.2
+                            || rain_mm >= 0.2
+                            || matches!(weather_code, 51..=67 | 80..=82 | 95..=99);
+                        let summary = if is_raining {
+                            format!(
+                                "Rain detected ({:.1} mm) — waterlogging reports boosted",
+                                precipitation_mm.max(rain_mm)
+                            )
+                        } else {
+                            "Clear / no rain detected in Kolkata".to_string()
+                        };
+                        let snap = crate::models::WeatherSnapshot {
+                            precipitation_mm,
+                            rain_mm,
+                            weather_code,
+                            is_raining,
+                            summary,
+                            updated_at: chrono::Utc::now().to_rfc3339(),
+                        };
+                        *weather_state.weather.write().await = Some(snap);
+                    }
+                }
+                tokio::time::sleep(std::time::Duration::from_secs(900)).await;
+            }
+        });
+    }
 
     let cors = CorsLayer::new()
         .allow_origin(Any)

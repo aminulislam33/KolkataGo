@@ -1,0 +1,416 @@
+import {
+  ArrowRight,
+  ExternalLink,
+  Github,
+  Linkedin,
+  Mail,
+  MapPin,
+  User,
+} from 'lucide-react';
+import type { AppPage, SiteStats } from '../types/transit';
+import { SITE_CONFIG } from '../config/site';
+
+interface PageProps {
+  stats: SiteStats | null;
+  onNavigate: (page: AppPage) => void;
+}
+
+export function AboutPage({ stats, onNavigate }: PageProps) {
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-10">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+        <img
+          src="/logo.png"
+          alt={SITE_CONFIG.appName}
+          className="w-20 h-20 object-contain rounded-2xl bg-white p-2 border border-slate-200 shadow-sm shrink-0"
+        />
+        <div>
+          <span className="text-xs font-bold uppercase tracking-wider text-[#004B8D]">
+            About the Project
+          </span>
+          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 mt-1">
+            Built for how Kolkata actually travels
+          </h1>
+          <p className="text-sm sm:text-base text-slate-600 mt-2 leading-relaxed">
+            Kolkata has one of India’s richest yet most fragmented public transit ecosystems —
+            Metro corridors, suburban trains, WBTC/AC buses, private buses, minibuses, and shared
+            autos rarely talk to one another. <strong>{SITE_CONFIG.appName}</strong> models all of
+            them inside one unified routing graph.
+          </p>
+        </div>
+      </div>
+
+      {/* Architecture cards */}
+      <div className="grid sm:grid-cols-2 gap-4">
+        <InfoCard
+          index="01"
+          accent="border-t-[#004B8D] text-[#004B8D]"
+          title="Weighted, Directed Multi-Graph"
+          body="Models transit stops as nodes and every bus, minibus, metro, suburban rail, auto, and pedestrian link as separate directed edges — capturing real Kolkata one-way loops and asymmetric return routes accurately."
+        />
+        <InfoCard
+          index="02"
+          accent="border-t-[#009B5D] text-[#009B5D]"
+          title="Multi-Seed Nearest-Node Snapping"
+          body="Your live GPS or pinned coordinate resolves to multiple nearby viable boarding points across all modes via a spatial grid index, avoiding bad snaps to a single stop."
+        />
+        <InfoCard
+          index="03"
+          accent="border-t-[#F5B700] text-[#B45309]"
+          title="Rust + SQLite High-Speed Engine"
+          body="The graph lives hot in memory inside a Rust (Axum + Tokio) server running state-expanded A* pathfinding in milliseconds, while SQLite persists live disruptions, votes, and visitor stats."
+        />
+        <InfoCard
+          index="04"
+          accent="border-t-rose-500 text-rose-600"
+          title="Dynamic Weight Overlays"
+          body="Traffic presets (Normal, Office Peak, Heavy Monsoon, Late Night) and real-time commuter reports dynamically penalize or suspend affected corridors without modifying static topology."
+        />
+      </div>
+
+      {/* Quick stats summary */}
+      {stats && (
+        <div className="rounded-2xl bg-[#004B8D] text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-float">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-blue-200">
+              Live Graph Snapshot
+            </div>
+            <div className="text-lg sm:text-xl font-bold mt-1">
+              {stats.nodesCount.toLocaleString()} hubs · {stats.edgesCount.toLocaleString()} directed
+              edges · {stats.routesCount} active routes
+            </div>
+            <div className="text-xs text-blue-100 mt-1">
+              {stats.metroRoutesCount} Metro lines · {stats.railRoutesCount} Suburban Rail corridors ·{' '}
+              {stats.busRoutesCount} Bus & Minibus routes · {stats.autoRoutesCount} Auto corridors
+            </div>
+          </div>
+          <button
+            onClick={() => onNavigate('planner')}
+            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-white text-[#004B8D] hover:bg-blue-50 px-5 py-3 text-sm font-extrabold transition"
+          >
+            Open Planner
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {/* Known roadmap */}
+      <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-3 shadow-card">
+        <h2 className="text-lg font-bold text-slate-900">What’s coming next</h2>
+        <ul className="space-y-2 text-sm text-slate-600 list-disc pl-5">
+          <li>Completing Howrah Zone (North Kolkata, Central short-distance termini & local Howrah suburbs).</li>
+          <li>Expanding into Central, East, North, and South Kolkata originating hubs with automatic deduplication.</li>
+          <li>Official distance-based Metro (₹5–₹25) and WBTC stage fare-slab enforcement.</li>
+          <li>Automated live weather (rainfall/waterlogging) feed integration via Open-Meteo.</li>
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+export function DataCredibilityPage({ stats, onNavigate }: PageProps) {
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+      <div>
+        <span className="text-xs font-bold uppercase tracking-wider text-[#009B5D]">
+          Transparency & Provenance
+        </span>
+        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 mt-1">
+          Data Collection & Credibility
+        </h1>
+        <p className="text-sm sm:text-base text-slate-600 mt-2 leading-relaxed">
+          Kolkata does not currently publish a single unified official GTFS feed covering private
+          buses, minibuses, autos, metro, and suburban rail. We combine multiple open and verified
+          sources — and clearly disclose what is verified versus estimated.
+        </p>
+      </div>
+
+      {/* Source Breakdown */}
+      <div className="grid sm:grid-cols-2 gap-4">
+        <SourceCard
+          badge="High Accuracy"
+          badgeClass="bg-emerald-50 text-emerald-700 border-emerald-200"
+          title="OpenStreetMap (Overpass API)"
+          points={[
+            'Exact station coordinates for Kolkata Metro (51 snapped) and Suburban Rail (14 snapped).',
+            'Real curved track geometry for all 5 operational Metro lines (Blue, Green, Orange, Purple, Yellow).',
+            'Verified bus stop positions across Howrah, South, South-West & East Kolkata.',
+          ]}
+        />
+        <SourceCard
+          badge="Street-Matched"
+          badgeClass="bg-blue-50 text-blue-700 border-blue-200"
+          title="OSRM Road Routing Geometry"
+          points={[
+            'Every bus, minibus, and auto branch is snapped to real Kolkata & Howrah streets.',
+            'Road distances are derived from actual street curvature (not straight-line approximations).',
+            'Cached locally so graph rebuilds are repeatable and audited.',
+          ]}
+        />
+        <SourceCard
+          badge="Zone-by-Zone"
+          badgeClass="bg-amber-50 text-amber-800 border-amber-200"
+          title="Curated & Cross-Checked Routes"
+          points={[
+            'Bus & minibus routes are collected hub-by-hub starting with Howrah Zone.',
+            'Both outbound and return paths are checked to capture asymmetric one-way loops (e.g., RT-6, 24A/1, 110).',
+            'A persistent registry prevents duplicates when overlapping zones are imported.',
+          ]}
+        />
+        <SourceCard
+          badge="Live / Dynamic"
+          badgeClass="bg-rose-50 text-rose-700 border-rose-200"
+          title="Crowdsourced Commuter Telemetry"
+          points={[
+            'Commuters report congestion, waterlogging, roadblocks, diversions, and suspended routes.',
+            'Automatic time-decay TTL (45 min–3 hrs) prevents stale reports from sticking forever.',
+            'Quorum voting (“Still here” / “Clear now”) adjusts penalties and suspends blocked road links.',
+          ]}
+        />
+      </div>
+
+      {/* Zone Progress */}
+      <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-card space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-lg font-bold text-slate-900">Coverage Rollout Status</h2>
+          {stats && (
+            <span className="text-xs font-semibold text-slate-500">
+              v{stats.version}
+            </span>
+          )}
+        </div>
+        <div className="space-y-3.5">
+          {SITE_CONFIG.zoneProgress.map((item) => (
+            <div key={item.zone} className="space-y-1">
+              <div className="flex items-center justify-between text-xs sm:text-sm">
+                <span className="font-semibold text-slate-800">{item.zone}</span>
+                <span
+                  className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                    item.pct === 100
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : item.pct >= 30
+                      ? 'bg-amber-50 text-amber-700'
+                      : 'bg-slate-100 text-slate-500'
+                  }`}
+                >
+                  {item.status}
+                </span>
+              </div>
+              <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div
+                  className={`h-full rounded-full ${
+                    item.pct === 100
+                      ? 'bg-[#009B5D]'
+                      : item.pct >= 30
+                      ? 'bg-[#F5B700]'
+                      : 'bg-slate-300'
+                  }`}
+                  style={{ width: `${item.pct}%` }}
+                />
+              </div>
+              <p className="text-[11px] text-slate-500">{item.note}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Honest Limitations Banner */}
+      <div className="rounded-2xl bg-amber-50/90 border border-amber-200 border-l-4 border-l-amber-500 p-5">
+        <div className="space-y-1.5 text-sm text-amber-900">
+          <h3 className="font-bold">Important Accuracy Disclaimer</h3>
+          <p className="text-xs sm:text-sm leading-relaxed text-amber-800">
+            Because Kolkata private buses and shared autos lack official live GPS/GTFS telemetry,
+            travel times and fares are <strong>modeled estimates</strong> based on route distance,
+            typical speeds, and active conditions — not live vehicle tracking. Always verify time-critical
+            journeys at the stop. Map tiles are provided by OpenStreetMap contributors (or CARTO
+            when configured).
+          </p>
+        </div>
+      </div>
+
+      <div className="flex justify-center pt-2">
+        <button
+          onClick={() => onNavigate('planner')}
+          className="inline-flex items-center gap-2 rounded-2xl bg-[#004B8D] hover:bg-[#003a6e] text-white px-7 py-3.5 text-sm font-bold shadow-card transition"
+        >
+          Open Transit Planner
+          <ArrowRight className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function ContactPage({ stats, onNavigate }: PageProps) {
+  const dev = SITE_CONFIG.developer;
+
+  return (
+    <div className="relative min-h-[calc(100vh-4rem)] overflow-hidden bg-[#F7F9FC]">
+      {/* Subtle line-art background featuring Howrah Bridge & Victoria Memorial */}
+      <img
+        src="/contact-bg.jpg"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-right-bottom opacity-85"
+      />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#F7F9FC]/85 via-[#F7F9FC]/35 to-transparent" />
+
+      <div className="relative max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+        <div>
+          <span className="text-xs font-bold uppercase tracking-wider text-[#004B8D]">
+            Developer & Feedback
+          </span>
+          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 mt-1">
+            Contact the Developer
+          </h1>
+          <p className="text-sm sm:text-base text-slate-600 mt-2">
+            Spotted a wrong stop, missing Kolkata minibus/auto route, or want to collaborate? Reach
+            out directly.
+          </p>
+        </div>
+
+        <div className="rounded-3xl bg-white/90 backdrop-blur-sm border border-slate-200/90 shadow-float overflow-hidden">
+          <div className="h-24 bg-gradient-to-r from-[#004B8D] via-[#009B5D] to-[#F5B700]" />
+          <div className="px-6 sm:px-8 pb-8">
+            <div className="-mt-11 mb-4 flex items-end justify-between gap-4">
+              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white border-4 border-white shadow-card overflow-hidden shrink-0">
+                {dev.photo ? (
+                  <img
+                    src={dev.photo}
+                    alt={dev.name}
+                    className="w-full h-full object-cover object-top"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-slate-100 flex items-center justify-center text-[#004B8D]">
+                    <User className="w-10 h-10" />
+                  </div>
+                )}
+              </div>
+              {stats && (
+                <div className="inline-flex items-center rounded-full bg-slate-50 border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 mb-1">
+                  {stats.visitorCount.toLocaleString()} site visitors
+                </div>
+              )}
+            </div>
+
+            <h2 className="text-2xl font-extrabold text-slate-900">{dev.name}</h2>
+            <p className="text-sm font-semibold text-[#004B8D]">{dev.role}</p>
+            <p className="text-xs text-slate-500 mt-0.5">{dev.affiliation}</p>
+            <p className="text-sm text-slate-600 mt-4 leading-relaxed">{dev.bio}</p>
+
+            <div className="mt-6 grid sm:grid-cols-2 gap-3">
+              <a
+                href={`mailto:${dev.email}`}
+                className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/90 hover:bg-blue-50 hover:border-blue-200 px-4 py-3 text-sm transition"
+              >
+                <Mail className="w-4 h-4 text-[#004B8D] shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                    Email
+                  </div>
+                  <div className="font-semibold text-slate-800 truncate">{dev.email}</div>
+                </div>
+              </a>
+
+              <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/90 px-4 py-3 text-sm">
+                <MapPin className="w-4 h-4 text-[#009B5D] shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                    Location
+                  </div>
+                  <div className="font-semibold text-slate-800 truncate">{dev.location}</div>
+                </div>
+              </div>
+
+              <a
+                href={dev.github}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white/95 hover:bg-slate-50 px-4 py-3 text-sm transition"
+              >
+                <span className="flex items-center gap-2.5 font-semibold text-slate-800">
+                  <Github className="w-4 h-4" />
+                  GitHub
+                </span>
+                <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+              </a>
+
+              <a
+                href={dev.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white/95 hover:bg-slate-50 px-4 py-3 text-sm transition"
+              >
+                <span className="flex items-center gap-2.5 font-semibold text-slate-800">
+                  <Linkedin className="w-4 h-4 text-[#0A66C2]" />
+                  LinkedIn
+                </span>
+                <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div className="text-center">
+          <button
+            onClick={() => onNavigate('planner')}
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#004B8D] hover:underline"
+          >
+            Back to Transit Planner
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function InfoCard({
+  index,
+  accent,
+  title,
+  body,
+}: {
+  index: string;
+  accent: string;
+  title: string;
+  body: string;
+}) {
+  return (
+    <div className={`rounded-2xl bg-white border border-slate-200 border-t-4 ${accent} p-5 shadow-card space-y-2`}>
+      <span className="block text-[11px] font-extrabold tracking-widest uppercase">
+        {index}
+      </span>
+      <h3 className="text-sm font-bold text-slate-900">{title}</h3>
+      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{body}</p>
+    </div>
+  );
+}
+
+function SourceCard({
+  badge,
+  badgeClass,
+  title,
+  points,
+}: {
+  badge: string;
+  badgeClass: string;
+  title: string;
+  points: string[];
+}) {
+  return (
+    <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-card space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-sm font-bold text-slate-900">{title}</h3>
+        <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${badgeClass}`}>
+          {badge}
+        </span>
+      </div>
+      <ul className="space-y-1.5 text-xs text-slate-600 list-disc pl-4 leading-relaxed">
+        {points.map((p) => (
+          <li key={p}>{p}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}

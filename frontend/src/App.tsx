@@ -1,0 +1,535 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Activity, AlertTriangle, Layers, MapPin, X } from 'lucide-react';
+import type {
+  AppPage,
+  ConditionsResponse,
+  CreateReportRequest,
+  LatLng,
+  NetworkResponse,
+  PlacePoint,
+  RouteObjective,
+  RouteOption,
+  SiteStats,
+  TrafficScenario,
+  TransitNode,
+  TransitReport,
+  TransportMode,
+} from './types/transit';
+import { api } from './lib/api';
+import { MODE_META } from './lib/format';
+import { MapCanvas } from './components/MapCanvas';
+import { SearchPanel } from './components/SearchPanel';
+import { ConditionsDrawer } from './components/ConditionsDrawer';
+import { ReportModal, type ReportDraft } from './components/ReportModal';
+import { SiteHeader } from './components/SiteHeader';
+import { HomePage } from './components/HomePage';
+import { AboutPage, ContactPage, DataCredibilityPage } from './components/InfoPages';
+import { RoutesDirectoryPage } from './components/RoutesDirectoryPage';
+
+const DEFAULT_ORIGIN: PlacePoint = {
+  name: 'Esplanade Metro',
+  lat: 22.5653,
+  lng: 88.3518,
+  source: 'node',
+  nodeId: 'm_blue_esplanade',
+};
+
+const INITIAL_DRAFT: ReportDraft = {
+  edgeIds: [],
+  routeId: null,
+  routeName: 'Park Circus / AJC Bose Rd',
+  corridor: 'Central Kolkata',
+  lat: 22.5432,
+  lng: 88.366,
+};
+
+function parseHashPage(): AppPage {
+  const h = window.location.hash.replace('#', '').toLowerCase();
+  if (h === 'planner' || h === 'app') return 'planner';
+  if (h === 'routes' || h === 'buses' || h === 'bus') return 'routes';
+  if (h === 'metro') return 'metro';
+  if (h === 'about') return 'about';
+  if (h === 'data') return 'data';
+  if (h === 'contact') return 'contact';
+  return 'home';
+}
+
+export default function App() {
+  const [page, setPage] = useState<AppPage>(parseHashPage);
+  const [stats, setStats] = useState<SiteStats | null>(null);
+
+  const [network, setNetwork] = useState<NetworkResponse | null>(null);
+  const [conditions, setConditions] = useState<ConditionsResponse | null>(null);
+  const [origin, setOrigin] = useState<PlacePoint | null>(DEFAULT_ORIGIN);
+  const [destination, setDestination] = useState<PlacePoint | null>(null);
+  const [gpsStatus, setGpsStatus] = useState<'locating' | 'ready' | 'fallback'>('locating');
+
+  const [objective, setObjective] = useState<RouteObjective>('fastest');
+  const [luggage, setLuggage] = useState(false);
+  const [preferAc, setPreferAc] = useState(false);
+
+  const [routes, setRoutes] = useState<RouteOption[]>([]);
+  const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
+  const [snappedInfo, setSnappedInfo] = useState<{ origin: number; destination: number } | null>(null);
+  const [loadingRoutes, setLoadingRoutes] = useState(false);
+  const [routeError, setRouteError] = useState<string | null>(null);
+
+  const [visibleModes, setVisibleModes] = useState<Record<TransportMode, boolean>>({
+    metro: true,
+    rail: true,
+    bus: true,
+    auto: true,
+    walk: true,
+  });
+  const [showIncidents, setShowIncidents] = useState(true);
+  const [layersOpen, setLayersOpen] = useState(false);
+  const [conditionsOpen, setConditionsOpen] = useState(false);
+  const [busyScenario, setBusyScenario] = useState(false);
+
+  const [reportDraft, setReportDraft] = useState<ReportDraft | null>(null);
+  const [pickedReportCoords, setPickedReportCoords] = useState<LatLng | null>(null);
+  const [pickMode, setPickMode] = useState<'origin' | 'destination' | 'report' | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const navigate = useCallback((next: AppPage) => {
+    setPage(next);
+    window.location.hash = next === 'home' ? '' : `#${next}`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  useEffect(() => {
+    const onHash = () => setPage(parseHashPage());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  // Increment real SQLite visitor counter once per browser session.
+  useEffect(() => {
+    const key = 'kolkata_go_visited_session';
+    const already = sessionStorage.getItem(key);
+    const req = already ? api.getStats() : api.recordVisit();
+    req
+      .then((s) => {
+        setStats(s);
+        if (!already) sessionStorage.setItem(key, '1');
+      })
+      .catch(() => {
+        // Backend may still be booting.
+      });
+  }, []);
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 3200);
+  }, []);
+
+  const refreshData = useCallback(async () => {
+    try {
+      const [net, cond, st] = await Promise.all([
+        api.getNetwork(),
+        api.getConditions(),
+        api.getStats(),
+      ]);
+      setNetwork(net);
+      setConditions(cond);
+      setStats(st);
+    } catch {
+      // Backend might still be booting up.
+    }
+  }, []);
+
+  // Load initial graph + conditions + subscribe to real-time SSE updates.
+  useEffect(() => {
+    refreshData();
+    const unsub = api.subscribeEvents(() => {
+      refreshData();
+    });
+    return unsub;
+  }, [refreshData]);
+
+  // Request live GPS only when user enters the planner.
+  const requestGps = useCallback(() => {
+    if (!navigator.geolocation) {
+      setGpsStatus('fallback');
+      return;
+    }
+    setGpsStatus('locating');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        const inKolkata =
+          latitude >= 22.3 && latitude <= 22.8 && longitude >= 88.15 && longitude <= 88.6;
+        if (inKolkata) {
+          setOrigin({
+            name: 'Your live location',
+            lat: latitude,
+            lng: longitude,
+            source: 'gps',
+          });
+          setGpsStatus('ready');
+        } else {
+          setGpsStatus('fallback');
+          showToast('Outside Kolkata coverage — defaulted start to Esplanade');
+        }
+      },
+      () => {
+        setGpsStatus('fallback');
+      },
+      { enableHighAccuracy: true, timeout: 6000, maximumAge: 60000 }
+    );
+  }, [showToast]);
+
+  useEffect(() => {
+    if (page === 'planner' && gpsStatus === 'locating') {
+      requestGps();
+    }
+  }, [page, gpsStatus, requestGps]);
+
+  const compute = useCallback(async () => {
+    if (!origin || !destination) {
+      setRoutes([]);
+      setSelectedRouteId(null);
+      return;
+    }
+    setLoadingRoutes(true);
+    setRouteError(null);
+    try {
+      const res = await api.computeRoutes({
+        origin: { lat: origin.lat, lng: origin.lng },
+        destination: { lat: destination.lat, lng: destination.lng },
+        originName: origin.name,
+        destinationName: destination.name,
+        preferredObjective: objective,
+        avoidModes: [],
+        luggage,
+        preferAc,
+      });
+      setRoutes(res.routes);
+      setSnappedInfo({
+        origin: res.originSnappedCount,
+        destination: res.destinationSnappedCount,
+      });
+      setSelectedRouteId((prev) =>
+        prev && res.routes.some((r) => r.id === prev) ? prev : res.routes[0]?.id ?? null
+      );
+    } catch (err) {
+      setRouteError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to reach the routing backend. Make sure the Rust server is running.'
+      );
+    } finally {
+      setLoadingRoutes(false);
+    }
+  }, [origin, destination, objective, luggage, preferAc]);
+
+  useEffect(() => {
+    compute();
+  }, [
+    compute,
+    conditions?.scenario,
+    conditions?.activeReports.length,
+    conditions?.congestedEdgesCount,
+    conditions?.suspendedEdgesCount,
+  ]);
+
+  function handleMapPick(pt: LatLng) {
+    if (pickMode === 'origin') {
+      setOrigin({
+        name: `Pinned start (${pt.lat.toFixed(3)}, ${pt.lng.toFixed(3)})`,
+        lat: pt.lat,
+        lng: pt.lng,
+        source: 'map',
+      });
+    } else if (pickMode === 'destination') {
+      setDestination({
+        name: `Pinned destination (${pt.lat.toFixed(3)}, ${pt.lng.toFixed(3)})`,
+        lat: pt.lat,
+        lng: pt.lng,
+        source: 'map',
+      });
+    } else if (pickMode === 'report') {
+      setPickedReportCoords(pt);
+    }
+    setPickMode(null);
+  }
+
+  function handleNodeClick(node: TransitNode) {
+    setDestination({
+      name: node.name,
+      lat: node.lat,
+      lng: node.lng,
+      source: 'node',
+      nodeId: node.id,
+    });
+    showToast(`Destination set to ${node.name}`);
+  }
+
+  function handleSwap() {
+    if (!origin && !destination) return;
+    setOrigin(destination);
+    setDestination(origin);
+  }
+
+  async function handleSelectScenario(scenario: TrafficScenario) {
+    setBusyScenario(true);
+    try {
+      const updated = await api.setScenario(scenario);
+      setConditions(updated);
+      const net = await api.getNetwork();
+      setNetwork(net);
+      showToast(`Traffic updated: ${updated.scenarioLabel}`);
+    } catch {
+      showToast('Failed to update traffic scenario');
+    } finally {
+      setBusyScenario(false);
+    }
+  }
+
+  async function handleCreateReport(payload: CreateReportRequest) {
+    await api.createReport(payload);
+    await refreshData();
+    showToast('Report submitted — routes updated live');
+  }
+
+  async function handleUpvote(report: TransitReport) {
+    await api.upvoteReport(report.id);
+    await refreshData();
+    showToast('Report confirmed');
+  }
+
+  async function handleResolve(report: TransitReport) {
+    await api.resolveReport(report.id);
+    await refreshData();
+    showToast('Marked as clear');
+  }
+
+  // Informational & landing pages (clean scrollable layout)
+  if (page !== 'planner') {
+    return (
+      <div className="min-h-screen bg-slate-50 text-slate-900">
+        <SiteHeader activePage={page} onNavigate={navigate} />
+        {page === 'home' && <HomePage stats={stats} onNavigate={navigate} />}
+        {(page === 'routes' || page === 'metro') && (
+          <RoutesDirectoryPage
+            network={network}
+            initialMode={page === 'metro' ? 'metro' : 'bus'}
+            onPlanRoute={(from, to) => {
+              setOrigin(from);
+              setDestination(to);
+              navigate('planner');
+            }}
+            onOpenPlanner={() => navigate('planner')}
+          />
+        )}
+        {page === 'about' && <AboutPage stats={stats} onNavigate={navigate} />}
+        {page === 'data' && <DataCredibilityPage stats={stats} onNavigate={navigate} />}
+        {page === 'contact' && <ContactPage stats={stats} onNavigate={navigate} />}
+      </div>
+    );
+  }
+
+  const activeScenarioLabel = conditions?.scenarioLabel ?? 'Live Traffic';
+  const activeReportsCount = conditions?.activeReports.length ?? 0;
+
+  return (
+    <div className="relative w-full h-screen overflow-hidden bg-slate-100">
+      <MapCanvas
+        network={network}
+        origin={origin}
+        destination={destination}
+        routes={routes}
+        selectedRouteId={selectedRouteId}
+        reports={conditions?.activeReports ?? []}
+        visibleModes={visibleModes}
+        showIncidents={showIncidents}
+        pickMode={pickMode}
+        onMapPick={handleMapPick}
+        onNodeClick={handleNodeClick}
+        onReportClick={() => setConditionsOpen(true)}
+      />
+
+      <SearchPanel
+        origin={origin}
+        destination={destination}
+        gpsStatus={gpsStatus}
+        objective={objective}
+        luggage={luggage}
+        preferAc={preferAc}
+        routes={routes}
+        selectedRouteId={selectedRouteId}
+        snappedInfo={snappedInfo}
+        loadingRoutes={loadingRoutes}
+        routeError={routeError}
+        pickMode={pickMode}
+        onUseGps={requestGps}
+        onSetOrigin={setOrigin}
+        onSetDestination={setDestination}
+        onSwap={handleSwap}
+        onObjectiveChange={setObjective}
+        onToggleLuggage={() => setLuggage((v) => !v)}
+        onTogglePreferAc={() => setPreferAc((v) => !v)}
+        onSelectRoute={setSelectedRouteId}
+        onStartPickMode={(mode) => setPickMode((cur) => (cur === mode ? null : mode))}
+        onReportLeg={(draft) => {
+          setPickedReportCoords(null);
+          setReportDraft(draft);
+        }}
+        onBackHome={() => navigate('home')}
+        onOpenRoutes={(mode) => navigate(mode === 'metro' ? 'metro' : 'routes')}
+      />
+
+      <div className="fixed top-4 right-4 z-30 flex items-center gap-2">
+        <div className="relative">
+          <button
+            onClick={() => setLayersOpen((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-card hover:bg-slate-50 transition"
+          >
+            <Layers className="w-3.5 h-3.5 text-slate-500" />
+            Layers
+          </button>
+
+          {layersOpen && (
+            <div className="absolute right-0 mt-2 w-52 rounded-2xl bg-white border border-slate-200 shadow-float p-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Transit Layers
+                </span>
+                <button
+                  onClick={() => setLayersOpen(false)}
+                  className="text-slate-400 hover:text-slate-700"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              {(['metro', 'rail', 'bus', 'auto'] as TransportMode[]).map((mode) => (
+                <label
+                  key={mode}
+                  className="flex items-center justify-between cursor-pointer text-xs text-slate-700 py-0.5"
+                >
+                  <span className="flex items-center gap-2 font-medium">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full"
+                      style={{ backgroundColor: MODE_META[mode].color }}
+                    />
+                    {MODE_META[mode].label}
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={visibleModes[mode]}
+                    onChange={() =>
+                      setVisibleModes((prev) => ({ ...prev, [mode]: !prev[mode] }))
+                    }
+                    className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  />
+                </label>
+              ))}
+              <div className="border-t border-slate-100 pt-2">
+                <label className="flex items-center justify-between cursor-pointer text-xs text-slate-700">
+                  <span className="flex items-center gap-2 font-medium">
+                    <AlertTriangle className="w-3 h-3 text-amber-500" />
+                    Incident Pins
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={showIncidents}
+                    onChange={() => setShowIncidents((v) => !v)}
+                    className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  />
+                </label>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <button
+          onClick={() => setConditionsOpen((v) => !v)}
+          className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold shadow-card backdrop-blur-md transition ${
+            conditions?.scenario === 'heavy_monsoon'
+              ? 'bg-sky-600 text-white border-sky-600'
+              : conditions?.scenario === 'office_peak'
+              ? 'bg-amber-500 text-white border-amber-500'
+              : 'bg-white/95 text-slate-800 border-slate-200 hover:bg-slate-50'
+          }`}
+        >
+          <Activity className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">{activeScenarioLabel}</span>
+          {activeReportsCount > 0 && (
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                conditions?.scenario === 'heavy_monsoon' || conditions?.scenario === 'office_peak'
+                  ? 'bg-white text-slate-900'
+                  : 'bg-rose-500 text-white'
+              }`}
+            >
+              {activeReportsCount}
+            </span>
+          )}
+        </button>
+
+        <button
+          onClick={() => {
+            setPickedReportCoords(null);
+            setReportDraft(INITIAL_DRAFT);
+          }}
+          className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 text-white px-3.5 py-2 text-xs font-semibold shadow-card hover:bg-slate-800 transition"
+        >
+          <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
+          Report
+        </button>
+      </div>
+
+      {pickMode && (
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 rounded-full bg-slate-900 text-white px-4 py-2 text-xs font-semibold shadow-float">
+          <MapPin className="w-3.5 h-3.5 text-amber-400" />
+          Click anywhere on the map to set{' '}
+          {pickMode === 'origin'
+            ? 'start'
+            : pickMode === 'destination'
+            ? 'destination'
+            : 'issue location'}
+          <button
+            onClick={() => setPickMode(null)}
+            className="ml-1 rounded-full bg-white/15 hover:bg-white/25 p-1 transition"
+          >
+            <X className="w-3 h-3" />
+          </button>
+        </div>
+      )}
+
+      {toast && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-full bg-slate-900/95 text-white px-4 py-2 text-xs font-medium shadow-float">
+          {toast}
+        </div>
+      )}
+
+      {conditionsOpen && (
+        <ConditionsDrawer
+          conditions={conditions}
+          busyScenario={busyScenario}
+          onClose={() => setConditionsOpen(false)}
+          onSelectScenario={handleSelectScenario}
+          onUpvote={handleUpvote}
+          onResolve={handleResolve}
+          onOpenReportModal={() => {
+            setPickedReportCoords(null);
+            setReportDraft(INITIAL_DRAFT);
+          }}
+        />
+      )}
+
+      {reportDraft && pickMode !== 'report' && (
+        <ReportModal
+          draft={reportDraft}
+          pickedCoords={pickedReportCoords}
+          onClose={() => {
+            setReportDraft(null);
+            setPickedReportCoords(null);
+          }}
+          onRequestMapPick={() => setPickMode('report')}
+          onSubmit={handleCreateReport}
+        />
+      )}
+    </div>
+  );
+}

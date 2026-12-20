@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: kolkata-go-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 8080
+      - key: NETWORK_PATH
+        value: /app/data/kolkata_network.json
+      - key: DATABASE_PATH
+        value: /app/data/transit.db

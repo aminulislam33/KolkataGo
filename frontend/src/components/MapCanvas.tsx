@@ -1,0 +1,396 @@
+import { useEffect, useRef } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import type {
+  LatLng,
+  NetworkResponse,
+  PlacePoint,
+  RouteOption,
+  TransitNode,
+  TransitReport,
+  TransportMode,
+} from '../types/transit';
+import { ISSUE_META, MODE_META, NODE_TYPE_LABEL } from '../lib/format';
+
+interface MapCanvasProps {
+  network: NetworkResponse | null;
+  origin: PlacePoint | null;
+  destination: PlacePoint | null;
+  routes: RouteOption[];
+  selectedRouteId: string | null;
+  reports: TransitReport[];
+  visibleModes: Record<TransportMode, boolean>;
+  showIncidents: boolean;
+  pickMode: 'origin' | 'destination' | 'report' | null;
+  onMapPick: (point: LatLng) => void;
+  onNodeClick: (node: TransitNode) => void;
+  onReportClick?: (report: TransitReport) => void;
+}
+
+const KOLKATA_CENTER: [number, number] = [22.558, 88.368];
+
+export function MapCanvas({
+  network,
+  origin,
+  destination,
+  routes,
+  selectedRouteId,
+  reports,
+  visibleModes,
+  showIncidents,
+  pickMode,
+  onMapPick,
+  onNodeClick,
+  onReportClick,
+}: MapCanvasProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const bgLayerRef = useRef<L.LayerGroup | null>(null);
+  const nodeLayerRef = useRef<L.LayerGroup | null>(null);
+  const routeLayerRef = useRef<L.LayerGroup | null>(null);
+  const markerLayerRef = useRef<L.LayerGroup | null>(null);
+  const incidentLayerRef = useRef<L.LayerGroup | null>(null);
+  const lastFitRouteRef = useRef<string | null>(null);
+
+  const pickModeRef = useRef(pickMode);
+  const onMapPickRef = useRef(onMapPick);
+  pickModeRef.current = pickMode;
+  onMapPickRef.current = onMapPick;
+
+  // Initialize Leaflet map once with clean light CartoDB Voyager tiles.
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+
+    const map = L.map(containerRef.current, {
+      center: KOLKATA_CENTER,
+      zoom: 12,
+      minZoom: 11,
+      maxZoom: 18,
+      zoomControl: false,
+      attributionControl: true,
+    });
+
+    const cartoKey = import.meta.env.VITE_CARTO_API_KEY?.trim();
+    if (cartoKey) {
+      L.tileLayer(
+        `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(cartoKey)}`,
+        {
+          subdomains: 'abcd',
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+        }
+      ).addTo(map);
+    } else {
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        className: 'osm-light-tiles',
+        attribution: '&copy; OpenStreetMap contributors',
+      }).addTo(map);
+    }
+
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+    bgLayerRef.current = L.layerGroup().addTo(map);
+    nodeLayerRef.current = L.layerGroup().addTo(map);
+    routeLayerRef.current = L.layerGroup().addTo(map);
+    incidentLayerRef.current = L.layerGroup().addTo(map);
+    markerLayerRef.current = L.layerGroup().addTo(map);
+
+    map.on('click', (e: L.LeafletMouseEvent) => {
+      if (pickModeRef.current) {
+        onMapPickRef.current({ lat: e.latlng.lat, lng: e.latlng.lng });
+      }
+    });
+
+    mapRef.current = map;
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  // Update cursor when user is picking a point on the map.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    el.style.cursor = pickMode ? 'crosshair' : '';
+  }, [pickMode]);
+
+  // Draw background Kolkata transit network lines & clickable station dots.
+  useEffect(() => {
+    const bgGroup = bgLayerRef.current;
+    const nodeGroup = nodeLayerRef.current;
+    if (!bgGroup || !nodeGroup || !network) return;
+
+    bgGroup.clearLayers();
+    nodeGroup.clearLayers();
+
+    const hasActiveRoute = routes.length > 0;
+    const baseOpacity = hasActiveRoute ? 0.2 : 0.62;
+
+    // Deduplicate bidirectional visual overlap by sorting node IDs.
+    const drawnPairs = new Set<string>();
+
+    for (const edge of network.edges) {
+      if (edge.mode === 'walk') continue;
+      if (!visibleModes[edge.mode]) continue;
+
+      const pairKey = `${edge.routeId}::${[edge.from, edge.to].sort().join('--')}`;
+      if (drawnPairs.has(pairKey)) continue;
+      drawnPairs.add(pairKey);
+
+      const coords: [number, number][] = edge.polyline.map((p) => [p.lat, p.lng]);
+      const isSuspended = edge.status === 'suspended';
+      const isDisrupted = edge.status === 'congested' || edge.status === 'diverted';
+
+      const weight =
+        edge.mode === 'metro' ? 3.5 : edge.mode === 'rail' ? 2.6 : edge.mode === 'bus' ? 2.0 : 1.7;
+
+      L.polyline(coords, {
+        color: isSuspended ? '#DC2626' : edge.lineColor,
+        weight: isDisrupted ? weight + 0.8 : weight,
+        opacity: isSuspended ? 0.8 : isDisrupted && !hasActiveRoute ? 0.88 : baseOpacity,
+        dashArray: isSuspended
+          ? '5, 6'
+          : edge.mode === 'rail'
+          ? '8, 5'
+          : edge.mode === 'auto'
+          ? '2, 5'
+          : undefined,
+        lineCap: 'round',
+        lineJoin: 'round',
+      }).addTo(bgGroup);
+    }
+
+    // Draw subtle station circles for Metro, Rail & major stops.
+    for (const node of network.nodes) {
+      const modeKey: TransportMode =
+        node.type === 'metro'
+          ? 'metro'
+          : node.type === 'rail'
+          ? 'rail'
+          : node.type === 'bus_stop'
+          ? 'bus'
+          : node.type === 'auto_stand'
+          ? 'auto'
+          : 'walk';
+      if (!visibleModes[modeKey]) continue;
+
+      const radius = node.type === 'metro' ? 4.5 : node.type === 'rail' ? 4 : 3;
+      const strokeColor = MODE_META[modeKey].color;
+
+      const marker = L.circleMarker([node.lat, node.lng], {
+        radius,
+        color: strokeColor,
+        weight: node.type === 'metro' ? 2 : 1.5,
+        fillColor: '#FFFFFF',
+        fillOpacity: hasActiveRoute ? 0.55 : 0.96,
+        opacity: hasActiveRoute ? 0.45 : 0.95,
+      });
+
+      marker.bindTooltip(
+        `<div style="font-size:12px;font-weight:600;color:#0f172a">${escapeHtml(node.name)}</div>
+         <div style="font-size:11px;color:#64748b">${NODE_TYPE_LABEL[node.type]} · ${escapeHtml(node.zone)}</div>`,
+        { direction: 'top', offset: [0, -6], opacity: 0.97 }
+      );
+
+      marker.on('click', () => {
+        if (!pickModeRef.current) onNodeClick(node);
+      });
+
+      marker.addTo(nodeGroup);
+    }
+  }, [network, routes.length, visibleModes, onNodeClick]);
+
+  // Draw active route alternatives (muted) and selected route (crisp cased multi-modal polylines).
+  useEffect(() => {
+    const group = routeLayerRef.current;
+    const map = mapRef.current;
+    if (!group || !map) return;
+
+    group.clearLayers();
+    if (routes.length === 0) {
+      lastFitRouteRef.current = null;
+      return;
+    }
+
+    const selected = routes.find((r) => r.id === selectedRouteId) || routes[0];
+    const bounds = L.latLngBounds([]);
+
+    // Draw unselected routes underneath in translucent slate.
+    for (const opt of routes) {
+      if (opt.id === selected.id) continue;
+      for (const leg of opt.legs) {
+        const coords: [number, number][] = leg.polyline.map((p) => [p.lat, p.lng]);
+        if (coords.length < 2) continue;
+        L.polyline(coords, {
+          color: '#64748B',
+          weight: 4.5,
+          opacity: 0.34,
+          dashArray: leg.mode === 'walk' ? '4, 6' : undefined,
+          lineCap: 'round',
+        }).addTo(group);
+      }
+    }
+
+    // Draw selected route with white halo casing for high map clarity.
+    for (const leg of selected.legs) {
+      const coords: [number, number][] = leg.polyline.map((p) => [p.lat, p.lng]);
+      if (coords.length < 2) continue;
+      coords.forEach((c) => bounds.extend(c));
+
+      if (leg.mode === 'walk') {
+        L.polyline(coords, {
+          color: '#FFFFFF',
+          weight: 7,
+          opacity: 0.9,
+          lineCap: 'round',
+        }).addTo(group);
+        L.polyline(coords, {
+          color: '#475569',
+          weight: 3.5,
+          opacity: 0.92,
+          dashArray: '3, 7',
+          lineCap: 'round',
+        }).addTo(group);
+      } else {
+        L.polyline(coords, {
+          color: '#FFFFFF',
+          weight: 9,
+          opacity: 0.96,
+          lineCap: 'round',
+          lineJoin: 'round',
+        }).addTo(group);
+
+        const poly = L.polyline(coords, {
+          color: leg.lineColor || MODE_META[leg.mode].color,
+          weight: 5.5,
+          opacity: 1,
+          lineCap: 'round',
+          lineJoin: 'round',
+        }).addTo(group);
+
+        poly.bindTooltip(
+          `<div style="font-size:12px;font-weight:700;color:#0f172a">${escapeHtml(leg.routeName)}</div>
+           <div style="font-size:11px;color:#475569">${Math.round(leg.liveTimeMin)} min · ${leg.stopCount} stop${leg.stopCount === 1 ? '' : 's'}${leg.fareInr > 0 ? ` · ₹${Math.round(leg.fareInr)}` : ''}</div>`,
+          { sticky: true }
+        );
+
+        // Boarding / alighting hub dots for crisp transfer visibility.
+        for (const pt of [leg.from, leg.to]) {
+          L.circleMarker([pt.lat, pt.lng], {
+            radius: 6,
+            color: leg.lineColor || MODE_META[leg.mode].color,
+            weight: 3,
+            fillColor: '#FFFFFF',
+            fillOpacity: 1,
+          })
+            .bindTooltip(escapeHtml(pt.name), { direction: 'top', offset: [0, -8] })
+            .addTo(group);
+        }
+      }
+    }
+
+    if (bounds.isValid() && lastFitRouteRef.current !== selected.id) {
+      lastFitRouteRef.current = selected.id;
+      map.fitBounds(bounds, {
+        paddingTopLeft: [420, 90],
+        paddingBottomRight: [60, 60],
+        maxZoom: 15,
+        animate: true,
+      });
+    }
+  }, [routes, selectedRouteId]);
+
+  // Draw live crowdsourced incident markers.
+  useEffect(() => {
+    const group = incidentLayerRef.current;
+    if (!group) return;
+    group.clearLayers();
+    if (!showIncidents) return;
+
+    for (const report of reports) {
+      const meta = ISSUE_META[report.issueType];
+      const badgeColor =
+        report.issueType === 'waterlogging'
+          ? '#0284C7'
+          : report.issueType === 'roadblock' || report.issueType === 'service_suspended'
+          ? '#DC2626'
+          : report.issueType === 'diversion'
+          ? '#7C3AED'
+          : '#D97706';
+
+      const icon = L.divIcon({
+        className: 'incident-marker',
+        html: `<div style="width:24px;height:24px;border-radius:9999px;background:${badgeColor};border:2.5px solid #fff;box-shadow:0 3px 10px rgba(15,23,42,0.28);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;">!</div>`,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
+      });
+
+      const marker = L.marker([report.lat, report.lng], { icon });
+      marker.bindTooltip(
+        `<div style="font-size:12px;font-weight:700;color:#0f172a">${meta.label}</div>
+         <div style="font-size:11px;color:#475569">${escapeHtml(report.routeName)}</div>
+         ${report.comment ? `<div style="font-size:11px;color:#64748b;margin-top:2px">${escapeHtml(report.comment)}</div>` : ''}`,
+        { direction: 'top', offset: [0, -10] }
+      );
+      marker.on('click', () => onReportClick?.(report));
+      marker.addTo(group);
+    }
+  }, [reports, showIncidents, onReportClick]);
+
+  // Draw Origin (pulsing GPS dot or clean start pin) & Destination markers.
+  useEffect(() => {
+    const group = markerLayerRef.current;
+    if (!group) return;
+    group.clearLayers();
+
+    if (origin) {
+      const originIcon =
+        origin.source === 'gps'
+          ? L.divIcon({
+              className: 'origin-gps',
+              html: `<div class="gps-pulse" style="position:relative;width:16px;height:16px;border-radius:9999px;background:#2563EB;border:3px solid #ffffff;box-shadow:0 2px 8px rgba(37,99,235,0.5);"></div>`,
+              iconSize: [16, 16],
+              iconAnchor: [8, 8],
+            })
+          : L.divIcon({
+              className: 'origin-pin',
+              html: `<div style="width:18px;height:18px;border-radius:9999px;background:#0F172A;border:3px solid #ffffff;box-shadow:0 3px 10px rgba(15,23,42,0.35);"></div>`,
+              iconSize: [18, 18],
+              iconAnchor: [9, 9],
+            });
+      L.marker([origin.lat, origin.lng], { icon: originIcon, zIndexOffset: 900 })
+        .bindTooltip(`Start: ${escapeHtml(origin.name)}`, { direction: 'top', offset: [0, -10] })
+        .addTo(group);
+    }
+
+    if (destination) {
+      const destIcon = L.divIcon({
+        className: 'dest-pin',
+        html: `<div style="position:relative;width:28px;height:28px;border-radius:9999px 9999px 9999px 0;background:#E11D48;transform:rotate(-45deg);border:2.5px solid #fff;box-shadow:0 4px 12px rgba(225,29,72,0.45);display:flex;align-items:center;justify-content:center;">
+                 <div style="width:9px;height:9px;border-radius:9999px;background:#fff;transform:rotate(45deg);"></div>
+               </div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 28],
+      });
+      L.marker([destination.lat, destination.lng], { icon: destIcon, zIndexOffset: 950 })
+        .bindTooltip(`Destination: ${escapeHtml(destination.name)}`, {
+          direction: 'top',
+          offset: [0, -28],
+        })
+        .addTo(group);
+    }
+  }, [origin, destination]);
+
+  return <div ref={containerRef} className="w-full h-full z-0" />;
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}

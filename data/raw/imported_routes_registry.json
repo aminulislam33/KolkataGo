@@ -1,0 +1,1388 @@
+{
+  "description": "Tracks all Kolkata transit routes already imported across zones so duplicates in later zone documents are safely skipped.",
+  "zones": {
+    "howrah": {
+      "hub": "Howrah Bus Terminus / Howrah Railway Station",
+      "completedGroups": [
+        "Batch 1: South Kolkata (items 1-5)",
+        "Batch 2: South Kolkata (items 6-13, full Page 1)",
+        "Batch 3: South Kolkata (Page 2 main routes: C-5, C-5/1, C-13, C-26, S-2, S-4C, S-5C, S-7, S-24/AC-24, S-27, S-36 note, AC-24A)",
+        "Batch 4: South Minibuses (107, 108/S-108, 110, 111, 112, 117, 118/S-125, 128, 130, 135) — South Kolkata 100% DONE",
+        "Batch 5: South-West Kolkata (all 14 main routes + 5 minibuses) — SW section 100% DONE",
+        "Batch 6: East Kolkata (all 15 main routes + S-173 minibus) — East section 100% DONE",
+        "Batch 7: North Kolkata, Central Short-Distance & Howrah Local Suburbs — HOWRAH ZONE 100% COMPLETE"
+      ],
+      "pendingGroups": [],
+      "routes": [
+        "Barasat-B.Garden"
+      ]
+    },
+    "central": {
+      "hubs": [
+        "Esplanade",
+        "Babughat",
+        "B.B.D. Bagh",
+        "Sealdah",
+        "Park Circus",
+        "Manictala",
+        "Beliaghata",
+        "Razabazar"
+      ],
+      "completedGroups": [
+        "Hub 1: Esplanade (all 25 unique routes)",
+        "Hub 2: Babughat (all 29 new routes; skipped 30B, 30C, 30D, 214, 212, 228 duplicates)",
+        "B.B.D. Bagh",
+        "Sealdah",
+        "Park Circus",
+        "Manictala",
+        "Beliaghata",
+        "Razabazar"
+      ],
+      "pendingGroups": [
+        "Hub 3: B.B.D. Bagh",
+        "Hub 4: Sealdah",
+        "Hub 5: Park Circus",
+        "Hub 6: Manictala",
+        "Hub 7: Beliaghata",
+        "Hub 8: Razabazar"
+      ],
+      "routes": [
+        "4C",
+        "S-101",
+        "S-101/1",
+        "S-102",
+        "S-103",
+        "S-104",
+        "S-105",
+        "S-106",
+        "S-109",
+        "S-113",
+        "S-114",
+        "S-115",
+        "S-116",
+        "S-124",
+        "AC-20",
+        "S-151",
+        "S-152",
+        "S-153",
+        "S-159",
+        "S-163",
+        "S-164",
+        "S-184",
+        "36",
+        "S-156",
+        "S-167",
+        "S-165",
+        "13A",
+        "S-48A",
+        "S-119",
+        "S-120",
+        "235",
+        "260",
+        "S-122",
+        "21",
+        "21/1",
+        "45",
+        "45A",
+        "S-138",
+        "201",
+        "221",
+        "222",
+        "VS-1",
+        "S-168",
+        "12/1",
+        "S-3A",
+        "S-3B",
+        "42C",
+        "C-23",
+        "C-23A",
+        "33A",
+        "42",
+        "42B",
+        "9",
+        "S-171",
+        "33",
+        "219",
+        "S-169",
+        "AC-37C",
+        "V-1",
+        "Route 3",
+        "45B",
+        "35",
+        "S-188",
+        "AC-9",
+        "AC-9B",
+        "12 (Jhilmil)",
+        "T-3",
+        "47/1",
+        "204/1",
+        "S-178",
+        "12 (Badartala)",
+        "M-7K",
+        "211/A/1"
+      ],
+      "status": "complete"
+    }
+  },
+  "routes": [
+    {
+      "routeId": "minibus_rt6",
+      "aliases": [
+        "RT-6",
+        "6 Mini",
+        "Mini Bus Route 6"
+      ],
+      "zone": "howrah",
+      "endpoints": "Botanical Garden <-> Esplanade"
+    },
+    {
+      "routeId": "bus_s5_hw",
+      "aliases": [
+        "5",
+        "S-5",
+        "AC-5"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah Station <-> Garia 5 No. Bus Stand"
+    },
+    {
+      "routeId": "bus_s6a_hw",
+      "aliases": [
+        "6",
+        "S-6A",
+        "AC-6"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah Station <-> Garia Station"
+    },
+    {
+      "routeId": "bus_8_hw",
+      "aliases": [
+        "8",
+        "212-Haltu"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah Station <-> Ramlal Bazar / Haltu"
+    },
+    {
+      "routeId": "bus_e1_hw",
+      "aliases": [
+        "8B",
+        "E-1",
+        "AC-1"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah Station <-> Jadavpur 8B"
+    },
+    {
+      "routeId": "bus_s10a_hw",
+      "aliases": [
+        "10",
+        "S-10A"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah Station <-> Ballygunge Station"
+    },
+    {
+      "routeId": "bus_17_hw",
+      "aliases": [
+        "17"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah Station <-> Chetla Park"
+    },
+    {
+      "routeId": "bus_24a1_hw",
+      "aliases": [
+        "24",
+        "24A",
+        "24A/1"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah Station <-> Topsia / Mukundapur (asymmetric Lenin Sarani return)"
+    },
+    {
+      "routeId": "bus_37_hw",
+      "aliases": [
+        "37"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah Station <-> Dhakuria (via Kidderpore/PA Shah)"
+    },
+    {
+      "routeId": "bus_37a_hw",
+      "aliases": [
+        "37A"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah Station <-> Dhakuria (via Hazra/Gariahat)"
+    },
+    {
+      "routeId": "bus_39a2_hw",
+      "aliases": [
+        "39A/2"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah Station <-> VIP Bazar"
+    },
+    {
+      "routeId": "bus_41_hw",
+      "aliases": [
+        "41",
+        "41B"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah Station <-> Layalka / Netaji Nagar"
+    },
+    {
+      "routeId": "bus_208_hw",
+      "aliases": [
+        "208"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah Station <-> Kudghat"
+    },
+    {
+      "routeId": "bus_212_hw",
+      "aliases": [
+        "212"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah Station <-> Palbazar / Jadavpur"
+    },
+    {
+      "routeId": "bus_228_hw",
+      "aliases": [
+        "228"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah Station <-> Mahamayatala"
+    },
+    {
+      "routeId": "bus_c5_hw",
+      "aliases": [
+        "C-5"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Garia Stn (Golpark/Peerless)"
+    },
+    {
+      "routeId": "bus_c5_1_hw",
+      "aliases": [
+        "C-5/1"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Mukundapur"
+    },
+    {
+      "routeId": "bus_c13_hw",
+      "aliases": [
+        "C-13"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Bijoygarh"
+    },
+    {
+      "routeId": "bus_c26_hw",
+      "aliases": [
+        "C-26"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Baruipur"
+    },
+    {
+      "routeId": "bus_s2_hw",
+      "aliases": [
+        "S-2"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Kudghat"
+    },
+    {
+      "routeId": "bus_s4c_hw",
+      "aliases": [
+        "S-4C"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Haridevpur"
+    },
+    {
+      "routeId": "bus_s5c_hw",
+      "aliases": [
+        "S-5C"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Nayabad"
+    },
+    {
+      "routeId": "bus_s7_hw",
+      "aliases": [
+        "S-7"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Garia Bus Stand"
+    },
+    {
+      "routeId": "bus_ac24_hw",
+      "aliases": [
+        "AC-24",
+        "S-24-Patuli",
+        "S-36"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Patuli / Patuli PS (AC)"
+    },
+    {
+      "routeId": "bus_s27_hw",
+      "aliases": [
+        "S-27"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Sonarpur"
+    },
+    {
+      "routeId": "bus_ac24a_hw",
+      "aliases": [
+        "AC-24A"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Kamalgazi (AC)"
+    },
+    {
+      "routeId": "minibus_107",
+      "aliases": [
+        "107"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Gariahat"
+    },
+    {
+      "routeId": "minibus_s108",
+      "aliases": [
+        "108",
+        "S-108"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Kasba Rathtala"
+    },
+    {
+      "routeId": "minibus_110",
+      "aliases": [
+        "110"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Beckbagan (asymmetric Sealdah/MG Rd return)"
+    },
+    {
+      "routeId": "minibus_111",
+      "aliases": [
+        "111"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Lake Road"
+    },
+    {
+      "routeId": "minibus_112",
+      "aliases": [
+        "112"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Naktala"
+    },
+    {
+      "routeId": "minibus_117",
+      "aliases": [
+        "117"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Tollygunge"
+    },
+    {
+      "routeId": "minibus_118",
+      "aliases": [
+        "118",
+        "S-125"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Dey's Medical"
+    },
+    {
+      "routeId": "minibus_128",
+      "aliases": [
+        "128"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Picnic Garden"
+    },
+    {
+      "routeId": "minibus_130",
+      "aliases": [
+        "130"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Bijoygarh"
+    },
+    {
+      "routeId": "minibus_135",
+      "aliases": [
+        "135"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Jadavpur 8B"
+    },
+    {
+      "routeId": "bus_7a_hw",
+      "aliases": [
+        "7A",
+        "L7A"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Sarsuna"
+    },
+    {
+      "routeId": "bus_12a_hw",
+      "aliases": [
+        "12A"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Rajabagan / Badartala"
+    },
+    {
+      "routeId": "bus_12ad_hw",
+      "aliases": [
+        "12AD"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Akra Fatak"
+    },
+    {
+      "routeId": "bus_12c_hw",
+      "aliases": [
+        "12C",
+        "12C/1",
+        "12C/1A",
+        "12C/1B"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Joka / Pailan"
+    },
+    {
+      "routeId": "bus_s12d_hw",
+      "aliases": [
+        "12D",
+        "S-12D",
+        "S-8"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Thakurpukur 3A"
+    },
+    {
+      "routeId": "bus_18a_hw",
+      "aliases": [
+        "18A"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Greenfield City / Shibrampur"
+    },
+    {
+      "routeId": "bus_18d_hw",
+      "aliases": [
+        "18D"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Suryasen Nagar / Sarsuna"
+    },
+    {
+      "routeId": "bus_c7_hw",
+      "aliases": [
+        "C-7"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> H.M. Ghosh College / Garden Reach"
+    },
+    {
+      "routeId": "bus_ac4_hw",
+      "aliases": [
+        "E-4",
+        "S-4",
+        "AC-4"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Parnasree (AC)"
+    },
+    {
+      "routeId": "bus_m7b_hw",
+      "aliases": [
+        "M-7B"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Shibrampur (via Tollygunge)"
+    },
+    {
+      "routeId": "bus_m7c_hw",
+      "aliases": [
+        "M-7C"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Sasthir More / Bakultala"
+    },
+    {
+      "routeId": "bus_s47_hw",
+      "aliases": [
+        "S-47"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Eden City Maheshtala"
+    },
+    {
+      "routeId": "bus_s47a_hw",
+      "aliases": [
+        "S-47A"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Parnasree"
+    },
+    {
+      "routeId": "bus_ac12d_hw",
+      "aliases": [
+        "AC-12D"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Joka (AC)"
+    },
+    {
+      "routeId": "bus_ac52_hw",
+      "aliases": [
+        "AC-52",
+        "C-37"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Amtala (AC)"
+    },
+    {
+      "routeId": "minibus_11a",
+      "aliases": [
+        "11A"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Behala / Diamond Park"
+    },
+    {
+      "routeId": "minibus_123",
+      "aliases": [
+        "123",
+        "S-123"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Metiabruz"
+    },
+    {
+      "routeId": "minibus_126",
+      "aliases": [
+        "126"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Batanagar"
+    },
+    {
+      "routeId": "minibus_129",
+      "aliases": [
+        "129"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Parnasree / Rabindranagar"
+    },
+    {
+      "routeId": "minibus_131",
+      "aliases": [
+        "131"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Joka"
+    },
+    {
+      "routeId": "bus_12c2_hw",
+      "aliases": [
+        "12C/2"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Aquatica / Thakdari"
+    },
+    {
+      "routeId": "bus_15_hw",
+      "aliases": [
+        "15"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Ultadanga"
+    },
+    {
+      "routeId": "bus_44_hw",
+      "aliases": [
+        "44",
+        "44/1"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Baguiati"
+    },
+    {
+      "routeId": "bus_44a_hw",
+      "aliases": [
+        "44A"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Salt Lake Sector V"
+    },
+    {
+      "routeId": "bus_215a_hw",
+      "aliases": [
+        "215A"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Nabadiganta / Sector V (via Hatibagan)"
+    },
+    {
+      "routeId": "bus_215a1_hw",
+      "aliases": [
+        "215A/1"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Sector V (via Girish Park/CC1)"
+    },
+    {
+      "routeId": "bus_l38b_hw",
+      "aliases": [
+        "L38B"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Salt Lake Depot"
+    },
+    {
+      "routeId": "bus_ac12_hw",
+      "aliases": [
+        "S-12",
+        "AC-12"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> New Town / Shapoorji (AC)"
+    },
+    {
+      "routeId": "bus_s12e_hw",
+      "aliases": [
+        "S-12E"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Eco Space / Hiland Willow"
+    },
+    {
+      "routeId": "bus_s18_hw",
+      "aliases": [
+        "S-18"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Salt Lake State Bus Depot"
+    },
+    {
+      "routeId": "bus_s25_hw",
+      "aliases": [
+        "S-25"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Tangra Housing Estate"
+    },
+    {
+      "routeId": "bus_ac39_hw",
+      "aliases": [
+        "S-39",
+        "AC-39"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Kolkata Airport (AC)"
+    },
+    {
+      "routeId": "bus_vs2_hw",
+      "aliases": [
+        "VS-2"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Kolkata Airport (AC Volvo)"
+    },
+    {
+      "routeId": "bus_ac15_hw",
+      "aliases": [
+        "AC-15"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Bantala IT Complex (AC)"
+    },
+    {
+      "routeId": "bus_ac30_hw",
+      "aliases": [
+        "AC-30"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Lake Town Jaya Cinema (AC)"
+    },
+    {
+      "routeId": "minibus_s173",
+      "aliases": [
+        "S-173"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Salt Lake"
+    },
+    {
+      "routeId": "bus_11_hw",
+      "aliases": [
+        "11"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Rathtala / Belgharia"
+    },
+    {
+      "routeId": "bus_11a_hw",
+      "aliases": [
+        "11A-North"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Dum Dum Station"
+    },
+    {
+      "routeId": "bus_l238_hw",
+      "aliases": [
+        "L238",
+        "AC-2"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Barasat Champadali"
+    },
+    {
+      "routeId": "bus_ac10_hw",
+      "aliases": [
+        "E-32",
+        "AC-10"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Nilgunj Depot (AC)"
+    },
+    {
+      "routeId": "bus_s32_hw",
+      "aliases": [
+        "S-32"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Barrackpore Court"
+    },
+    {
+      "routeId": "bus_ac54_hw",
+      "aliases": [
+        "S-32A",
+        "AC-54"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Dunlop / Rathtala (AC)"
+    },
+    {
+      "routeId": "bus_s34a_hw",
+      "aliases": [
+        "S-34A"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Dakshineswar"
+    },
+    {
+      "routeId": "minibus_168",
+      "aliases": [
+        "168"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Nagerbazar"
+    },
+    {
+      "routeId": "bus_28_hw",
+      "aliases": [
+        "24B",
+        "28"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Sealdah Station"
+    },
+    {
+      "routeId": "bus_35a_hw",
+      "aliases": [
+        "35A"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Joramandir, Beliaghata"
+    },
+    {
+      "routeId": "bus_m24_hw",
+      "aliases": [
+        "M-24"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Shibtala Math / Entally"
+    },
+    {
+      "routeId": "bus_t6_hw",
+      "aliases": [
+        "C-6",
+        "T-6"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Rajabazar Tram Depot"
+    },
+    {
+      "routeId": "bus_t7_hw",
+      "aliases": [
+        "T-7"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Tangra"
+    },
+    {
+      "routeId": "bus_52_hw",
+      "aliases": [
+        "52"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Ramrajatala"
+    },
+    {
+      "routeId": "bus_54_hw",
+      "aliases": [
+        "54"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Bally Khal"
+    },
+    {
+      "routeId": "bus_55_hw",
+      "aliases": [
+        "55"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Botanical Garden / Shalimar"
+    },
+    {
+      "routeId": "bus_56_hw",
+      "aliases": [
+        "56"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Bally / Sodepur / Ruiya"
+    },
+    {
+      "routeId": "bus_57_hw",
+      "aliases": [
+        "57",
+        "57A"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Kona / Chanditala"
+    },
+    {
+      "routeId": "bus_58_hw",
+      "aliases": [
+        "58"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Chatterjeehat"
+    },
+    {
+      "routeId": "bus_61_hw",
+      "aliases": [
+        "61"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Alampur"
+    },
+    {
+      "routeId": "bus_63_hw",
+      "aliases": [
+        "63"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Domjur"
+    },
+    {
+      "routeId": "bus_nh16_bagnan",
+      "aliases": [
+        "Panchla",
+        "Bagnan"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Alampur / Panchla / Bagnan"
+    },
+    {
+      "routeId": "minibus_hw1",
+      "aliases": [
+        "HW-Mini-1"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Bandhaghat"
+    },
+    {
+      "routeId": "minibus_hw10",
+      "aliases": [
+        "HW-Mini-10"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Bally Khal"
+    },
+    {
+      "routeId": "minibus_hw15",
+      "aliases": [
+        "HW-Mini-15",
+        "C-11/1"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Munshirhat"
+    },
+    {
+      "routeId": "minibus_hw16",
+      "aliases": [
+        "HW-Mini-16"
+      ],
+      "zone": "howrah",
+      "endpoints": "Howrah <-> Domjur"
+    },
+    {
+      "routeId": "bus_3c_esp",
+      "aliases": [
+        "3C",
+        "L3C"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade <-> Belgharia Stn"
+    },
+    {
+      "routeId": "bus_30a_esp",
+      "aliases": [
+        "30A"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade <-> Sinthee More"
+    },
+    {
+      "routeId": "bus_30b_esp",
+      "aliases": [
+        "30B",
+        "L30B"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade / Babughat <-> Gouripur / Airport"
+    },
+    {
+      "routeId": "bus_30c_esp",
+      "aliases": [
+        "30C",
+        "30C/1"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade / Babughat <-> Hatiara"
+    },
+    {
+      "routeId": "bus_30d_esp",
+      "aliases": [
+        "30D"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade / Babughat <-> Dum Dum Cantt"
+    },
+    {
+      "routeId": "bus_32_esp",
+      "aliases": [
+        "32"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade <-> Dakshineswar"
+    },
+    {
+      "routeId": "bus_34_esp",
+      "aliases": [
+        "34"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade <-> Ariadaha / Dakshineswar"
+    },
+    {
+      "routeId": "bus_34b_esp",
+      "aliases": [
+        "34B"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade <-> Dunlop"
+    },
+    {
+      "routeId": "bus_34b1_esp",
+      "aliases": [
+        "34B/1"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade <-> Texmaco / Belgharia"
+    },
+    {
+      "routeId": "bus_34c_esp",
+      "aliases": [
+        "34C"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade <-> Noapara / Pramod Nagar"
+    },
+    {
+      "routeId": "bus_43_esp",
+      "aliases": [
+        "43",
+        "43/1"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade <-> Dakshineswar (via Cossipore)"
+    },
+    {
+      "routeId": "bus_46_esp",
+      "aliases": [
+        "46"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade <-> Airport Gate 1"
+    },
+    {
+      "routeId": "bus_46a_esp",
+      "aliases": [
+        "46A"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade <-> Jagardanga / New Town"
+    },
+    {
+      "routeId": "bus_46b_esp",
+      "aliases": [
+        "46B"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade <-> Akankha / Moonbeam"
+    },
+    {
+      "routeId": "bus_s10_esp",
+      "aliases": [
+        "S-10"
+      ],
+      "zone": "central",
+      "endpoints": "Nabanna / Esplanade <-> Airport (AC)"
+    },
+    {
+      "routeId": "bus_s11_esp",
+      "aliases": [
+        "S-11"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade <-> Nilgunj / Barrackpore"
+    },
+    {
+      "routeId": "bus_214_esp",
+      "aliases": [
+        "214",
+        "214A"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade / Babughat <-> Sajirhat / Sodepur"
+    },
+    {
+      "routeId": "minibus_3a_esp",
+      "aliases": [
+        "3A"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade <-> Kamardanga"
+    },
+    {
+      "routeId": "bus_4a_esp",
+      "aliases": [
+        "4A"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade <-> Kudghat"
+    },
+    {
+      "routeId": "bus_80a_esp",
+      "aliases": [
+        "80A"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade <-> Garia (via Tollygunge)"
+    },
+    {
+      "routeId": "bus_80b_esp",
+      "aliases": [
+        "80B"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade <-> Garia (via Gariahat)"
+    },
+    {
+      "routeId": "bus_12_esp",
+      "aliases": [
+        "12"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade <-> Badartala"
+    },
+    {
+      "routeId": "bus_12b_esp",
+      "aliases": [
+        "12B"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade <-> Akra Fatak"
+    },
+    {
+      "routeId": "bus_77a_esp",
+      "aliases": [
+        "77A"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade <-> Batanagar"
+    },
+    {
+      "routeId": "bus_l3e_esp",
+      "aliases": [
+        "L3E"
+      ],
+      "zone": "central",
+      "endpoints": "Esplanade <-> Amtala"
+    },
+    {
+      "routeId": "bus_78_1_babu",
+      "aliases": [
+        "78/1"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Rahara Bazar"
+    },
+    {
+      "routeId": "bus_79d_babu",
+      "aliases": [
+        "79D"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Madhyamgram"
+    },
+    {
+      "routeId": "bus_217_babu",
+      "aliases": [
+        "217"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Beraberi"
+    },
+    {
+      "routeId": "bus_217a_babu",
+      "aliases": [
+        "217A"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Narayanpur"
+    },
+    {
+      "routeId": "bus_217b_babu",
+      "aliases": [
+        "217B"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Derozio College"
+    },
+    {
+      "routeId": "bus_237_babu",
+      "aliases": [
+        "237"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Birati"
+    },
+    {
+      "routeId": "bus_242_babu",
+      "aliases": [
+        "242"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Cossipore"
+    },
+    {
+      "routeId": "bus_dn17_babu",
+      "aliases": [
+        "DN-17"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Barasat"
+    },
+    {
+      "routeId": "minibus_s139",
+      "aliases": [
+        "S-139"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Shyambazar"
+    },
+    {
+      "routeId": "minibus_s154",
+      "aliases": [
+        "S-154"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Dum Dum Airport"
+    },
+    {
+      "routeId": "minibus_s158",
+      "aliases": [
+        "S-158"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Dakshineswar"
+    },
+    {
+      "routeId": "minibus_s176",
+      "aliases": [
+        "S-176"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Dum Dum Cantt"
+    },
+    {
+      "routeId": "minibus_s181",
+      "aliases": [
+        "S-181"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Ariadaha"
+    },
+    {
+      "routeId": "minibus_s183",
+      "aliases": [
+        "S-183"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Sodepur"
+    },
+    {
+      "routeId": "bus_35c_babu",
+      "aliases": [
+        "35C"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Salt Lake Mahishbathan"
+    },
+    {
+      "routeId": "bus_239_white",
+      "aliases": [
+        "239-White"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Bikash Bhawan"
+    },
+    {
+      "routeId": "bus_239_yellow",
+      "aliases": [
+        "239-Yellow"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Shapoorji"
+    },
+    {
+      "routeId": "bus_205_babu",
+      "aliases": [
+        "205"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Bansdroni (via Tollygunge)"
+    },
+    {
+      "routeId": "bus_205a_babu",
+      "aliases": [
+        "205A"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Bansdroni (via Gariahat)"
+    },
+    {
+      "routeId": "bus_213_babu",
+      "aliases": [
+        "213"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Ghatakpukur"
+    },
+    {
+      "routeId": "bus_218_babu",
+      "aliases": [
+        "218"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Baruipur / Uttarbhag"
+    },
+    {
+      "routeId": "bus_233_babu",
+      "aliases": [
+        "233"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Baruipur (via DH Rd)"
+    },
+    {
+      "routeId": "minibus_s133",
+      "aliases": [
+        "S-133"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Haridebpur"
+    },
+    {
+      "routeId": "bus_40a_babu",
+      "aliases": [
+        "40A"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Julpia"
+    },
+    {
+      "routeId": "bus_40b_babu",
+      "aliases": [
+        "40B"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Thakurpukur"
+    },
+    {
+      "routeId": "bus_75_babu",
+      "aliases": [
+        "75"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Raipur"
+    },
+    {
+      "routeId": "bus_83_babu",
+      "aliases": [
+        "83"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Falta"
+    },
+    {
+      "routeId": "bus_247_babu",
+      "aliases": [
+        "247"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Bratacharigram"
+    },
+    {
+      "routeId": "bus_sd26_babu",
+      "aliases": [
+        "SD-26"
+      ],
+      "zone": "central",
+      "endpoints": "Babughat <-> Burul"
+    }
+  ]
+}

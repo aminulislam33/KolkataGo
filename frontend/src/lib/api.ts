@@ -1,0 +1,71 @@
+import type {
+  ConditionsResponse,
+  CreateReportRequest,
+  NetworkResponse,
+  RouteRequest,
+  RouteResponse,
+  SiteStats,
+  TrafficScenario,
+  TransitNode,
+  TransitReport,
+} from '../types/transit';
+
+const API_BASE = import.meta.env.VITE_API_BASE || '/api';
+
+async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_BASE}${url}`, {
+    headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
+    ...init,
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(text || `Request failed (${res.status})`);
+  }
+  return res.json() as Promise<T>;
+}
+
+export const api = {
+  getStats: () => requestJson<SiteStats>('/stats'),
+  recordVisit: () => requestJson<SiteStats>('/stats/visit', { method: 'POST' }),
+  getNetwork: () => requestJson<NetworkResponse>('/network'),
+  searchNodes: (q: string, limit = 10) =>
+    requestJson<TransitNode[]>(`/nodes/search?q=${encodeURIComponent(q)}&limit=${limit}`),
+  computeRoutes: (payload: RouteRequest) =>
+    requestJson<RouteResponse>('/route', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  getConditions: () => requestJson<ConditionsResponse>('/conditions'),
+  setScenario: (scenario: TrafficScenario) =>
+    requestJson<ConditionsResponse>('/conditions/scenario', {
+      method: 'POST',
+      body: JSON.stringify({ scenario }),
+    }),
+  getReports: () => requestJson<TransitReport[]>('/reports'),
+  createReport: (payload: CreateReportRequest) =>
+    requestJson<TransitReport>('/reports', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  upvoteReport: (id: string) =>
+    requestJson<{ ok: boolean }>(`/reports/${encodeURIComponent(id)}/upvote`, {
+      method: 'POST',
+    }),
+  resolveReport: (id: string) =>
+    requestJson<{ ok: boolean }>(`/reports/${encodeURIComponent(id)}/resolve`, {
+      method: 'POST',
+    }),
+  subscribeEvents: (onEvent: (evt: { eventType: string; scenario: TrafficScenario; activeReportsCount: number }) => void) => {
+    const es = new EventSource(`${API_BASE}/events`);
+    es.onmessage = (msg) => {
+      if (!msg.data || msg.data === 'ping') return;
+      try {
+        const parsed = JSON.parse(msg.data);
+        onEvent(parsed);
+      } catch {
+        // ignore keep-alive frames
+      }
+    };
+    return () => es.close();
+  },
+};

@@ -1,0 +1,733 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpDown,
+  Crosshair,
+  Loader2,
+  Luggage,
+  MapPin,
+  Search,
+  Snowflake,
+  X,
+} from 'lucide-react';
+import type {
+  PlacePoint,
+  RouteObjective,
+  RouteOption,
+  TransitNode,
+} from '../types/transit';
+import { api } from '../lib/api';
+import { searchKolkataPlaces, type GeocodedPlace } from '../lib/geocode';
+import { formatDistance, formatDuration, formatFare, MODE_META, NODE_TYPE_LABEL } from '../lib/format';
+import { ItineraryDrawer } from './ItineraryDrawer';
+import type { ReportDraft } from './ReportModal';
+
+interface SearchPanelProps {
+  origin: PlacePoint | null;
+  destination: PlacePoint | null;
+  gpsStatus: 'locating' | 'ready' | 'fallback';
+  objective: RouteObjective;
+  luggage: boolean;
+  preferAc: boolean;
+  routes: RouteOption[];
+  selectedRouteId: string | null;
+  snappedInfo: { origin: number; destination: number } | null;
+  loadingRoutes: boolean;
+  routeError: string | null;
+  pickMode: 'origin' | 'destination' | 'report' | null;
+  onUseGps: () => void;
+  onSetOrigin: (place: PlacePoint | null) => void;
+  onSetDestination: (place: PlacePoint | null) => void;
+  onSwap: () => void;
+  onObjectiveChange: (obj: RouteObjective) => void;
+  onToggleLuggage: () => void;
+  onTogglePreferAc: () => void;
+  onSelectRoute: (id: string | null) => void;
+  onStartPickMode: (mode: 'origin' | 'destination') => void;
+  onReportLeg: (draft: ReportDraft) => void;
+  onBackHome: () => void;
+  onOpenRoutes: (mode: 'bus' | 'metro') => void;
+}
+
+const OBJECTIVES: { id: RouteObjective; label: string }[] = [
+  { id: 'fastest', label: 'Fastest' },
+  { id: 'cheapest', label: 'Cheapest' },
+  { id: 'shortest', label: 'Shortest' },
+  { id: 'comfort', label: 'Comfort' },
+];
+
+const QUICK_DESTS: PlacePoint[] = [
+  { name: 'Salt Lake Sector V Metro', lat: 22.5792, lng: 88.4319, source: 'node', nodeId: 'm_green_sectorv' },
+  { name: 'Howrah Metro', lat: 22.5844, lng: 88.3426, source: 'node', nodeId: 'm_green_howrah' },
+  { name: 'Jai Hind (Airport) Metro', lat: 22.6524, lng: 88.4426, source: 'node', nodeId: 'm_yellow_airport' },
+  { name: 'Gariahat Crossing', lat: 22.5194, lng: 88.3652, source: 'node', nodeId: 'b_gariahat' },
+  { name: 'Jadavpur 8B Bus Stand', lat: 22.4952, lng: 88.3712, source: 'node', nodeId: 'b_jadavpur8b' },
+  { name: 'Park Street Metro', lat: 22.5553, lng: 88.3502, source: 'node', nodeId: 'm_blue_parkstreet' },
+];
+
+export function SearchPanel({
+  origin,
+  destination,
+  gpsStatus,
+  objective,
+  luggage,
+  preferAc,
+  routes,
+  selectedRouteId,
+  snappedInfo,
+  loadingRoutes,
+  routeError,
+  pickMode,
+  onUseGps,
+  onSetOrigin,
+  onSetDestination,
+  onSwap,
+  onObjectiveChange,
+  onToggleLuggage,
+  onTogglePreferAc,
+  onSelectRoute,
+  onStartPickMode,
+  onReportLeg,
+  onBackHome,
+  onOpenRoutes,
+}: SearchPanelProps) {
+  const [activeField, setActiveField] = useState<'origin' | 'destination' | null>(null);
+  const [originText, setOriginText] = useState('');
+  const [destText, setDestText] = useState('');
+  const [suggestions, setSuggestions] = useState<TransitNode[]>([]);
+  const [placeSuggestions, setPlaceSuggestions] = useState<GeocodedPlace[]>([]);
+  const [geocoding, setGeocoding] = useState(false);
+  const [geocodeMsg, setGeocodeMsg] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'list' | 'detail'>('list');
+  const searchTimerRef = useRef<number | null>(null);
+  const geocodeAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    if (activeField !== 'origin') {
+      setOriginText(origin ? origin.name : '');
+    }
+  }, [origin, activeField]);
+
+  useEffect(() => {
+    if (activeField !== 'destination') {
+      setDestText(destination ? destination.name : '');
+    }
+  }, [destination, activeField]);
+
+  useEffect(() => {
+    if (!activeField) {
+      setSuggestions([]);
+      setPlaceSuggestions([]);
+      setGeocoding(false);
+      return;
+    }
+    const q = (activeField === 'origin' ? originText : destText).trim();
+    if (searchTimerRef.current) window.clearTimeout(searchTimerRef.current);
+    geocodeAbortRef.current?.abort();
+
+    searchTimerRef.current = window.setTimeout(async () => {
+      setGeocodeMsg(null);
+      try {
+        const list = await api.searchNodes(q, 6);
+        setSuggestions(list);
+      } catch {
+        setSuggestions([]);
+      }
+      if (q.length >= 2) {
+        const ctrl = new AbortController();
+        geocodeAbortRef.current = ctrl;
+        setGeocoding(true);
+        try {
+          const places = await searchKolkataPlaces(q, 5, ctrl.signal);
+          if (!ctrl.signal.aborted) {
+            setPlaceSuggestions(places);
+          }
+        } finally {
+          if (!ctrl.signal.aborted) setGeocoding(false);
+        }
+      } else {
+        setPlaceSuggestions([]);
+        setGeocoding(false);
+      }
+    }, 180);
+
+    return () => {
+      if (searchTimerRef.current) window.clearTimeout(searchTimerRef.current);
+      geocodeAbortRef.current?.abort();
+    };
+  }, [activeField, originText, destText]);
+
+  const selectedRoute = routes.find((r) => r.id === selectedRouteId) || null;
+
+  function applyPlace(field: 'origin' | 'destination', place: PlacePoint) {
+    if (field === 'origin') {
+      onSetOrigin(place);
+      setOriginText(place.name);
+    } else {
+      onSetDestination(place);
+      setDestText(place.name);
+    }
+    setActiveField(null);
+    setGeocodeMsg(null);
+    setViewMode('list');
+  }
+
+  function chooseSuggestion(node: TransitNode) {
+    applyPlace(activeField ?? 'destination', {
+      name: node.name,
+      lat: node.lat,
+      lng: node.lng,
+      source: 'node',
+      nodeId: node.id,
+    });
+  }
+
+  function chooseGeocodedPlace(p: GeocodedPlace) {
+    applyPlace(activeField ?? 'destination', {
+      name: p.name,
+      lat: p.lat,
+      lng: p.lng,
+      source: 'geocode',
+    });
+  }
+
+  async function resolveFreeText(field: 'origin' | 'destination', raw: string) {
+    const q = raw.trim();
+    if (!q) return;
+    setGeocoding(true);
+    setGeocodeMsg(null);
+    try {
+      // 1. Prefer exact place/address match from OpenStreetMap (Photon) for arbitrary user input.
+      const places = await searchKolkataPlaces(q, 1);
+      if (places.length > 0) {
+        applyPlace(field, {
+          name: places[0].name,
+          lat: places[0].lat,
+          lng: places[0].lng,
+          source: 'geocode',
+        });
+        return;
+      }
+      // 2. Fallback to transit hub fuzzy search in our Kolkata graph.
+      const nodes = await api.searchNodes(q, 1);
+      if (nodes.length > 0) {
+        applyPlace(field, {
+          name: nodes[0].name,
+          lat: nodes[0].lat,
+          lng: nodes[0].lng,
+          source: 'node',
+          nodeId: nodes[0].id,
+        });
+        return;
+      }
+      setGeocodeMsg(`Couldn’t find “${q}” in Kolkata. Try adding a landmark or pick a pin on the map.`);
+    } finally {
+      setGeocoding(false);
+    }
+  }
+
+  return (
+    <aside className="fixed top-4 left-4 bottom-4 z-30 w-[392px] max-w-[calc(100vw-2rem)] flex flex-col rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-float overflow-hidden pointer-events-auto">
+      {/* Brand header */}
+      <div className="px-4 pt-3.5 pb-2.5 flex items-center justify-between border-b border-slate-100">
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={onBackHome}
+            title="Back to Home"
+            className="p-1.5 -ml-1 rounded-lg text-slate-400 hover:text-[#004B8D] hover:bg-slate-100 transition"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+          <img
+            src="/logo.png"
+            alt="Kolkata Go"
+            className="w-9 h-9 object-contain rounded-lg mix-blend-multiply shrink-0"
+          />
+          <div>
+            <h1 className="text-sm font-extrabold tracking-tight text-[#004B8D] leading-none">
+              Kolkata Go
+            </h1>
+            <p className="text-[11px] text-slate-500 mt-0.5 leading-none">
+              Metro · Rail · Bus · Auto
+            </p>
+          </div>
+        </div>
+        {gpsStatus === 'locating' && (
+          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
+            <Loader2 className="w-3 h-3 animate-spin" />
+            GPS...
+          </span>
+        )}
+        {gpsStatus === 'ready' && origin?.source === 'gps' && (
+          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            Live GPS
+          </span>
+        )}
+      </div>
+
+      {/* Quick directory links: Bus Routes & Metro Lines */}
+      <div className="px-4 py-2 bg-[#F6F9FC] border-b border-slate-100 flex items-center gap-2">
+        <button
+          onClick={() => onOpenRoutes('bus')}
+          className="flex-1 rounded-lg bg-white border border-slate-200 hover:border-[#004B8D]/40 hover:text-[#004B8D] px-2.5 py-1.5 text-[11px] font-bold text-slate-700 transition text-center"
+        >
+          Search Bus Routes →
+        </button>
+        <button
+          onClick={() => onOpenRoutes('metro')}
+          className="flex-1 rounded-lg bg-white border border-slate-200 hover:border-[#009B5D]/50 hover:text-[#009B5D] px-2.5 py-1.5 text-[11px] font-bold text-slate-700 transition text-center"
+        >
+          Metro Lines →
+        </button>
+      </div>
+
+      {/* Minimal-input origin/destination card */}
+      <div className="px-4 pt-3 pb-3 space-y-2.5 border-b border-slate-100 relative">
+        <div className="flex items-center gap-2">
+          <div className="flex-1 space-y-2">
+            {/* Origin input */}
+            <div className="relative flex items-center">
+              <div className="absolute left-3 w-2.5 h-2.5 rounded-full bg-blue-600 ring-4 ring-blue-100 pointer-events-none" />
+              <input
+                value={originText}
+                onFocus={() => setActiveField('origin')}
+                onChange={(e) => setOriginText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    resolveFreeText('origin', originText);
+                  }
+                }}
+                placeholder="Any address, place or GPS start..."
+                className="w-full rounded-xl bg-slate-50 border border-slate-200 pl-8 pr-16 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500 transition"
+              />
+              <div className="absolute right-1.5 flex items-center gap-0.5">
+                <button
+                  onClick={onUseGps}
+                  title="Use live GPS location"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition"
+                >
+                  <Crosshair className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={() => onStartPickMode('origin')}
+                  title="Pick start on map"
+                  className={`p-1.5 rounded-lg transition ${
+                    pickMode === 'origin'
+                      ? 'bg-blue-600 text-white'
+                      : 'text-slate-400 hover:text-slate-700 hover:bg-slate-200/70'
+                  }`}
+                >
+                  <MapPin className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Destination input */}
+            <div className="relative flex items-center">
+              <div className="absolute left-3 w-2.5 h-2.5 rounded-full bg-rose-600 ring-4 ring-rose-100 pointer-events-none" />
+              <input
+                value={destText}
+                onFocus={() => setActiveField('destination')}
+                onChange={(e) => setDestText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    resolveFreeText('destination', destText);
+                  }
+                }}
+                placeholder="Type any place, street or landmark..."
+                className="w-full rounded-xl bg-slate-50 border border-slate-200 pl-8 pr-20 py-2.5 text-xs font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:bg-white focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition"
+              />
+              <div className="absolute right-1.5 flex items-center gap-0.5">
+                {destText.trim().length > 1 && (
+                  <button
+                    onClick={() => resolveFreeText('destination', destText)}
+                    title="Find nearest stops & routes"
+                    className="p-1.5 rounded-lg bg-[#004B8D] text-white hover:bg-[#003a6e] transition"
+                  >
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
+                {destination && (
+                  <button
+                    onClick={() => {
+                      onSetDestination(null);
+                      setDestText('');
+                      setGeocodeMsg(null);
+                      setViewMode('list');
+                    }}
+                    title="Clear destination"
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+                <button
+                  onClick={() => onStartPickMode('destination')}
+                  title="Pick destination on map"
+                  className={`p-1.5 rounded-lg transition ${
+                    pickMode === 'destination'
+                      ? 'bg-rose-600 text-white'
+                      : 'text-slate-400 hover:text-slate-700 hover:bg-slate-200/70'
+                  }`}
+                >
+                  <MapPin className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={onSwap}
+            title="Swap origin and destination"
+            className="shrink-0 p-2 rounded-xl border border-slate-200 bg-white text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition"
+          >
+            <ArrowUpDown className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Hybrid Autocomplete: Exact Places & Addresses + Transit Hubs */}
+        {activeField && (placeSuggestions.length > 0 || suggestions.length > 0 || geocoding) && (
+          <div className="absolute left-4 right-4 top-[102px] z-50 rounded-xl bg-white border border-slate-200 shadow-float max-h-72 overflow-y-auto slim-scroll">
+            <div className="flex items-center justify-between px-3 py-1.5 border-b border-slate-100 bg-slate-50">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                {activeField === 'origin' ? 'Choose start or press Enter' : 'Choose place or press Enter'}
+              </span>
+              <button
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  setActiveField(null);
+                }}
+                className="text-[10px] font-semibold text-slate-500 hover:text-slate-800"
+              >
+                Close
+              </button>
+            </div>
+
+            {geocoding && (
+              <div className="px-3 py-2 flex items-center gap-2 text-[11px] text-slate-500 border-b border-slate-50">
+                <Loader2 className="w-3 h-3 animate-spin text-[#004B8D]" />
+                Searching Kolkata places & streets...
+              </div>
+            )}
+
+            {placeSuggestions.length > 0 && (
+              <>
+                <div className="px-3 py-1 bg-blue-50/60 text-[10px] font-bold uppercase tracking-wider text-[#004B8D]">
+                  Places & Addresses (auto-finds nearest stops)
+                </div>
+                {placeSuggestions.map((p) => (
+                  <button
+                    key={p.id}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      chooseGeocodedPlace(p);
+                    }}
+                    className="w-full px-3 py-2 flex items-center gap-2.5 text-left hover:bg-blue-50/40 border-b border-slate-50 transition"
+                  >
+                    <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-semibold text-slate-900 truncate">{p.name}</div>
+                      <div className="text-[10px] text-slate-500 truncate">{p.subtitle}</div>
+                    </div>
+                  </button>
+                ))}
+              </>
+            )}
+
+            {suggestions.length > 0 && (
+              <>
+                <div className="px-3 py-1 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Transit Hubs & Stops
+                </div>
+                {suggestions.map((node) => {
+                  const modeKey =
+                    node.type === 'metro'
+                      ? 'metro'
+                      : node.type === 'rail'
+                      ? 'rail'
+                      : node.type === 'bus_stop'
+                      ? 'bus'
+                      : node.type === 'auto_stand'
+                      ? 'auto'
+                      : 'walk';
+                  const meta = MODE_META[modeKey];
+                  return (
+                    <button
+                      key={node.id}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        chooseSuggestion(node);
+                      }}
+                      className="w-full px-3 py-2 flex items-center gap-2.5 text-left hover:bg-slate-50 border-b border-slate-50 last:border-b-0 transition"
+                    >
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: meta.color }}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-xs font-semibold text-slate-900 truncate">{node.name}</div>
+                        <div className="text-[10px] text-slate-500">
+                          {NODE_TYPE_LABEL[node.type]} · {node.zone}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </>
+            )}
+          </div>
+        )}
+
+        {geocodeMsg && (
+          <div className="rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-1.5 text-[11px] text-amber-800">
+            {geocodeMsg}
+          </div>
+        )}
+
+        {/* Objective pills */}
+        <div className="grid grid-cols-4 gap-1 bg-slate-100/90 p-1 rounded-xl">
+          {OBJECTIVES.map((obj) => {
+            const active = objective === obj.id;
+            return (
+              <button
+                key={obj.id}
+                onClick={() => onObjectiveChange(obj.id)}
+                className={`py-1.5 rounded-lg text-[11px] font-semibold transition ${
+                  active
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                {obj.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Context filters */}
+        <div className="flex items-center gap-1.5">
+          <button
+            onClick={onToggleLuggage}
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+              luggage
+                ? 'bg-slate-900 text-white border-slate-900'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            <Luggage className="w-3 h-3" />
+            With luggage
+          </button>
+          <button
+            onClick={onTogglePreferAc}
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+              preferAc
+                ? 'bg-sky-600 text-white border-sky-600'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            <Snowflake className="w-3 h-3" />
+            Prefer AC
+          </button>
+        </div>
+      </div>
+
+      {/* Main Content Area: Empty State / Route Comparison List / Step-by-Step Itinerary */}
+      <div className="flex-1 overflow-hidden flex flex-col">
+        {viewMode === 'detail' && selectedRoute ? (
+          <ItineraryDrawer
+            route={selectedRoute}
+            onBack={() => setViewMode('list')}
+            onReportLeg={onReportLeg}
+          />
+        ) : (
+          <div className="flex-1 overflow-y-auto slim-scroll p-3.5 space-y-2.5">
+            {loadingRoutes && (
+              <div className="py-10 flex flex-col items-center gap-2 text-slate-500">
+                <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
+                <span className="text-xs font-medium">Comparing multi-modal routes...</span>
+              </div>
+            )}
+
+            {routeError && !loadingRoutes && (
+              <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700">
+                {routeError}
+              </div>
+            )}
+
+            {!destination && !loadingRoutes && (
+              <div className="space-y-3 pt-1">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <Search className="w-3 h-3" />
+                  Popular Destinations
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {QUICK_DESTS.map((d) => (
+                    <button
+                      key={d.nodeId}
+                      onClick={() => onSetDestination(d)}
+                      className="rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 px-3 py-1.5 text-xs font-medium text-slate-700 transition"
+                    >
+                      {d.name.replace(' Metro', '').replace(' Bus Stand', '').replace(' Crossing', '')}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[11px] text-slate-400 leading-relaxed pt-1">
+                  Search any Kolkata hub or tap the pin icon to drop a start or destination right on
+                  the map. We combine Metro, Suburban Rail, Bus, and Auto routes automatically.
+                </p>
+              </div>
+            )}
+
+            {!loadingRoutes && destination && routes.length > 0 && (
+              <>
+                <div className="space-y-1 px-0.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      {routes.length} Route Option{routes.length === 1 ? '' : 's'}
+                    </span>
+                    <span className="text-[10px] text-slate-400">Tap a card for steps</span>
+                  </div>
+                  {snappedInfo && (
+                    <div className="text-[10px] text-slate-500 bg-slate-50 border border-slate-200/80 rounded-lg px-2.5 py-1 flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#009B5D] shrink-0" />
+                      Nearest stops matched: <strong className="text-slate-700">{snappedInfo.origin}</strong> near start ·{' '}
+                      <strong className="text-slate-700">{snappedInfo.destination}</strong> near destination
+                    </div>
+                  )}
+                </div>
+
+                {routes.map((opt) => {
+                  const selected = opt.id === selectedRouteId;
+                  return (
+                    <button
+                      key={opt.id}
+                      onClick={() => {
+                        onSelectRoute(opt.id);
+                        setViewMode('detail');
+                      }}
+                      className={`w-full text-left rounded-xl border p-3.5 transition-all space-y-2.5 ${
+                        selected
+                          ? 'bg-blue-50/45 border-blue-500 ring-1 ring-blue-500/20 shadow-card'
+                          : 'bg-white border-slate-200 hover:border-slate-300 hover:shadow-card'
+                      }`}
+                    >
+                      {/* Top row: ETA + Fare + Distance */}
+                      <div className="flex items-baseline justify-between gap-2">
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-base font-extrabold text-slate-900">
+                            {formatDuration(opt.totalTimeMin)}
+                          </span>
+                          {opt.delayMin >= 2 && (
+                            <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-md">
+                              <AlertTriangle className="w-2.5 h-2.5" />+{Math.round(opt.delayMin)}m
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-right">
+                          <span className="text-sm font-bold text-slate-900">
+                            {formatFare(opt.totalFareInr)}
+                          </span>
+                          <span className="text-[11px] text-slate-400 ml-1.5">
+                            {formatDistance(opt.totalDistanceKm)}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Multi-modal leg chip chain */}
+                      <div className="flex flex-wrap items-center gap-1">
+                        {opt.legs.map((leg, idx) => (
+                          <div key={idx} className="flex items-center gap-1">
+                            <span
+                              className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-bold text-white"
+                              style={{
+                                backgroundColor:
+                                  leg.mode === 'walk'
+                                    ? '#64748B'
+                                    : leg.lineColor || MODE_META[leg.mode].color,
+                              }}
+                            >
+                              {leg.mode === 'walk'
+                                ? `${Math.round(leg.liveTimeMin)}m`
+                                : shortLegLabel(leg.routeName, leg.mode)}
+                            </span>
+                            {idx < opt.legs.length - 1 && (
+                              <span className="text-slate-300 text-[10px] font-bold">›</span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Badges & Trade-off note */}
+                      <div className="flex flex-wrap items-center gap-1">
+                        {opt.badges.slice(0, 3).map((b) => (
+                          <span
+                            key={b}
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                              b === 'Fastest'
+                                ? 'bg-blue-100 text-blue-800'
+                                : b === 'Lowest Fare'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-slate-100 text-slate-700'
+                            }`}
+                          >
+                            {b}
+                          </span>
+                        ))}
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                            opt.trafficRisk === 'High'
+                              ? 'bg-rose-50 text-rose-700'
+                              : opt.trafficRisk === 'Moderate'
+                              ? 'bg-amber-50 text-amber-700'
+                              : 'bg-emerald-50 text-emerald-700'
+                          }`}
+                        >
+                          {opt.trafficRisk} risk
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between text-[11px] text-slate-500 pt-0.5 border-t border-slate-100">
+                        <span className="truncate pr-2">{opt.tradeOffSummary}</span>
+                        <span className="shrink-0 font-semibold text-blue-600">Details →</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </>
+            )}
+
+            {!loadingRoutes && destination && routes.length === 0 && !routeError && (
+              <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 text-center text-xs text-slate-600">
+                No viable route found with current disruptions. Try switching traffic conditions or
+                choosing another nearby hub.
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </aside>
+  );
+}
+
+function shortLegLabel(routeName: string, mode: string): string {
+  if (mode === 'metro') {
+    if (routeName.includes('Blue')) return 'Blue Metro';
+    if (routeName.includes('Green')) return 'Green Metro';
+    if (routeName.includes('Orange')) return 'Orange Metro';
+    if (routeName.includes('Purple')) return 'Purple Metro';
+    if (routeName.includes('Yellow')) return 'Yellow Metro';
+    return 'Metro';
+  }
+  if (mode === 'bus') {
+    const match = routeName.match(/(RT-?\d+|AC-?\w+|VS-?\w+|ST-?\w+|DN-?\w+|S-?\d+|E-?\d+|\d+[A-Z]?)/i);
+    return match ? `Bus ${match[1]}` : 'Bus';
+  }
+  if (mode === 'rail') return 'Rail';
+  if (mode === 'auto') return 'Auto';
+  return routeName;
+}

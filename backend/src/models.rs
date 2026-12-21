@@ -336,6 +336,12 @@ pub struct RouteRequest {
     pub luggage: bool,
     #[serde(default)]
     pub prefer_ac: bool,
+    /// Optional departure time in IST ("HH:MM"). Defaults to current IST clock.
+    #[serde(default)]
+    pub depart_at: Option<String>,
+    /// Optional weekday (0=Sun..6=Sat). Defaults to current IST weekday.
+    #[serde(default)]
+    pub day_of_week: Option<u8>,
 }
 
 fn default_objective() -> RouteObjective {
@@ -375,6 +381,22 @@ pub struct RouteLeg {
     pub advisories: Vec<String>,
     pub edge_ids: Vec<String>,
     pub polyline: Vec<LatLng>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub train_no: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub train_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub next_departure: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub arrival_time: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub days_label: Option<String>,
+    #[serde(default)]
+    pub is_galloping: bool,
+    #[serde(default)]
+    pub ladies_special: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub timetable_source: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -409,6 +431,9 @@ pub struct RouteResponse {
     pub active_reports_count: usize,
     pub origin_snapped_count: usize,
     pub destination_snapped_count: usize,
+    pub depart_at_ist: String,
+    pub day_of_week: u8,
+    pub rail_timetable_loaded: bool,
     pub routes: Vec<RouteOption>,
 }
 

@@ -30,10 +30,12 @@ RUN mkdir -p /app/data
 
 COPY --from=builder /src/backend/target/release/kolkata-transit-backend /app/kolkata-transit-backend
 COPY data/kolkata_network.json /app/data/kolkata_network.json
+COPY data/suburban_timetable.json /app/data/suburban_timetable.json
 
 ENV HOST=0.0.0.0
 ENV PORT=8080
 ENV NETWORK_PATH=/app/data/kolkata_network.json
+ENV TIMETABLE_PATH=/app/data/suburban_timetable.json
 ENV DATABASE_PATH=/app/data/transit.db
 
 EXPOSE 8080

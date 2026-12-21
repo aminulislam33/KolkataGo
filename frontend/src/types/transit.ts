@@ -99,6 +99,14 @@ export interface RouteLeg {
   advisories: string[];
   edgeIds: string[];
   polyline: LatLng[];
+  trainNo?: string;
+  trainName?: string;
+  nextDeparture?: string;
+  arrivalTime?: string;
+  daysLabel?: string;
+  isGalloping?: boolean;
+  ladiesSpecial?: boolean;
+  timetableSource?: string;
 }
 
 export interface RouteOption {
@@ -129,6 +137,9 @@ export interface RouteResponse {
   activeReportsCount: number;
   originSnappedCount: number;
   destinationSnappedCount: number;
+  departAtIst?: string;
+  dayOfWeek?: number;
+  railTimetableLoaded?: boolean;
   routes: RouteOption[];
 }
 
@@ -141,6 +152,8 @@ export interface RouteRequest {
   avoidModes: TransportMode[];
   luggage: boolean;
   preferAc: boolean;
+  departAt?: string;
+  dayOfWeek?: number;
 }
 
 export interface TransitReport {

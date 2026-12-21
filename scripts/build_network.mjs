@@ -474,11 +474,21 @@ async function main() {
     throw new Error(`Disconnected nodes detected: ${missing.join(', ')}`);
   }
 
+  let minLat = 22.25;
+  let maxLat = 22.80;
+  let minLng = 87.94;
+  let maxLng = 88.65;
+  for (const n of network.nodes) {
+    if (n.lat - 0.02 < minLat) minLat = n.lat - 0.02;
+    if (n.lat + 0.02 > maxLat) maxLat = n.lat + 0.02;
+    if (n.lng - 0.02 < minLng) minLng = n.lng - 0.02;
+    if (n.lng + 0.02 > maxLng) maxLng = n.lng + 0.02;
+  }
   network.bounds = {
-    minLat: Math.min(network.bounds.minLat, 22.25),
-    maxLat: Math.max(network.bounds.maxLat, 22.80),
-    minLng: Math.min(network.bounds.minLng, 87.94),
-    maxLng: Math.max(network.bounds.maxLng, 88.65),
+    minLat: round(minLat, 4),
+    maxLat: round(maxLat, 4),
+    minLng: round(minLng, 4),
+    maxLng: round(maxLng, 4),
   };
   network.version = '1.1.0-osm-osrm';
   network.generatedAt = new Date().toISOString();

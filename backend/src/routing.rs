@@ -8,6 +8,9 @@ use crate::models::{
     EdgeOverlay, EdgeStatus, LatLng, RouteLeg, RouteObjective, RouteOption, RouteRequest,
     RouteResponse, RouteStop, TrafficScenario, TransportMode,
 };
+use crate::timetable::{
+    current_ist_clock, days_label, format_hhmm, metro_is_open, parse_hhmm, SuburbanTimetable,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 struct SearchState {
@@ -51,6 +54,10 @@ struct PrevStep {
     wait_min: f64,
     live_time_min: f64,
     fare_inr: f64,
+    elapsed_min: f64,
+    train_idx: Option<usize>,
+    train_dep_min: Option<u16>,
+    train_arr_min: Option<u16>,
 }
 
 struct BuiltPath {
@@ -68,10 +75,19 @@ const ORIGIN_STATE: SearchState = SearchState {
 pub fn compute_routes(
     graph: &TransitGraph,
     overlays: &[EdgeOverlay],
+    timetable: &SuburbanTimetable,
     scenario: TrafficScenario,
     active_reports_count: usize,
     req: &RouteRequest,
 ) -> RouteResponse {
+    let (now_ist_min, now_ist_dow) = current_ist_clock();
+    let depart_min = req
+        .depart_at
+        .as_deref()
+        .and_then(parse_hhmm)
+        .unwrap_or(now_ist_min);
+    let day_of_week = req.day_of_week.filter(|&d| d < 7).unwrap_or(now_ist_dow);
+
     let origin_cands = graph.nearest_candidates(req.origin.lat, req.origin.lng, 1.05, 6);
     let dest_cands = graph.nearest_candidates(req.destination.lat, req.destination.lng, 1.05, 6);
 
@@ -123,6 +139,9 @@ pub fn compute_routes(
         if let Some(built) = run_astar(
             graph,
             overlays,
+            timetable,
+            depart_min,
+            day_of_week,
             req,
             &origin_cands,
             &dest_map,
@@ -148,6 +167,9 @@ pub fn compute_routes(
             if let Some(built) = run_astar(
                 graph,
                 overlays,
+                timetable,
+                depart_min,
+                day_of_week,
                 req,
                 &origin_cands,
                 &dest_map,
@@ -223,6 +245,14 @@ pub fn compute_routes(
                     advisories: vec![],
                     edge_ids: vec![],
                     polyline: vec![req.origin.clone(), req.destination.clone()],
+                    train_no: None,
+                    train_name: None,
+                    next_departure: None,
+                    arrival_time: None,
+                    days_label: None,
+                    is_galloping: false,
+                    ladies_special: false,
+                    timetable_source: None,
                 }],
             },
             edge_signature: HashSet::new(),
@@ -263,6 +293,9 @@ pub fn compute_routes(
         active_reports_count,
         origin_snapped_count: origin_cands.len(),
         destination_snapped_count: dest_cands.len(),
+        depart_at_ist: format_hhmm(depart_min),
+        day_of_week,
+        rail_timetable_loaded: timetable.loaded,
         routes,
     }
 }
@@ -293,6 +326,9 @@ fn is_duplicate(existing: &[BuiltPath], candidate: &BuiltPath) -> bool {
 fn run_astar(
     graph: &TransitGraph,
     overlays: &[EdgeOverlay],
+    timetable: &SuburbanTimetable,
+    depart_min: u16,
+    day_of_week: u8,
     req: &RouteRequest,
     origin_cands: &[crate::graph::NearbyCandidate],
     dest_map: &HashMap<usize, (f64, f64)>,
@@ -330,6 +366,10 @@ fn run_astar(
                 wait_min: 0.0,
                 live_time_min: cand.walk_time_min,
                 fare_inr: 0.0,
+                elapsed_min: cand.walk_time_min,
+                train_idx: None,
+                train_dep_min: None,
+                train_arr_min: None,
             },
         );
         heap.push(QueueEntry {
@@ -400,15 +440,61 @@ fn run_astar(
 
             let continuing_route =
                 mode != TransportMode::Walk && current.state.route_idx == edge.route_idx;
-            let live_time = (edge.data.base_time_min * ov.time_multiplier).max(0.5);
+            let cur_step = prev.get(&current.state).cloned();
+            let cur_elapsed = cur_step.as_ref().map(|s| s.elapsed_min).unwrap_or(0.0);
+            let abs_min = depart_min as u32 + cur_elapsed.round().max(0.0) as u32;
+            let cur_clock_min = (abs_min % 1440) as u16;
+            let cur_day = (day_of_week + (abs_min / 1440) as u8) % 7;
 
-            let wait_min = if mode == TransportMode::Walk || continuing_route {
+            // Enforce real Kolkata Metro operating hours when boarding a Metro line.
+            if mode == TransportMode::Metro
+                && !continuing_route
+                && !metro_is_open(&edge.data.route_id, cur_clock_min, cur_day == 0)
+            {
+                continue;
+            }
+
+            let mut live_time = (edge.data.base_time_min * ov.time_multiplier).max(0.5);
+            let mut train_idx_out: Option<usize> = None;
+            let mut train_dep_out: Option<u16> = None;
+            let mut train_arr_out: Option<u16> = None;
+
+            let wait_min = if mode == TransportMode::Walk {
+                0.0
+            } else if continuing_route {
+                if mode == TransportMode::Rail {
+                    if let Some(ref ps) = cur_step {
+                        train_idx_out = ps.train_idx;
+                        train_dep_out = ps.train_dep_min;
+                        train_arr_out = Some((cur_clock_min + live_time.round().max(1.0) as u16) % 1440);
+                    }
+                }
                 0.0
             } else {
-                let raw_wait = (edge.data.frequency_min * 0.45 * ov.wait_multiplier).min(12.0);
-                // Small physical transfer buffer when switching between distinct transit lines.
                 let transfer_buf = if current.state.route_idx != 0 { 1.5 } else { 0.0 };
-                raw_wait + transfer_buf
+                if mode == TransportMode::Rail && timetable.loaded {
+                    let from_id = &graph.nodes[edge.from].id;
+                    let to_id = &graph.nodes[edge.to].id;
+                    let match_dep = timetable.next_segment_departure(
+                        from_id,
+                        to_id,
+                        cur_clock_min,
+                        cur_day,
+                        75,
+                    );
+                    let Some(dep) = match_dep else {
+                        // No train on this corridor within 75 min / past last train -> skip rail edge.
+                        continue;
+                    };
+                    train_idx_out = Some(dep.train_idx);
+                    train_dep_out = Some(dep.dep_min);
+                    train_arr_out = Some(dep.arr_min);
+                    live_time = (dep.ride_min * ov.time_multiplier).max(1.0);
+                    dep.wait_min + transfer_buf
+                } else {
+                    let raw_wait = (edge.data.frequency_min * 0.45 * ov.wait_multiplier).min(12.0);
+                    raw_wait + transfer_buf
+                }
             };
 
             let edge_fare = if continuing_route {
@@ -464,6 +550,10 @@ fn run_astar(
                         wait_min,
                         live_time_min: live_time,
                         fare_inr: edge_fare,
+                        elapsed_min: cur_elapsed + wait_min + live_time,
+                        train_idx: train_idx_out,
+                        train_dep_min: train_dep_out,
+                        train_arr_min: train_arr_out,
                     },
                 );
                 let h = heuristic(graph, edge.to, &req.destination, objective);
@@ -477,7 +567,17 @@ fn run_astar(
     }
 
     let (_, end_state, egress_km, egress_min) = best_goal?;
-    reconstruct_path(graph, overlays, req, &prev, end_state, egress_km, egress_min, objective)
+    reconstruct_path(
+        graph,
+        overlays,
+        timetable,
+        req,
+        &prev,
+        end_state,
+        egress_km,
+        egress_min,
+        objective,
+    )
 }
 
 fn heuristic(
@@ -501,6 +601,7 @@ fn heuristic(
 fn reconstruct_path(
     graph: &TransitGraph,
     overlays: &[EdgeOverlay],
+    timetable: &SuburbanTimetable,
     req: &RouteRequest,
     prev: &HashMap<SearchState, PrevStep>,
     end_state: SearchState,
@@ -574,6 +675,14 @@ fn reconstruct_path(
                     lng: start_node.lng,
                 },
             ],
+            train_no: None,
+            train_name: None,
+            next_departure: None,
+            arrival_time: None,
+            days_label: None,
+            is_galloping: false,
+            ladies_special: false,
+            timetable_source: None,
         });
     }
 
@@ -642,7 +751,34 @@ fn reconstruct_path(
             for pt in edge_poly.into_iter().skip(1) {
                 last.polyline.push(pt);
             }
+            if let Some(arr_m) = step.train_arr_min {
+                last.arrival_time = Some(format_hhmm(arr_m));
+            }
         } else {
+            let mut advisories = ov.advisories.clone();
+            let (train_no, train_name, next_departure, arrival_time, days_lbl, is_gal, ladies_sp, tt_src) =
+                if let Some(t_idx) = step.train_idx {
+                    let tr = &timetable.trains[t_idx];
+                    if !advisories.iter().any(|a| a.contains("Timetable")) && advisories.len() < 3 {
+                        advisories.push("Timetable — verify live cancellations".into());
+                    }
+                    (
+                        Some(tr.no.clone()),
+                        Some(tr.name.clone()),
+                        step.train_dep_min.map(format_hhmm),
+                        step.train_arr_min.map(format_hhmm),
+                        Some(days_label(tr.days)),
+                        tr.galloping,
+                        tr.ladies,
+                        Some(if timetable.corridor_interpolated {
+                            "corridor_interpolated".into()
+                        } else {
+                            "exact".into()
+                        }),
+                    )
+                } else {
+                    (None, None, None, None, None, false, false, None)
+                };
             legs.push(RouteLeg {
                 mode: edge.data.mode,
                 route_id: edge.data.route_id.clone(),
@@ -662,9 +798,17 @@ fn reconstruct_path(
                 luggage_friendly: edge.data.luggage_friendly,
                 status: ov.status,
                 confidence: ov.confidence,
-                advisories: ov.advisories.clone(),
+                advisories,
                 edge_ids: vec![edge.data.id.clone()],
                 polyline: edge_poly,
+                train_no,
+                train_name,
+                next_departure,
+                arrival_time,
+                days_label: days_lbl,
+                is_galloping: is_gal,
+                ladies_special: ladies_sp,
+                timetable_source: tt_src,
             });
         }
     }
@@ -712,6 +856,14 @@ fn reconstruct_path(
                 },
                 req.destination.clone(),
             ],
+            train_no: None,
+            train_name: None,
+            next_departure: None,
+            arrival_time: None,
+            days_label: None,
+            is_galloping: false,
+            ladies_special: false,
+            timetable_source: None,
         });
     }
 

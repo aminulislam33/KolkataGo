@@ -170,6 +170,40 @@ export function ItineraryDrawer({ route, onBack, onReportLeg }: ItineraryDrawerP
                   </div>
                 </div>
 
+                {/* Real suburban railway timetable details */}
+                {leg.trainNo && (
+                  <div className="mt-2 rounded-lg bg-indigo-50 border border-indigo-200 px-2.5 py-2 text-[11px] text-indigo-950 space-y-1">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="font-bold">
+                        Train #{leg.trainNo}{' '}
+                        {leg.nextDeparture && leg.arrivalTime && (
+                          <span className="font-semibold text-indigo-700">
+                            · Dep {leg.nextDeparture} → Arr {leg.arrivalTime}
+                          </span>
+                        )}
+                      </span>
+                      {leg.daysLabel && (
+                        <span className="rounded-full bg-white border border-indigo-200 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700">
+                          {leg.daysLabel}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-indigo-800">
+                      {leg.trainName && <span className="truncate">{leg.trainName}</span>}
+                      {leg.isGalloping && (
+                        <span className="rounded bg-indigo-600 text-white px-1.5 py-0.5 font-semibold">
+                          Galloping
+                        </span>
+                      )}
+                      {leg.ladiesSpecial && (
+                        <span className="rounded bg-pink-600 text-white px-1.5 py-0.5 font-semibold">
+                          Ladies Special
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+
                 {/* Live disruption / advisory */}
                 {(delay >= 2 || leg.advisories.length > 0) && (
                   <div className="mt-2 rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-1.5 flex items-start gap-1.5">

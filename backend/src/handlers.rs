@@ -23,6 +23,7 @@ use crate::models::{
     VoteContributionResponse, WeatherSnapshot,
 };
 use crate::routing::compute_routes;
+use crate::timetable::{current_ist_clock, format_hhmm, parse_hhmm, SuburbanTimetable};
 
 pub struct LiveState {
     pub scenario: TrafficScenario,
@@ -32,6 +33,7 @@ pub struct LiveState {
 
 pub struct AppState {
     pub graph: RwLock<TransitGraph>,
+    pub timetable: Arc<SuburbanTimetable>,
     pub db: Database,
     pub live: RwLock<LiveState>,
     pub weather: RwLock<Option<WeatherSnapshot>>,
@@ -238,11 +240,49 @@ pub async fn post_route(
     let res = compute_routes(
         &graph,
         &live.overlays,
+        &state.timetable,
         live.scenario,
         live.active_reports_count,
         &req,
     );
     Json(res)
+}
+
+pub async fn get_rail_stats(State(state): State<Arc<AppState>>) -> impl IntoResponse {
+    Json(state.timetable.stats_json())
+}
+
+#[derive(Deserialize)]
+pub struct RailTrainsQuery {
+    pub from: String,
+    pub to: String,
+    pub day: Option<u8>,
+    pub after: Option<String>,
+    #[serde(default = "default_rail_limit")]
+    pub limit: usize,
+}
+fn default_rail_limit() -> usize {
+    25
+}
+
+pub async fn get_rail_trains(
+    State(state): State<Arc<AppState>>,
+    Query(q): Query<RailTrainsQuery>,
+) -> impl IntoResponse {
+    let (now_min, now_dow) = current_ist_clock();
+    let day = q.day.filter(|&d| d < 7).unwrap_or(now_dow);
+    let after_min = q.after.as_deref().and_then(parse_hhmm).unwrap_or(now_min);
+    let trains = state
+        .timetable
+        .query_trains(&q.from, &q.to, day, after_min, q.limit.min(80));
+    Json(serde_json::json!({
+        "from": q.from.to_uppercase(),
+        "to": q.to.to_uppercase(),
+        "day": day,
+        "after": format_hhmm(after_min),
+        "count": trains.len(),
+        "trains": trains,
+    }))
 }
 
 pub async fn get_conditions(State(state): State<Arc<AppState>>) -> impl IntoResponse {

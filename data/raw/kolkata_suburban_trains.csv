@@ -1,0 +1,1498 @@
+No.,Name,Type,Zone,Date From,Date To,From,Dep,To,Arr,Duration,Halts,Dep Days,Classes,Distance,Speed,Return
+35026,Katwa - Barddhaman Local,Klkt,ER,Jan 01,,KWAE,12:30,BWN,13:50,1h 20m,14,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,39 km/hr,35025
+35025,Barddhaman - Katwa Local,Klkt,ER,Jan 01,,BWN,11:00,KWAE,12:15,1h 15m,14,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,42 km/hr,35026
+03158,Krishnanagar City - Shantipur EMU Special,Klkt,ER,Oct 13,Dec 31,KNJ,10:20,STB,10:57,0h 37m,1,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,15 km,25 km/hr,03157
+03157,Shantipur - Krishnanagar City EMU Special,Klkt,ER,Oct 13,Dec 31,STB,09:34,KNJ,10:11,0h 37m,1,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,15 km,25 km/hr,03158
+31777,Berhampore Court - Lalgola EMU Passenger,Klkt,ER,Jun 20,,BPC,08:35,LGL,09:35,1h 0m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,42 km,42 km/hr,31776
+31890,Amghata Halt - Krishnanagar City Local,Klkt,ER,May 13,,AHT,22:40,KNJ,23:00,0h 20m,0,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,25 km/hr,31889
+31889,Krishnanagar City - Amghata Halt Local,Klkt,ER,May 13,,KNJ,22:15,AHT,22:30,0h 15m,0,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,34 km/hr,31890
+33824,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,08:08,SDAH,10:05,1h 57m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,39 km/hr,33857
+33823,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,08:42,BNJ,10:37,1h 55m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,40 km/hr,33832
+34791,Namkhana - Sealdah Galloping Local,Klkt,ER,,,NMKA,04:07,SDAH,06:50,2h 43m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,109 km,40 km/hr,34794
+34827,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,09:15,SDAH,10:52,1h 37m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,37 km/hr,34820
+34522,Sealdah - Canning Local,Klkt,ER,,,SDAH,10:24,CG,11:40,1h 16m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,34531
+34543,Canning - Sealdah Local,Klkt,ER,,,CG,17:15,SDAH,18:31,1h 16m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,34534
+37363,Howrah - Arambagh Local,Klkt,ER,,,HWH,12:15,AMBG,14:40,2h 25m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,82 km,34 km/hr,37364
+34830,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,10:38,DH,12:16,1h 38m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,37 km/hr,34837
+34136,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,11:56,KBGB,12:48,0h 52m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34137
+30451,B.B.D Bag - Baruipur Local,Klkt,ER,,,BBDB,18:22,BRP,19:53,1h 31m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,34 km,22 km/hr,30416
+34925,Namkhana - Lakshmikantapur Local,Klkt,ER,,,NMKA,15:00,LKPR,15:55,0h 55m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,47 km,51 km/hr,34926
+34724,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,09:16,LKPR,10:55,1h 39m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,37 km/hr,34737
+34723,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,07:10,SDAH,08:52,1h 42m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,36 km/hr,34744
+34732,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,14:18,LKPR,15:58,1h 40m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,37 km/hr,34747
+34733,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,11:35,SDAH,13:15,1h 40m,20,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,37 km/hr,34720
+31151,Sealdah - Barddhaman Local,Klkt,ER,,,SDAH,10:15,BWN,13:07,2h 52m,33,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,114 km,40 km/hr,31152
+31152,Barddhaman - Sealdah Local,Klkt,ER,,,BWN,14:40,SDAH,17:40,3h 0m,33,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,114 km,38 km/hr,31151
+31111,Sealdah - Katwa Galloping Local,Klkt,ER,,,SDAH,08:05,KWAE,11:45,3h 40m,38,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,151 km,41 km/hr,31112
+31112,Katwa - Sealdah Galloping Local,Klkt,ER,,,KWAE,15:55,SDAH,19:30,3h 35m,36,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,151 km,42 km/hr,31111
+36811,Howrah - Barddhaman Local (via Chord Line),Klkt,ER,,,HWH,04:00,BWN,06:02,2h 2m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,46 km/hr,36826
+37811,Howrah - Barddhaman Local (via Main Line),Klkt,ER,,,HWH,04:15,BWN,06:35,2h 20m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,46 km/hr,37824
+37812,Barddhaman - Howrah Local (via Main Line),Klkt,ER,,,BWN,03:05,HWH,05:27,2h 22m,30,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,45 km/hr,37847
+37813,Howrah - Barddhaman Local (via Main Line),Klkt,ER,,,HWH,05:00,BWN,07:20,2h 20m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,46 km/hr,37828
+34782,Sealdah - Kakdwip Local,Klkt,ER,,,SDAH,20:30,KWDP,22:50,2h 20m,30,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,95 km,41 km/hr,34981
+34133,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,12:35,SDAH,13:32,0h 57m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,27 km/hr,34132
+37820,Barddhaman - Howrah Local (via Main Line),Klkt,ER,,,BWN,06:10,HWH,08:31,2h 21m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,46 km/hr,37781
+37818,Barddhaman - Howrah Local (via Main Line),Klkt,ER,,,BWN,05:40,HWH,08:12,2h 32m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,42 km/hr,37855
+37815,Howrah - Barddhaman Galloping Local (via Main Line),Klkt,ER,,,HWH,05:15,BWN,07:36,2h 21m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,46 km/hr,37830
+37817,Howrah - Barddhaman Local (via Main Line),Klkt,ER,,,HWH,06:20,BWN,08:45,2h 25m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,44 km/hr,36832
+37819,Howrah - Barddhaman Local (via Main Line),Klkt,ER,,,HWH,07:00,BWN,09:20,2h 20m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,46 km/hr,37832
+34062,Bangaon - Canning Local,Klkt,ER,,,BNJ,10:47,CG,14:14,3h 27m,40,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,122 km,35 km/hr,33821
+33061,Canning - Barasat Local,Klkt,ER,,,CG,14:32,BT,16:44,2h 12m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,67 km,31 km/hr,
+33714,Bangaon - Ranaghat Local,Klkt,ER,,,BNJ,06:05,RHA,06:43,0h 38m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,52 km/hr,33741
+33718,Bangaon - Ranaghat Local,Klkt,ER,,,BNJ,09:23,RHA,10:10,0h 47m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,42 km/hr,33717
+33726,Bangaon - Ranaghat Local,Klkt,ER,,,BNJ,14:15,RHA,15:01,0h 46m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,43 km/hr,33721
+33734,Bangaon - Ranaghat Local,Klkt,ER,,,BNJ,19:42,RHA,20:23,0h 41m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,48 km/hr,33731
+33713,Ranaghat - Bangaon Local,Klkt,ER,,,RHA,06:00,BNJ,06:51,0h 51m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,39 km/hr,33716
+33721,Ranaghat - Bangaon Local,Klkt,ER,,,RHA,10:22,BNJ,11:07,0h 45m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,44 km/hr,33726
+33733,Ranaghat - Bangaon Local,Klkt,ER,,,RHA,18:50,BNJ,19:32,0h 42m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,47 km/hr,
+33731,Ranaghat - Bangaon Local,Klkt,ER,,,RHA,18:05,BNJ,18:50,0h 45m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,44 km/hr,33734
+31314,Kalyani Simanta - Sealdah Local,Klkt,ER,,,KLYM,06:02,SDAH,07:30,1h 28m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,36 km/hr,31311
+31324,Kalyani Simanta - Sealdah Local,Klkt,ER,,,KLYM,14:16,SDAH,15:45,1h 29m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,36 km/hr,31323
+31330,Kalyani Simanta - Sealdah Local,Klkt,ER,,,KLYM,17:32,SDAH,19:05,1h 33m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,34 km/hr,31329
+31334,Kalyani Simanta - Sealdah Local,Klkt,ER,,,KLYM,20:02,SDAH,21:32,1h 30m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,35 km/hr,31333
+31315,Sealdah - Kalyani Simanta Local,Klkt,ER,,,SDAH,06:30,KLYM,08:02,1h 32m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,34 km/hr,30128
+31323,Sealdah - Kalyani Simanta Local,Klkt,ER,,,SDAH,11:22,KLYM,12:53,1h 31m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,35 km/hr,31322
+31333,Sealdah - Kalyani Simanta Local,Klkt,ER,,,SDAH,16:30,KLYM,18:05,1h 35m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,33 km/hr,31332
+31339,Sealdah - Kalyani Simanta Local,Klkt,ER,,,SDAH,20:05,KLYM,21:45,1h 40m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,32 km/hr,31338
+37328,Tarakeswar - Howrah Local,Klkt,ER,,,TAK,09:32,HWH,11:02,1h 30m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,38 km/hr,
+37336,Tarakeswar - Howrah Local,Klkt,ER,,,TAK,12:40,HWH,14:17,1h 37m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,35 km/hr,37317
+37372,Goghat - Howrah Local,Klkt,ER,,,GOGT,07:30,HWH,10:03,2h 33m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",FC,91 km,36 km/hr,37371
+37317,Howrah - Tarakeswar Local,Klkt,ER,,,HWH,06:32,TAK,08:05,1h 33m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,37 km/hr,37336
+37323,Howrah - Tarakeswar Local,Klkt,ER,,,HWH,09:05,TAK,10:32,1h 27m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,39 km/hr,37334
+37335,Howrah - Tarakeswar Local,Klkt,ER,,,HWH,16:10,TAK,17:40,1h 30m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,38 km/hr,37348
+37351,Howrah - Tarakeswar Local,Klkt,ER,,,HWH,23:05,TAK,00:35,1h 30m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,38 km/hr,37320
+37380,Goghat - Howrah Local,Klkt,ER,,,GOGT,20:07,HWH,22:32,2h 25m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,91 km,38 km/hr,37369
+31542,Shantipur - Sealdah Local,Klkt,ER,,,STB,22:45,SDAH,00:58,2h 13m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,42 km/hr,31535
+31526,Shantipur - Sealdah Local,Klkt,ER,,,STB,13:15,SDAH,15:32,2h 17m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,41 km/hr,31519
+37816,Barddhaman - Howrah Local (via Main Line),Klkt,ER,,,BWN,05:05,HWH,07:28,2h 23m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,45 km/hr,37853
+31538,Shantipur - Sealdah Local,Klkt,ER,,,STB,20:55,SDAH,23:15,2h 20m,26,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,40 km/hr,31531
+31517,Sealdah - Shantipur Local,Klkt,ER,,,SDAH,08:55,STB,11:13,2h 18m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,41 km/hr,31524
+31523,Sealdah - Shantipur Local,Klkt,ER,,,SDAH,13:00,STB,15:20,2h 20m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,40 km/hr,31530
+31531,Sealdah - Shantipur Galloping Local,Klkt,ER,,,SDAH,17:50,STB,20:00,2h 10m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,43 km/hr,31538
+31537,Sealdah - Shantipur Local,Klkt,ER,,,SDAH,20:32,STB,22:50,2h 18m,26,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,41 km/hr,31512
+31513,Sealdah - Shantipur Local,Klkt,ER,,,SDAH,06:00,STB,08:10,2h 10m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,43 km/hr,31520
+37214,Bandel - Howrah Local,Klkt,ER,,,BDC,03:30,HWH,04:35,1h 5m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,36 km/hr,37285
+37216,Bandel - Howrah Local,Klkt,ER,,,BDC,04:45,HWH,05:50,1h 5m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,36 km/hr,37287
+37912,Katwa - Howrah Local,Klkt,ER,,,KWAE,03:45,HWH,06:57,3h 12m,40,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,144 km,45 km/hr,37927
+37224,Bandel - Howrah Local,Klkt,ER,,,BDC,06:50,HWH,07:54,1h 4m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,37 km/hr,37213
+37914,Katwa - Howrah Galloping Local,Klkt,ER,,,KWAE,05:35,HWH,08:45,3h 10m,29,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,145 km,46 km/hr,37925
+37916,Katwa - Howrah Galloping Local,Klkt,ER,,,KWAE,06:15,HWH,09:25,3h 10m,31,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,145 km,46 km/hr,37757
+37234,Bandel - Howrah Local,Klkt,ER,,,BDC,09:07,HWH,10:12,1h 5m,15,"Mon, Tue, Wed, Thu, Fri, Sat",,39 km,36 km/hr,37219
+37248,Bandel - Howrah Local,Klkt,ER,,,BDC,13:15,HWH,14:20,1h 5m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,36 km/hr,37241
+37922,Katwa - Howrah Local (Cash Gari),Klkt,ER,,,KWAE,10:50,HWH,14:22,3h 32m,42,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,144 km,41 km/hr,37911
+33660,Habra - Sealdah Local,Klkt,ER,,,HB,14:58,SDAH,16:15,1h 17m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,44 km,34 km/hr,33683
+32412,Baruipara - Sealdah Local,Klkt,ER,,,BRPA,15:23,SDAH,16:30,1h 7m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,30 km/hr,32411
+31922,Gede - Sealdah Local,Klkt,ER,,,GEDE,14:10,SDAH,17:00,2h 50m,35,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,116 km,41 km/hr,31915
+32236,Dankuni - Sealdah Local,Klkt,ER,,,DKAE,14:17,SDAH,15:05,0h 48m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,27 km/hr,32235
+31828,Krishnanagar City - Sealdah Galloping Local,Klkt,ER,,,KNJ,14:15,SDAH,16:15,2h 0m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,50 km/hr,31825
+31530,Shantipur - Sealdah Local,Klkt,ER,,,STB,15:55,SDAH,18:05,2h 10m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,43 km/hr,31523
+33844,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,16:53,SDAH,18:50,1h 57m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,39 km/hr,33835
+31534,Shantipur - Sealdah Galloping Local,Klkt,ER,,,STB,18:28,SDAH,20:45,2h 17m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,41 km/hr,31527
+33830,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,10:28,SDAH,12:25,1h 57m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,39 km/hr,33363
+32230,Dankuni - Sealdah Local,Klkt,ER,,,DKAE,11:18,SDAH,12:06,0h 48m,7,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,27 km/hr,32231
+33682,Gobardanga - Sealdah Local,Klkt,ER,,,GBG,11:37,SDAH,13:20,1h 43m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,33 km/hr,33683x
+31920,Gede - Sealdah Local,Klkt,ER,,,GEDE,10:40,SDAH,13:18,2h 38m,33,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,116 km,44 km/hr,31913
+31524,Shantipur - Sealdah Local,Klkt,ER,,,STB,11:30,SDAH,13:42,2h 12m,26,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,42 km/hr,31517
+33656,Habra - Sealdah Local,Klkt,ER,,,HB,12:47,SDAH,14:03,1h 16m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,44 km,35 km/hr,33657
+31824,Krishnanagar City - Sealdah Local,Klkt,ER,,,KNJ,12:12,SDAH,14:30,2h 18m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,43 km/hr,31821
+31432,Naihati - Sealdah Local,Klkt,ER,,,NH,13:45,SDAH,14:47,1h 2m,13,"Mon, Tue, Wed, Thu, Fri, Sat",,38 km,37 km/hr,31423
+31322,Kalyani Simanta - Sealdah Local,Klkt,ER,,,KLYM,13:20,SDAH,15:00,1h 40m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,32 km/hr,31323
+31816,Krishnanagar City - Sealdah Local,Klkt,ER,,,KNJ,06:07,SDAH,08:27,2h 20m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,43 km/hr,31721
+33822,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,06:50,SDAH,08:48,1h 58m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,39 km/hr,33813
+31416,Naihati - Sealdah Local,Klkt,ER,,,NH,07:52,SDAH,08:58,1h 6m,13,"Mon, Tue, Wed, Thu, Fri, Sat",,38 km,34 km/hr,31413
+33434,Barasat - Sealdah Local,Klkt,ER,,,BT,08:12,SDAH,09:02,0h 50m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,26 km/hr,
+32222,Dankuni - Sealdah Local,Klkt,ER,,,DKAE,08:40,SDAH,09:28,0h 48m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,27 km/hr,32221
+31818,Krishnanagar City - Sealdah Galloping Local,Klkt,ER,,,KNJ,07:04,SDAH,09:22,2h 18m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,43 km/hr,31811
+33422,Madhyamgram - Sealdah Local,Klkt,ER,,,MMG,08:37,SDAH,09:20,0h 43m,7,"Mon, Tue, Wed, Thu, Fri, Sat",FC,17 km,24 km/hr,33421
+31518,Shantipur - Sealdah Galloping Local,Klkt,ER,,,STB,07:24,SDAH,09:40,2h 16m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,41 km/hr,31511
+31914,Gede - Sealdah Local,Klkt,ER,,,GEDE,05:10,SDAH,07:50,2h 40m,34,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,116 km,44 km/hr,31925
+33518,Hasanabad - Sealdah Local,Klkt,ER,,,HNB,07:46,SDAH,09:52,2h 6m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,36 km/hr,33511
+32224,Dankuni - Sealdah Local,Klkt,ER,,,DKAE,09:15,SDAH,10:00,0h 45m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,29 km/hr,32225
+33814,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,04:25,SDAH,06:17,1h 52m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,41 km/hr,33859
+31912,Gede - Sealdah Local,Klkt,ER,,,GEDE,03:50,SDAH,06:25,2h 35m,34,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,116 km,45 km/hr,31929
+32214,Dankuni - Sealdah Local,Klkt,ER,,,DKAE,05:53,SDAH,06:36,0h 43m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,30 km/hr,32215
+33612,Dattapukur - Sealdah Local,Klkt,ER,,,DTK,05:42,SDAH,06:41,0h 59m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,30 km,30 km/hr,
+31812,Krishnanagar City - Sealdah Local,Klkt,ER,,,KNJ,04:20,SDAH,06:46,2h 26m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,41 km/hr,31843
+31514,Shantipur - Sealdah Local,Klkt,ER,,,STB,04:46,SDAH,07:05,2h 19m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,40 km/hr,31539
+32216,Dankuni - Sealdah Local,Klkt,ER,,,DKAE,06:34,SDAH,07:18,0h 44m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,30 km/hr,32215
+31614,Ranaghat - Sealdah Local,Klkt,ER,,,RHA,05:55,SDAH,07:37,1h 42m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,43 km/hr,31629
+33820,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,06:15,SDAH,08:05,1h 50m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,42 km/hr,33861
+31450,Naihati - Sealdah Local,Klkt,ER,,,NH,23:15,SDAH,00:20,1h 5m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,38 km,35 km/hr,31443
+33856,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,21:15,SDAH,23:10,1h 55m,20,"Mon, Tue, Wed, Thu, Fri, Sat",,76 km,40 km/hr,33847
+32250,Dankuni - Sealdah Local,Klkt,ER,,,DKAE,22:29,SDAH,23:20,0h 51m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,26 km/hr,32247
+31834,Krishnanagar City - Sealdah Local,Klkt,ER,,,KNJ,18:32,SDAH,20:58,2h 26m,26,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,41 km/hr,31831
+33812,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,02:58,SDAH,05:05,2h 7m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,36 km/hr,33861
+33512,Hasanabad - Sealdah Local,Klkt,ER,,,HNB,03:05,SDAH,05:40,2h 35m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,29 km/hr,33323
+32212,Dankuni - Sealdah Local,Klkt,ER,,,DKAE,05:00,SDAH,05:45,0h 45m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,29 km/hr,32211
+31414,Naihati - Sealdah Local,Klkt,ER,,,NH,04:50,SDAH,05:55,1h 5m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,38 km,35 km/hr,31445
+34853,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,20:07,SDAH,21:44,1h 37m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,37 km/hr,34846
+34553,Canning - Sealdah Local,Klkt,ER,,,CG,21:05,SDAH,22:20,1h 15m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,34544
+31520,Shantipur - Sealdah Local,Klkt,ER,,,STB,08:35,SDAH,10:52,2h 17m,26,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,41 km/hr,31513
+34146,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,15:08,KBGB,16:00,0h 52m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34145
+34161,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,22:16,SDAH,23:08,0h 52m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34162
+34757,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,22:25,SDAH,00:02,1h 37m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,38 km/hr,34740
+34855,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,21:00,SDAH,22:40,1h 40m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,36 km/hr,34848
+34739,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,15:20,SDAH,16:57,1h 37m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,38 km/hr,34730
+34841,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,14:50,SDAH,16:30,1h 40m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,36 km/hr,34834
+34541,Canning - Sealdah Local,Klkt,ER,,,CG,16:10,SDAH,17:28,1h 18m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,35 km/hr,34362
+34145,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,16:17,SDAH,17:08,0h 51m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34146
+34741,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,16:25,SDAH,18:04,1h 39m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,37 km/hr,34728
+34845,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,16:05,SDAH,17:45,1h 40m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,36 km/hr,34838
+34641,Baruipur - Sealdah Local,Klkt,ER,,,BRP,17:58,SDAH,18:44,0h 46m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,33 km/hr,34642
+34847,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,16:48,SDAH,18:25,1h 37m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,37 km/hr,34840
+34545,Canning - Sealdah Local,Klkt,ER,,,CG,18:18,SDAH,19:35,1h 17m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,35 km/hr,34536
+34149,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,18:08,SDAH,19:03,0h 55m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,28 km/hr,34152
+34829,Diamond Harbour - Sealdah Galloping Local,Klkt,ER,,,DH,09:37,SDAH,11:08,1h 31m,16,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,40 km/hr,34830
+30411,B.B.D Bag - Sealdah Local,Klkt,ER,,,BBDB,10:52,SDAH,12:00,1h 8m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,19 km,17 km/hr,30412
+34731,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,10:30,SDAH,12:15,1h 45m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,35 km/hr,34722
+34831,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,10:08,SDAH,11:45,1h 37m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,37 km/hr,34824
+34833,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,11:02,SDAH,12:40,1h 38m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,37 km/hr,34826
+34633,Baruipur - Sealdah Local,Klkt,ER,,,BRP,13:23,SDAH,14:10,0h 47m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,32 km/hr,34632
+34533,Canning - Sealdah Local,Klkt,ER,,,CG,13:15,SDAH,14:40,1h 25m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,32 km/hr,34524
+34737,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,14:00,SDAH,15:37,1h 37m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,38 km/hr,34724
+34619,Baruipur - Sealdah Local,Klkt,ER,,,BRP,08:22,SDAH,09:08,0h 46m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,33 km/hr,34620
+34415,Sonarpur - Sealdah Local,Klkt,ER,,,SPR,08:42,SDAH,09:15,0h 33m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,16 km,29 km/hr,34336
+34823,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,07:42,SDAH,09:25,1h 43m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,35 km/hr,34816
+34725,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,07:55,SDAH,09:37,1h 42m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,36 km/hr,34718
+34121,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,09:09,SDAH,10:01,0h 52m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34122
+34623,Baruipur - Sealdah Local,Klkt,ER,,,BRP,09:24,SDAH,10:14,0h 50m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,30 km/hr,
+34525,Canning - Sealdah Local,Klkt,ER,,,CG,09:08,SDAH,10:24,1h 16m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,34516
+34125,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,10:22,SDAH,11:15,0h 53m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,29 km/hr,34126
+34527,Canning - Sealdah Local,Klkt,ER,,,CG,10:05,SDAH,11:20,1h 15m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,34518
+34163,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,23:04,SDAH,23:58,0h 54m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,29 km/hr,34164
+34711,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,03:00,SDAH,04:50,1h 50m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,34 km/hr,34754
+34411,Sonarpur - Sealdah Local,Klkt,ER,,,SPR,04:40,SDAH,05:12,0h 32m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,16 km,30 km/hr,
+34511,Canning - Sealdah Local,Klkt,ER,,,CG,03:45,SDAH,05:05,1h 20m,16,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,34 km/hr,34554
+34813,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,04:00,SDAH,05:35,1h 35m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,38 km/hr,34856
+34715,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,04:15,SDAH,05:58,1h 43m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,36 km/hr,34752
+34113,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,05:43,SDAH,06:41,0h 58m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,27 km/hr,34114
+34611,Baruipur - Sealdah Local,Klkt,ER,,,BRP,06:13,SDAH,07:00,0h 47m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,32 km/hr,34612
+34719,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,05:45,SDAH,07:23,1h 38m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,38 km/hr,34750
+34819,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,05:52,SDAH,07:36,1h 44m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,35 km/hr,34812
+34519,Canning - Sealdah Local,Klkt,ER,,,CG,06:50,SDAH,08:07,1h 17m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,35 km/hr,34356
+34821,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,06:52,SDAH,08:30,1h 38m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,37 km/hr,34814
+37911,Howrah - Katwa Local,Klkt,ER,,,HWH,05:22,KWAE,08:30,3h 8m,42,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,144 km,46 km/hr,37922
+37913,Howrah - Katwa Local,Klkt,ER,,,HWH,08:00,KWAE,11:15,3h 15m,42,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,144 km,44 km/hr,37748
+37915,Howrah - Katwa Local,Klkt,ER,,,HWH,10:00,KWAE,13:15,3h 15m,43,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,144 km,44 km/hr,37924
+37921,Howrah - Katwa Galloping Local,Klkt,ER,,,HWH,17:05,KWAE,20:25,3h 20m,40,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,144 km,43 km/hr,37756
+37927,Howrah - Katwa Local,Klkt,ER,,,HWH,20:30,KWAE,23:59,3h 29m,40,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,144 km,41 km/hr,37912
+37111,Howrah - Belur Math Local,Klkt,ER,,,HWH,07:40,BRMH,08:05,0h 25m,0,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,6 km,14 km/hr,37112
+31811,Sealdah - Krishnanagar City Local,Klkt,ER,,,SDAH,03:20,KNJ,05:48,2h 28m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,40 km/hr,31818
+31833,Sealdah - Krishnanagar City Galloping Local,Klkt,ER,,,SDAH,16:08,KNJ,18:35,2h 27m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,41 km/hr,31836
+31801,Sealdah - Krishnanagar City Matribhoomi Ladies Special Local,Klkt,ER,,,SDAH,17:05,KNJ,19:29,2h 24m,27,"Mon, Tue, Wed, Thu, Fri, Sat",,100 km,42 km/hr,31838
+31829,Sealdah - Krishnanagar City Local,Klkt,ER,,,SDAH,13:15,KNJ,15:35,2h 20m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,43 km/hr,31832
+31825,Sealdah - Krishnanagar City Local,Klkt,ER,,,SDAH,10:52,KNJ,13:18,2h 26m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,41 km/hr,31828
+31821,Sealdah - Krishnanagar City Galloping Local,Klkt,ER,,,SDAH,09:34,KNJ,11:50,2h 16m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,44 km/hr,31824
+31817,Sealdah - Krishnanagar City Local,Klkt,ER,,,SDAH,06:55,KNJ,09:22,2h 27m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,41 km/hr,31822
+31443,Sealdah - Naihati Local,Klkt,ER,,,SDAH,21:20,NH,22:25,1h 5m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,38 km,35 km/hr,31450
+31625,Sealdah - Ranaghat Galloping Local,Klkt,ER,,,SDAH,16:15,RHA,18:10,1h 55m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,38 km/hr,31630
+31447,Sealdah - Naihati Local,Klkt,ER,,,SDAH,23:15,NH,00:18,1h 3m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,38 km,36 km/hr,31412
+31627,Sealdah - Ranaghat Local,Klkt,ER,,,SDAH,20:25,RHA,22:15,1h 50m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,40 km/hr,
+31629,Sealdah - Ranaghat Local,Klkt,ER,,,SDAH,22:08,RHA,23:52,1h 44m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,42 km/hr,31614
+31411,Sealdah - Naihati Galloping Local,Klkt,ER,,,SDAH,04:35,NH,05:30,0h 55m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,38 km,41 km/hr,31442
+31413,Sealdah - Naihati Local,Klkt,ER,,,SDAH,06:38,NH,07:40,1h 2m,13,"Mon, Tue, Wed, Thu, Fri, Sat",,38 km,37 km/hr,31416
+31471,Bidhannagar Road - Naihati Local,Klkt,ER,,,KGK,07:15,NH,08:12,0h 57m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,36 km,38 km/hr,31418
+31617,Sealdah - Ranaghat Local,Klkt,ER,,,SDAH,08:07,RHA,09:55,1h 48m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,41 km/hr,31622
+31423,Sealdah - Naihati Local,Klkt,ER,,,SDAH,12:20,NH,13:22,1h 2m,13,"Mon, Tue, Wed, Thu, Fri, Sat",,38 km,37 km/hr,31432
+31425,Sealdah - Naihati Local,Klkt,ER,,,SDAH,13:07,NH,14:10,1h 3m,13,"Mon, Tue, Wed, Thu, Fri, Sat",,38 km,36 km/hr,31434
+31427,Sealdah - Naihati Local,Klkt,ER,,,SDAH,13:52,NH,14:55,1h 3m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,38 km,36 km/hr,30122
+31429,Sealdah - Naihati Local,Klkt,ER,,,SDAH,15:55,NH,16:55,1h 0m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,38 km,38 km/hr,31436
+31933,Sealdah - Gede Special Local,Klkt,ER,,,SDAH,16:50,GEDE,19:38,2h 48m,35,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,116 km,42 km/hr,31764
+31621,Sealdah - Ranaghat Local,Klkt,ER,,,SDAH,11:45,RHA,13:37,1h 52m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,39 km/hr,31624
+31433,Sealdah - Naihati Local,Klkt,ER,,,SDAH,17:22,NH,18:27,1h 5m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,38 km,35 km/hr,31422
+31435,Sealdah - Naihati Local,Klkt,ER,,,SDAH,18:05,NH,19:08,1h 3m,13,"Mon, Tue, Wed, Thu, Fri, Sat",,38 km,36 km/hr,31438
+31439,Sealdah - Naihati Local,Klkt,ER,,,SDAH,19:42,NH,20:45,1h 3m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,38 km,36 km/hr,31444
+36846,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,16:55,HWH,19:00,2h 5m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,45 km/hr,36829
+37844,Barddhaman - Howrah Galloping Local (via Main Line),Klkt,ER,,,BWN,17:25,HWH,19:49,2h 24m,20,"Sun, Mon, Tue, Wed, Thu, Fri",,107 km,45 km/hr,37835
+36848,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,17:50,HWH,19:55,2h 5m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,45 km/hr,36823
+36852,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,19:20,HWH,21:40,2h 20m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,40 km/hr,36835
+37848,Barddhaman - Howrah Local (via Main Line),Klkt,ER,,,BWN,18:00,HWH,20:22,2h 22m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,45 km/hr,37831
+36856,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,20:30,HWH,22:35,2h 5m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,45 km/hr,36837
+37828,Barddhaman - Howrah Galloping Local (via Main Line),Klkt,ER,,,BWN,08:20,HWH,10:40,2h 20m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,46 km/hr,37813
+36834,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,10:05,HWH,12:05,2h 0m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,47 km/hr,36817
+37832,Barddhaman - Howrah Local (via Main Line),Klkt,ER,,,BWN,09:55,HWH,12:40,2h 45m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,39 km/hr,37819
+37834,Barddhaman - Howrah Local (via Main Line),Klkt,ER,,,BWN,11:22,HWH,13:50,2h 28m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,43 km/hr,37821
+36840,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,13:05,HWH,15:15,2h 10m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,44 km/hr,36821
+37836,Barddhaman - Howrah Local (via Main Line),Klkt,ER,,,BWN,12:25,HWH,14:46,2h 21m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,46 km/hr,37823
+36842,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,14:21,HWH,16:21,2h 0m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,47 km/hr,36825
+36812,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,02:55,HWH,05:05,2h 10m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,44 km/hr,36843
+36822,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,06:40,HWH,08:55,2h 15m,29,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,42 km/hr,36853
+36824,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,07:05,HWH,09:10,2h 5m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,45 km/hr,36855
+37824,Barddhaman - Howrah Galloping Local (via Main Line),Klkt,ER,,,BWN,07:15,HWH,09:40,2h 25m,26,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,44 km/hr,37811
+36828,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,08:10,HWH,10:15,2h 5m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,45 km/hr,36813
+36830,Barddhaman - Howrah Chord Line Super Local,Klkt,ER,,,BWN,08:35,HWH,10:05,1h 30m,0,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,63 km/hr,36835
+37211,Howrah - Bandel Local,Klkt,ER,,,HWH,04:47,BDC,05:45,0h 58m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,41 km/hr,37222
+37215,Howrah - Bandel Local,Klkt,ER,,,HWH,06:26,BDC,07:25,0h 59m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,40 km/hr,37228
+37223,Howrah - Bandel Local,Klkt,ER,,,HWH,08:40,BDC,09:40,1h 0m,15,"Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37242
+37235,Howrah - Bandel Local,Klkt,ER,,,HWH,10:40,BDC,11:41,1h 1m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37244
+37239,Howrah - Bandel Local,Klkt,ER,,,HWH,11:15,BDC,12:17,1h 2m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,38 km/hr,37246
+37651,Howrah - Memari Galloping Local,Klkt,ER,,,HWH,08:35,MYM,10:15,1h 40m,16,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,82 km,49 km/hr,37652
+37249,Howrah - Bandel Local,Klkt,ER,,,HWH,13:25,BDC,14:24,0h 59m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,40 km/hr,37258
+31841,Sealdah - Krishnanagar City Local,Klkt,ER,,,SDAH,19:35,KNJ,21:57,2h 22m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,42 km/hr,31814
+33657,Sealdah - Habra Local,Klkt,ER,,,SDAH,12:00,HB,13:18,1h 18m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,44 km,34 km/hr,33658
+33825,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,10:08,BNJ,12:03,1h 55m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,40 km/hr,33834
+33681,Sealdah - Gobardanga Local,Klkt,ER,,,SDAH,09:10,GBG,10:47,1h 37m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,35 km/hr,33682
+33821,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,08:10,BNJ,10:05,1h 55m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,40 km/hr,34062
+33421,Sealdah - Madhyamgram Local,Klkt,ER,,,SDAH,07:32,MMG,08:12,0h 40m,7,"Mon, Tue, Wed, Thu, Fri, Sat",,17 km,26 km/hr,33422
+33817,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,05:54,BNJ,07:45,1h 51m,20,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,41 km/hr,33826
+33511,Sealdah - Hasanabad Local,Klkt,ER,,,SDAH,05:20,HNB,07:25,2h 5m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,36 km/hr,33518
+33859,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,22:37,BNJ,00:30,1h 53m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,41 km/hr,33814
+33855,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,21:05,BNJ,22:58,1h 53m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,41 km/hr,33828
+33447,Sealdah - Barasat Local,Klkt,ER,,,SDAH,21:27,BT,22:15,0h 48m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,28 km/hr,
+33443,Sealdah - Barasat Local,Klkt,ER,,,SDAH,20:39,BT,21:24,0h 45m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,29 km/hr,
+33685,Sealdah - Gobardanga Local,Klkt,ER,,,SDAH,20:23,GBG,22:02,1h 39m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,35 km/hr,33382
+33845,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,17:42,BNJ,19:48,2h 6m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,36 km/hr,33366
+33839,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,15:47,BNJ,17:42,1h 55m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,40 km/hr,33862
+33621,Sealdah - Dattapukur Local,Klkt,ER,,,SDAH,18:46,DTK,19:44,0h 58m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,30 km,31 km/hr,33628
+33833,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,14:05,BNJ,16:00,1h 55m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,40 km/hr,33842
+32215,Sealdah - Dankuni Local,Klkt,ER,,,SDAH,05:42,DKAE,06:25,0h 43m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,30 km/hr,32216
+32219,Sealdah - Dankuni Local,Klkt,ER,,,SDAH,06:45,DKAE,07:25,0h 40m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,33 km/hr,32220
+32225,Sealdah - Dankuni Local,Klkt,ER,,,SDAH,08:48,DKAE,09:31,0h 43m,7,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,30 km/hr,32226
+32231,Sealdah - Dankuni Local,Klkt,ER,,,SDAH,10:52,DKAE,11:40,0h 48m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,27 km/hr,32232
+32411,Sealdah - Baruipara Local,Klkt,ER,,,SDAH,14:12,BRPA,15:12,1h 0m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,33 km/hr,32412
+32237,Sealdah - Dankuni Local,Klkt,ER,,,SDAH,15:28,DKAE,16:12,0h 44m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,30 km/hr,32238
+32243,Sealdah - Dankuni Local,Klkt,ER,,,SDAH,18:08,DKAE,18:50,0h 42m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,31 km/hr,32246
+34112,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,03:45,KBGB,04:36,0h 51m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34111
+34130,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,10:18,KBGB,11:10,0h 52m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34129
+34647,Baruipur - Sealdah Local,Klkt,ER,,,BRP,20:25,SDAH,21:12,0h 47m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,32 km/hr,34644
+31917,Sealdah - Gede Local,Klkt,ER,,,SDAH,12:45,GEDE,15:40,2h 55m,34,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,116 km,40 km/hr,30144
+31913,Sealdah - Gede Local,Klkt,ER,,,SDAH,07:40,GEDE,10:25,2h 45m,35,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,116 km,42 km/hr,31920
+34162,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,21:15,KBGB,22:07,0h 52m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34161
+34612,Sealdah - Baruipur Local,Klkt,ER,,,SDAH,05:05,BRP,05:47,0h 42m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,36 km/hr,34611
+34614,Sealdah - Baruipur Local,Klkt,ER,,,SDAH,06:02,BRP,06:45,0h 43m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,35 km/hr,34613
+34620,Sealdah - Baruipur Local,Klkt,ER,,,SDAH,07:31,BRP,08:14,0h 43m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,35 km/hr,34619
+34624,Sealdah - Baruipur Local,Klkt,ER,,,SDAH,08:50,BRP,09:34,0h 44m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,34 km/hr,34625
+34628,Sealdah - Baruipur Local,Klkt,ER,,,SDAH,10:12,BRP,10:56,0h 44m,11,"Mon, Tue, Wed, Thu, Fri, Sat",,25 km,34 km/hr,34629
+34632,Sealdah - Baruipur Local,Klkt,ER,,,SDAH,12:25,BRP,13:08,0h 43m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,35 km/hr,34633
+34638,Sealdah - Baruipur Local,Klkt,ER,,,SDAH,16:15,BRP,16:59,0h 44m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,34 km/hr,34639
+34642,Sealdah - Baruipur Local,Klkt,ER,,,SDAH,17:41,BRP,18:25,0h 44m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,34 km/hr,34643
+34644,Sealdah - Baruipur Local,Klkt,ER,,,SDAH,19:24,BRP,20:10,0h 46m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,33 km/hr,34647
+34648,Sealdah - Baruipur Local,Klkt,ER,,,SDAH,20:40,BRP,21:24,0h 44m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,34 km/hr,34313
+34646,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,19:56,LKPR,21:27,1h 31m,22,"Mon, Tue, Wed, Thu, Fri, Sat",,62 km,41 km/hr,34311
+34916,Lakshmikantapur - Namkhana Local,Klkt,ER,,,LKPR,06:05,NMKA,06:55,0h 50m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,47 km,56 km/hr,34915
+34920,Lakshmikantapur - Namkhana Local,Klkt,ER,,,LKPR,09:15,NMKA,10:05,0h 50m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,47 km,56 km/hr,34919
+34924,Lakshmikantapur - Namkhana Local,Klkt,ER,,,LKPR,12:05,NMKA,12:58,0h 53m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,47 km,53 km/hr,34923
+34926,Lakshmikantapur - Namkhana Local,Klkt,ER,,,LKPR,13:36,NMKA,14:30,0h 54m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,47 km,52 km/hr,34925
+34928,Lakshmikantapur - Namkhana Local,Klkt,ER,,,LKPR,16:15,NMKA,17:05,0h 50m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,47 km,56 km/hr,34927
+34932,Lakshmikantapur - Namkhana Local,Klkt,ER,,,LKPR,19:25,NMKA,20:20,0h 55m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,47 km,51 km/hr,34931
+34934,Lakshmikantapur - Namkhana Local,Klkt,ER,,,LKPR,20:45,NMKA,21:38,0h 53m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,47 km,53 km/hr,34933
+34712,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,04:00,LKPR,05:35,1h 35m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,39 km/hr,34727
+34718,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,05:55,LKPR,07:30,1h 35m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,39 km/hr,34725
+34722,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,08:15,LKPR,09:55,1h 40m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,37 km/hr,34731
+34726,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,11:02,LKPR,12:40,1h 38m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,38 km/hr,34735
+34730,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,12:50,LKPR,14:28,1h 38m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,38 km/hr,34739
+34734,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,15:16,LKPR,16:55,1h 39m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,37 km/hr,34743
+34738,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,16:50,LKPR,18:28,1h 38m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,38 km/hr,34753
+34742,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,18:15,LKPR,19:56,1h 41m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,37 km/hr,34751
+34746,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,19:36,LKPR,21:12,1h 36m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,39 km/hr,34755
+34750,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,21:45,LKPR,23:20,1h 35m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,39 km/hr,34719
+34812,Sealdah - Diamond Harbour Galloping Local,Klkt,ER,,,SDAH,03:54,DH,05:15,1h 21m,14,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,45 km/hr,34819
+34816,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,05:25,DH,07:00,1h 35m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,38 km/hr,34823
+34820,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,06:55,DH,08:34,1h 39m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,36 km/hr,34827
+34828,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,09:57,DH,11:34,1h 37m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,37 km/hr,34835
+34832,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,11:42,DH,13:21,1h 39m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,36 km/hr,34839
+34836,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,13:26,DH,15:04,1h 38m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,37 km/hr,34843
+34840,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,14:55,DH,16:34,1h 39m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,36 km/hr,34847
+34846,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,18:02,DH,19:39,1h 37m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,37 km/hr,34853
+34852,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,20:20,DH,21:57,1h 37m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,37 km/hr,34859
+34854,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,21:00,DH,22:39,1h 39m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,36 km/hr,34811
+34550,Sealdah - Canning Local,Klkt,ER,,,SDAH,21:37,CG,22:52,1h 15m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,34515
+34512,Sealdah - Canning Local,Klkt,ER,,,SDAH,05:45,CG,06:57,1h 12m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,38 km/hr,34521
+34514,Sealdah - Canning Local,Klkt,ER,,,SDAH,06:30,CG,07:44,1h 14m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,37 km/hr,34523
+34516,Sealdah - Canning Local,Klkt,ER,,,SDAH,07:42,CG,08:56,1h 14m,16,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,37 km/hr,34525
+34518,Sealdah - Canning Local,Klkt,ER,,,SDAH,08:28,CG,09:44,1h 16m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,34527
+34526,Sealdah - Canning Local,Klkt,ER,,,SDAH,12:10,CG,13:25,1h 15m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,34535
+34532,Sealdah - Canning Local,Klkt,ER,,,SDAH,14:48,CG,16:04,1h 16m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,34357
+34536,Sealdah - Canning Local,Klkt,ER,,,SDAH,16:35,CG,17:50,1h 15m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,34545
+34540,Sealdah - Canning Local,Klkt,ER,,,SDAH,17:53,CG,19:07,1h 14m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,37 km/hr,34549
+34502,Sealdah - Canning Matribhoomi Ladies Special Local,Klkt,ER,,,SDAH,18:20,CG,19:35,1h 15m,17,"Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,34355
+34552,Sealdah - Canning Local,Klkt,ER,,,SDAH,22:36,CG,23:49,1h 13m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,37 km/hr,34513
+34546,Sealdah - Canning Local,Klkt,ER,,,SDAH,20:11,CG,21:25,1h 14m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,37 km/hr,34555
+30123,Majerhat - Naihati Local (via Princep Ghat),Klkt,ER,,,MJT,19:43,NH,21:22,1h 39m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,49 km,30 km/hr,31446
+30311,Majerhat - Barasat Local (via Princep Ghat),Klkt,ER,,,MJT,12:58,BT,14:25,1h 27m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,23 km/hr,33438
+30331,Majerhat - Habra Local (via Princep Ghat),Klkt,ER,,,MJT,17:35,HB,19:38,2h 3m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,55 km,27 km/hr,33664
+31051,Komagata Maru Budge Budge - Naihati Local,Klkt,ER,,,KBGB,07:10,NH,09:17,2h 7m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,63 km,30 km/hr,34054
+30321,Majerhat - Hasanabad Galloping Local (via Princep Ghat),Klkt,ER,,,MJT,09:20,HNB,12:31,3h 11m,34,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,86 km,27 km/hr,33526
+30351,Majerhat - Barasat Local (via Princep Ghat),Klkt,ER,,,MJT,10:20,BT,11:56,1h 36m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,21 km/hr,30312
+30121,Majerhat - Naihati Local (via Princep Ghat),Klkt,ER,,,MJT,10:53,NH,12:56,2h 3m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,49 km,24 km/hr,31430
+30361,Majerhat - Hasanabad Galloping Local (via Ballygunge),Klkt,ER,,,MJT,12:38,HNB,15:18,2h 40m,30,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,86 km,32 km/hr,33282
+31053,Komagata Maru Budge Budge - Naihati Local,Klkt,ER,,,KBGB,14:01,NH,16:06,2h 5m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,63 km,30 km/hr,
+30317,Majerhat - Dattapukur Local,Klkt,ER,,,MJT,16:34,DTK,18:22,1h 48m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,41 km,23 km/hr,33626
+30135,Majerhat - Ranaghat Local (via Princep Ghat),Klkt,ER,,,MJT,18:18,RHA,20:55,2h 37m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,85 km,32 km/hr,31636
+31055,Komagata Maru Budge Budge - Naihati Local,Klkt,ER,,,KBGB,17:48,NH,19:58,2h 10m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,63 km,29 km/hr,34052
+30111,Ballygunge - Barrackpore Local (via Princep Ghat),Klkt,ER,,,BLN,18:14,BP,20:18,2h 4m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,40 km,19 km/hr,31240
+37521,Naihati - Bandel Local,Klkt,ER,,,NH,04:40,BDC,05:02,0h 22m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,22 km/hr,37522
+37523,Naihati - Bandel (Black) Local,Klkt,ER,,,NH,06:18,BDC,06:39,0h 21m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,24 km/hr,37524
+37525,Naihati - Bandel Local,Klkt,ER,,,NH,07:30,BDC,07:52,0h 22m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,22 km/hr,37526
+37527,Naihati - Bandel Local,Klkt,ER,,,NH,07:55,BDC,08:16,0h 21m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,24 km/hr,37528
+37529,Naihati - Bandel Local,Klkt,ER,,,NH,08:33,BDC,08:55,0h 22m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,22 km/hr,37530
+37531,Naihati - Bandel Local,Klkt,ER,,,NH,09:42,BDC,10:04,0h 22m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,22 km/hr,37532
+37533,Naihati - Bandel Local,Klkt,ER,,,NH,10:45,BDC,11:07,0h 22m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,22 km/hr,37534
+37535,Naihati - Bandel Local,Klkt,ER,,,NH,12:10,BDC,12:32,0h 22m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,22 km/hr,37536
+37537,Naihati - Bandel Local,Klkt,ER,,,NH,13:30,BDC,13:52,0h 22m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,22 km/hr,37538
+37539,Naihati - Bandel Local,Klkt,ER,,,NH,15:08,BDC,15:30,0h 22m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,22 km/hr,37540
+37541,Naihati - Bandel Local,Klkt,ER,,,NH,15:50,BDC,16:11,0h 21m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,24 km/hr,37542
+37543,Naihati - Bandel Local,Klkt,ER,,,NH,16:11,BDC,16:33,0h 22m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,22 km/hr,37544
+37545,Naihati - Bandel Local,Klkt,ER,,,NH,17:18,BDC,17:39,0h 21m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,24 km/hr,37546
+37549,Naihati - Bandel Local,Klkt,ER,,,NH,19:15,BDC,19:35,0h 20m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,25 km/hr,37550
+37551,Naihati - Bandel Local,Klkt,ER,,,NH,19:55,BDC,20:17,0h 22m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,22 km/hr,37552
+37553,Naihati - Bandel Local,Klkt,ER,,,NH,21:15,BDC,21:35,0h 20m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,25 km/hr,37554
+37555,Naihati - Bandel Local,Klkt,ER,,,NH,22:17,BDC,22:39,0h 22m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,22 km/hr,37556
+37522,Bandel - Naihati Local,Klkt,ER,,,BDC,04:10,NH,04:30,0h 20m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,25 km/hr,37521
+37524,Bandel - Naihati Local,Klkt,ER,,,BDC,05:31,NH,05:50,0h 19m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,26 km/hr,37523
+37526,Bandel - Naihati Local,Klkt,ER,,,BDC,06:45,NH,07:05,0h 20m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,25 km/hr,37525
+37528,Bandel - Naihati Local,Klkt,ER,,,BDC,07:21,NH,07:42,0h 21m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,24 km/hr,37527
+37530,Bandel - Naihati Local,Klkt,ER,,,BDC,08:02,NH,08:22,0h 20m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,25 km/hr,37529
+37534,Bandel - Naihati Local,Klkt,ER,,,BDC,10:15,NH,10:35,0h 20m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,25 km/hr,37533
+37538,Bandel - Naihati Local,Klkt,ER,,,BDC,12:52,NH,13:15,0h 23m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,21 km/hr,37537
+37540,Bandel - Naihati Local,Klkt,ER,,,BDC,14:42,NH,15:02,0h 20m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,25 km/hr,37539
+37542,Bandel - Naihati Local,Klkt,ER,,,BDC,15:20,NH,15:42,0h 22m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,22 km/hr,37541
+37544,Bandel - Naihati Local,Klkt,ER,,,BDC,15:40,NH,16:00,0h 20m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,25 km/hr,37543
+37548,Bandel - Naihati Local,Klkt,ER,,,BDC,17:45,NH,18:05,0h 20m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,25 km/hr,37547
+37550,Bandel - Naihati Local,Klkt,ER,,,BDC,18:35,NH,19:00,0h 25m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,20 km/hr,37549
+37552,Bandel - Naihati Local,Klkt,ER,,,BDC,19:25,NH,19:45,0h 20m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,25 km/hr,37551
+37554,Bandel - Naihati (Black) Local,Klkt,ER,,,BDC,20:35,NH,20:57,0h 22m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,22 km/hr,37553
+37556,Bandel - Naihati Local,Klkt,ER,,,BDC,21:45,NH,22:05,0h 20m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,25 km/hr,37555
+31769,Ranaghat - Lalgola Local,Klkt,ER,,,RHA,13:15,LGL,16:20,3h 5m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,154 km,50 km/hr,31772
+31771,Ranaghat - Lalgola EMU Passenger,Klkt,ER,,,RHA,17:05,LGL,20:10,3h 5m,26,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,154 km,50 km/hr,31770
+31768,Lalgola - Ranaghat EMU Passenger,Klkt,ER,,,LGL,09:00,RHA,12:05,3h 5m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,154 km,50 km/hr,31765
+31770,Lalgola - Ranaghat EMU Passenger,Klkt,ER,,,LGL,12:20,RHA,15:35,3h 15m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,154 km,47 km/hr,31771
+31772,Lalgola - Ranaghat Local,Klkt,ER,,,LGL,19:40,RHA,22:44,3h 4m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,154 km,50 km/hr,31769
+31418,Naihati - Sealdah Local,Klkt,ER,,,NH,08:25,SDAH,09:33,1h 8m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,38 km,33 km/hr,31471
+31417,Sealdah - Naihati Local,Klkt,ER,,,SDAH,09:39,NH,10:39,1h 0m,13,"Mon, Tue, Wed, Thu, Fri, Sat",,38 km,38 km/hr,31424
+33865,Sealdah - Bangaon Galloping Local,Klkt,ER,,,SDAH,15:52,BNJ,17:55,2h 3m,16,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,37 km/hr,33848
+30312,Barasat - Majerhat Local (via Princep Ghat),Klkt,ER,,,BT,15:50,MJT,17:24,1h 34m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,21 km/hr,30351
+37857,Howrah - Barddhaman Local (via Main Line),Klkt,ER,,,HWH,22:10,BWN,00:28,2h 18m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,46 km/hr,37826
+31927,Sealdah - Gede Local,Klkt,ER,,,SDAH,20:45,GEDE,23:33,2h 48m,35,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,116 km,42 km/hr,30142
+31921,Sealdah - Gede Local,Klkt,ER,,,SDAH,17:16,GEDE,19:58,2h 42m,34,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,116 km,43 km/hr,31928
+31924,Gede - Sealdah Local,Klkt,ER,,,GEDE,15:35,SDAH,18:12,2h 37m,33,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,116 km,45 km/hr,31751
+31923,Sealdah - Gede Local,Klkt,ER,,,SDAH,18:20,GEDE,21:06,2h 46m,34,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,116 km,42 km/hr,31758
+31926,Gede - Sealdah Local,Klkt,ER,,,GEDE,19:54,SDAH,22:35,2h 41m,34,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,116 km,43 km/hr,31755
+31925,Sealdah - Gede Local,Klkt,ER,,,SDAH,19:28,GEDE,22:10,2h 42m,34,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,116 km,43 km/hr,31914
+31928,Gede - Sealdah Galloping Local,Klkt,ER,,,GEDE,21:25,SDAH,00:02,2h 37m,29,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,116 km,45 km/hr,31921
+31929,Sealdah - Gede Local,Klkt,ER,,,SDAH,21:35,GEDE,00:15,2h 40m,34,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,116 km,44 km/hr,31912
+33531,Sealdah - Hasanabad Galloping Local,Klkt,ER,,,SDAH,19:24,HNB,21:30,2h 6m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,36 km/hr,33320
+33536,Hasanabad - Sealdah Local,Klkt,ER,,,HNB,18:55,SDAH,21:05,2h 10m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,35 km/hr,33317
+33533,Sealdah - Hasanabad Local,Klkt,ER,,,SDAH,22:20,HNB,00:24,2h 4m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,36 km/hr,33514
+33534,Hasanabad - Sealdah Galloping Local,Klkt,ER,,,HNB,17:26,SDAH,19:35,2h 9m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,35 km/hr,33527
+32249,Sealdah - Dankuni Local,Klkt,ER,,,SDAH,22:25,DKAE,23:07,0h 42m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,31 km/hr,32252
+31240,Barrackpore - Sealdah Local,Klkt,ER,,,BP,20:27,SDAH,21:07,0h 40m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,34 km/hr,30111
+31320,Kalyani Simanta - Sealdah Local,Klkt,ER,,,KLYM,10:10,SDAH,11:35,1h 25m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,37 km/hr,31319
+33862,Bangaon - Sealdah Galloping Local,Klkt,ER,,,BNJ,18:00,SDAH,19:55,1h 55m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,40 km/hr,33839
+32252,Dankuni - Sealdah Local,Klkt,ER,,,DKAE,23:40,SDAH,00:28,0h 48m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,27 km/hr,32249
+34434,Sealdah - Sonarpur Local,Klkt,ER,,,SDAH,18:30,SPR,19:00,0h 30m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,16 km,32 km/hr,34431
+34431,Sonarpur - Sealdah Local,Klkt,ER,,,SPR,19:17,SDAH,19:50,0h 33m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,16 km,29 km/hr,34434
+34794,Sealdah - Namkhana Galloping Local,Klkt,ER,,,SDAH,21:30,NMKA,00:06,2h 36m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,109 km,42 km/hr,34791
+34793,Namkhana - Sealdah Local,Klkt,ER,,,NMKA,16:38,SDAH,19:18,2h 40m,33,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,109 km,41 km/hr,34792
+34554,Sealdah - Canning Local,Klkt,ER,,,SDAH,23:19,CG,00:32,1h 13m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,37 km/hr,34511
+37362,Arambagh - Howrah Local,Klkt,ER,,,AMBG,12:20,HWH,14:40,2h 20m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,82 km,35 km/hr,37361
+37658,Memari - Howrah Local,Klkt,ER,,,MYM,15:58,HWH,17:47,1h 49m,26,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,82 km,45 km/hr,37657
+31511,Sealdah - Shantipur Local,Klkt,ER,,,SDAH,04:40,STB,06:55,2h 15m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,42 km/hr,31518
+37350,Tarakeswar - Howrah Local,Klkt,ER,,,TAK,18:10,HWH,19:42,1h 32m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,37 km/hr,37337
+30145,B.B.D Bag - Krishnanagar City Local,Klkt,ER,,,BBDB,08:10,KNJ,11:02,2h 52m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,103 km,36 km/hr,
+37657,Howrah - Memari Local,Klkt,ER,,,HWH,13:50,MYM,15:37,1h 47m,26,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,82 km,46 km/hr,37658
+37855,Howrah - Barddhaman Local (via Main Line),Klkt,ER,,,HWH,20:52,BWN,23:15,2h 23m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,45 km/hr,37818
+31237,Sealdah - Barrackpore Local,Klkt,ER,,,SDAH,16:20,BP,16:59,0h 39m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,35 km/hr,30112
+37852,Barddhaman - Howrah Local (via Main Line),Klkt,ER,,,BWN,19:50,HWH,22:18,2h 28m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,43 km/hr,37839
+31911,Sealdah - Gede Local,Klkt,ER,,,SDAH,04:20,GEDE,07:05,2h 45m,34,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,116 km,42 km/hr,31744
+30346,Bangaon - Majerhat Local (via Princep Ghat),Klkt,ER,,,BNJ,09:50,MJT,12:35,2h 45m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,88 km,32 km/hr,33819
+37854,Barddhaman - Howrah Local (via Main Line),Klkt,ER,,,BWN,20:40,HWH,23:17,2h 37m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,41 km/hr,37843
+33751,Shantipur - Bangaon Local,Klkt,ER,,,STB,12:39,BNJ,13:49,1h 10m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,45 km/hr,33752
+33752,Bangaon - Shantipur Local,Klkt,ER,,,BNJ,11:16,STB,12:31,1h 15m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,42 km/hr,33751
+37289,Howrah - Bandel Local,Klkt,ER,,,HWH,23:15,BDC,00:15,1h 0m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37218
+31611,Sealdah - Ranaghat Local,Klkt,ER,,,SDAH,05:05,RHA,06:55,1h 50m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,40 km/hr,31616
+37288,Bandel - Howrah Local,Klkt,ER,,,BDC,22:30,HWH,23:33,1h 3m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,38 km/hr,37277
+36841,Howrah - Barddhaman Local (via Chord Line),Klkt,ER,,,HWH,18:30,BWN,20:45,2h 15m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,42 km/hr,36860
+36071,Howrah - Gurap Local,Klkt,ER,,,HWH,05:05,GRAE,06:25,1h 20m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,43 km/hr,36072
+36072,Gurap - Howrah Local,Klkt,ER,,,GRAE,07:07,HWH,08:32,1h 25m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,41 km/hr,36071
+31311,Sealdah - Kalyani Simanta Local,Klkt,ER,,,SDAH,04:12,KLYM,05:48,1h 36m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,33 km/hr,31314
+31813,Sealdah - Krishnanagar City Local,Klkt,ER,,,SDAH,05:37,KNJ,08:00,2h 23m,28,"Mon, Tue, Wed, Thu, Fri, Sat",,100 km,42 km/hr,31802
+33858,Bangaon - Sealdah Galloping Local,Klkt,ER,,,BNJ,21:35,SDAH,23:30,1h 55m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,40 km/hr,33849
+33861,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,23:00,BNJ,00:50,1h 50m,20,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,42 km/hr,33820
+37311,Howrah - Tarakeswar Local,Klkt,ER,,,HWH,04:05,TAK,05:35,1h 30m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,38 km/hr,37322
+37313,Howrah - Tarakeswar Local,Klkt,ER,,,HWH,05:30,TAK,07:10,1h 40m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,34 km/hr,37332
+37315,Howrah - Tarakeswar Local,Klkt,ER,,,HWH,05:48,TAK,07:25,1h 37m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,35 km/hr,37326
+37319,Howrah - Tarakeswar Local,Klkt,ER,,,HWH,06:45,TAK,08:23,1h 38m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,35 km/hr,37330
+37321,Howrah - Tarakeswar Local,Klkt,ER,,,HWH,08:25,TAK,09:55,1h 30m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,38 km/hr,37340
+37327,Howrah - Tarakeswar Local,Klkt,ER,,,HWH,10:45,TAK,12:20,1h 35m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,36 km/hr,37338
+37329,Howrah - Tarakeswar Local,Klkt,ER,,,HWH,11:36,TAK,13:05,1h 29m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,38 km/hr,37344
+37333,Howrah - Tarakeswar Local,Klkt,ER,,,HWH,14:10,TAK,15:37,1h 27m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,39 km/hr,37310
+37337,Howrah - Tarakeswar Local,Klkt,ER,,,HWH,17:42,TAK,19:15,1h 33m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,37 km/hr,37350
+37341,Howrah - Tarakeswar Local,Klkt,ER,,,HWH,19:05,TAK,20:38,1h 33m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,37 km/hr,37318
+37343,Howrah - Tarakeswar Local,Klkt,ER,,,HWH,20:05,TAK,21:35,1h 30m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,38 km/hr,37354
+37345,Howrah - Tarakeswar Local,Klkt,ER,,,HWH,20:40,TAK,22:10,1h 30m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,38 km/hr,37316
+37347,Howrah - Tarakeswar Local,Klkt,ER,,,HWH,21:05,TAK,22:35,1h 30m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,38 km/hr,37312
+37349,Howrah - Tarakeswar Local,Klkt,ER,,,HWH,22:05,TAK,23:34,1h 29m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,38 km/hr,37314
+36813,Howrah - Barddhaman Local (via Chord Line),Klkt,ER,,,HWH,04:55,BWN,06:55,2h 0m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,47 km/hr,36828
+36815,Howrah - Barddhaman Local (via Chord Line),Klkt,ER,,,HWH,06:10,BWN,08:25,2h 15m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,42 km/hr,36830
+36817,Howrah - Barddhaman Local (via Chord Line),Klkt,ER,,,HWH,07:15,BWN,09:30,2h 15m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,42 km/hr,36834
+37821,Howrah - Barddhaman Local (via Main Line),Klkt,ER,,,HWH,08:05,BWN,10:20,2h 15m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,48 km/hr,37834
+36819,Howrah - Barddhaman Local (via Chord Line),Klkt,ER,,,HWH,08:25,BWN,10:30,2h 5m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,45 km/hr,36836
+37823,Howrah - Barddhaman Local (via Main Line),Klkt,ER,,,HWH,09:00,BWN,11:25,2h 25m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,44 km/hr,37836
+36821,Howrah - Barddhaman Local (via Chord Line),Klkt,ER,,,HWH,09:30,BWN,11:40,2h 10m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,44 km/hr,36840
+37825,Howrah - Barddhaman Local (via Main Line),Klkt,ER,,,HWH,10:05,BWN,12:30,2h 25m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,44 km/hr,37838
+36823,Howrah - Barddhaman Local (via Chord Line),Klkt,ER,,,HWH,10:17,BWN,12:22,2h 5m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,45 km/hr,36848
+36825,Howrah - Barddhaman Local (via Chord Line),Klkt,ER,,,HWH,11:22,BWN,13:32,2h 10m,26,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,44 km/hr,36842
+37827,Howrah - Barddhaman Local (via Main Line),Klkt,ER,,,HWH,11:30,BWN,13:52,2h 22m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,45 km/hr,37840
+36827,Howrah - Barddhaman Local (via Chord Line),Klkt,ER,,,HWH,12:00,BWN,14:10,2h 10m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,44 km/hr,36844
+37829,Howrah - Barddhaman Local (via Main Line),Klkt,ER,,,HWH,12:30,BWN,14:50,2h 20m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,46 km/hr,37842
+36829,Howrah - Barddhaman Local (via Chord Line),Klkt,ER,,,HWH,13:20,BWN,15:36,2h 16m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,42 km/hr,36846
+37831,Howrah - Barddhaman Galloping Local (via Main Line),Klkt,ER,,,HWH,14:20,BWN,16:35,2h 15m,29,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,48 km/hr,37848
+36831,Howrah - Barddhaman Local (via Chord Line),Klkt,ER,,,HWH,14:45,BWN,16:48,2h 3m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,46 km/hr,36850
+37833,Howrah - Barddhaman Local (via Main Line),Klkt,ER,,,HWH,14:52,BWN,17:10,2h 18m,31,Sat,,107 km,46 km/hr,37846
+36833,Howrah - Barddhaman Local (via Chord Line),Klkt,ER,,,HWH,15:35,BWN,17:42,2h 7m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,45 km/hr,
+37835,Howrah - Barddhaman Galloping Local (via Main Line),Klkt,ER,,,HWH,14:55,BWN,17:11,2h 16m,20,"Sun, Mon, Tue, Wed, Thu, Fri",,107 km,47 km/hr,37844
+37837,Howrah - Barddhaman Galloping Local (via Main Line),Klkt,ER,,,HWH,15:40,BWN,17:55,2h 15m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,48 km/hr,37850
+36835,Howrah - Barddhaman Chord Line Super Local,Klkt,ER,,,HWH,17:27,BWN,18:56,1h 29m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,95 km,64 km/hr,36852
+36837,Howrah - Barddhaman Local (via Chord Line),Klkt,ER,,,HWH,17:33,BWN,19:42,2h 9m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,44 km/hr,36856
+36839,Howrah - Barddhaman Local (via Chord Line),Klkt,ER,,,HWH,18:10,BWN,20:15,2h 5m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,45 km/hr,36858
+36843,Howrah - Barddhaman Local (via Chord Line),Klkt,ER,,,HWH,18:57,BWN,21:15,2h 18m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,41 km/hr,36812
+36845,Howrah - Barddhaman Local (via Chord Line),Klkt,ER,,,HWH,19:40,BWN,21:50,2h 10m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,44 km/hr,36814
+36847,Howrah - Barddhaman Local (via Chord Line),Klkt,ER,,,HWH,20:20,BWN,22:30,2h 10m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,44 km/hr,36816
+36849,Howrah - Barddhaman Local (via Chord Line),Klkt,ER,,,HWH,21:10,BWN,23:25,2h 15m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,42 km/hr,36818
+36851,Howrah - Barddhaman Local (via Chord Line),Klkt,ER,,,HWH,21:40,BWN,23:50,2h 10m,26,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,44 km/hr,36820
+36853,Howrah - Barddhaman Local (via Chord Line),Klkt,ER,,,HWH,22:10,BWN,00:17,2h 7m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,45 km/hr,36822
+36855,Howrah - Barddhaman Local (via Chord Line),Klkt,ER,,,HWH,23:15,BWN,01:26,2h 11m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,43 km/hr,36824
+37839,Howrah - Barddhaman Galloping Local (via Main Line),Klkt,ER,,,HWH,16:45,BWN,19:02,2h 17m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,47 km/hr,37852
+37841,Howrah - Barddhaman Galloping Local (via Main Line),Klkt,ER,,,HWH,17:35,BWN,19:46,2h 11m,20,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,49 km/hr,36854
+37843,Howrah - Barddhaman Main Line Super Local,Klkt,ER,,,HWH,17:55,BWN,19:56,2h 1m,5,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,53 km/hr,37854
+37845,Howrah - Barddhaman Galloping Local (via Main Line),Klkt,ER,,,HWH,18:05,BWN,20:25,2h 20m,28,"Mon, Tue, Wed, Thu, Fri, Sat",,107 km,46 km/hr,37784
+37847,Howrah - Barddhaman Galloping Local (via Main Line),Klkt,ER,,,HWH,18:35,BWN,20:53,2h 18m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,47 km/hr,37812
+37849,Howrah - Barddhaman Galloping Local (via Main Line),Klkt,ER,,,HWH,19:00,BWN,21:02,2h 2m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,53 km/hr,37822
+37851,Howrah - Barddhaman Local (via Main Line),Klkt,ER,,,HWH,19:10,BWN,21:25,2h 15m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,48 km/hr,37814
+37853,Howrah - Barddhaman Local (via Main Line),Klkt,ER,,,HWH,20:20,BWN,22:55,2h 35m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,41 km/hr,37816
+30122,Naihati - Ballygunge Local (via Princep Ghat),Klkt,ER,,,NH,15:15,BLN,17:28,2h 13m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,55 km,25 km/hr,31427
+30128,Kalyani Simanta - Majerhat Local (via Princep Ghat),Klkt,ER,,,KLYM,08:14,MJT,10:45,2h 31m,29,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,64 km,25 km/hr,31315
+30142,Gede - Majerhat Galloping Local (via Princep Ghat),Klkt,ER,,,GEDE,05:37,MJT,08:58,3h 21m,41,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,128 km,38 km/hr,31927
+30152,Naihati - Majerhat Local (via Ballygunge),Klkt,ER,,,NH,16:25,MJT,18:05,1h 40m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,49 km,30 km/hr,
+30144,Gede - Majerhat Special Local (via Ballygunge),Klkt,ER,,,GEDE,16:15,MJT,19:28,3h 13m,41,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,128 km,40 km/hr,31917
+34052,Naihati - Komagata Maru Budge Budge Local,Klkt,ER,,,NH,05:52,KBGB,07:54,2h 2m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,63 km,31 km/hr,31055
+34054,Naihati - Komagata Maru Budge Budge Local,Klkt,ER,,,NH,18:38,KBGB,20:42,2h 4m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,63 km,31 km/hr,31051
+34056,Kalyani Simanta - Komagata Maru Budge Budge Local,Klkt,ER,,,KLYM,11:07,KBGB,13:35,2h 28m,30,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,78 km,32 km/hr,31321
+34814,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,04:45,DH,06:20,1h 35m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,38 km/hr,34821
+34818,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,06:24,DH,08:03,1h 39m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,36 km/hr,34825
+34824,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,07:50,DH,09:30,1h 40m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,36 km/hr,34831
+34826,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,08:57,DH,10:34,1h 37m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,37 km/hr,34833
+34834,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,12:35,DH,14:14,1h 39m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,36 km/hr,34841
+34838,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,14:10,DH,15:49,1h 39m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,36 km/hr,34845
+34842,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,15:33,DH,17:12,1h 39m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,36 km/hr,34849
+34844,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,16:42,DH,18:18,1h 36m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,38 km/hr,34861
+34848,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,18:45,DH,20:22,1h 37m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,37 km/hr,34855
+34850,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,19:45,DH,21:19,1h 34m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,38 km/hr,34857
+34856,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,21:56,DH,23:32,1h 36m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,38 km/hr,34813
+34858,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,22:45,DH,00:19,1h 34m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,38 km/hr,34815
+37741,Bandel - Katwa Local,Klkt,ER,,,BDC,03:05,KWAE,05:15,2h 10m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,105 km,48 km/hr,37918
+37742,Katwa - Bandel Local,Klkt,ER,,,KWAE,04:16,BDC,06:30,2h 14m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,105 km,47 km/hr,37755
+37743,Bandel - Katwa Local,Klkt,ER,,,BDC,04:30,KWAE,06:45,2h 15m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,105 km,47 km/hr,37920
+37744,Katwa - Bandel Local,Klkt,ER,,,KWAE,08:55,BDC,11:05,2h 10m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,105 km,48 km/hr,37745
+37745,Bandel - Katwa Local,Klkt,ER,,,BDC,05:40,KWAE,07:55,2h 15m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,105 km,47 km/hr,37744
+37746,Katwa - Bandel Local,Klkt,ER,,,KWAE,11:10,BDC,13:35,2h 25m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,105 km,43 km/hr,37751
+37747,Bandel - Katwa Local,Klkt,ER,,,BDC,08:15,KWAE,10:29,2h 14m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,105 km,47 km/hr,37754
+37748,Katwa - Bandel Local,Klkt,ER,,,KWAE,13:00,BDC,15:10,2h 10m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,105 km,48 km/hr,37913
+37749,Bandel - Katwa Local,Klkt,ER,,,BDC,12:15,KWAE,14:30,2h 15m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,105 km,47 km/hr,37926
+37751,Bandel - Katwa Local,Klkt,ER,,,BDC,14:35,KWAE,16:50,2h 15m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,105 km,47 km/hr,37746
+37753,Bandel - Katwa Local,Klkt,ER,,,BDC,16:35,KWAE,18:50,2h 15m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,105 km,47 km/hr,37928
+37917,Howrah - Katwa Local,Klkt,ER,,,HWH,12:10,KWAE,15:25,3h 15m,42,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,144 km,44 km/hr,37750
+37919,Howrah - Katwa Galloping Local,Klkt,ER,,,HWH,14:30,KWAE,17:35,3h 5m,31,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,145 km,47 km/hr,37752
+37750,Katwa - Bandel Local,Klkt,ER,,,KWAE,17:35,BDC,19:45,2h 10m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,105 km,48 km/hr,37917
+37752,Katwa - Bandel Local,Klkt,ER,,,KWAE,18:50,BDC,21:00,2h 10m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,105 km,48 km/hr,37919
+37754,Katwa - Bandel Local,Klkt,ER,,,KWAE,19:50,BDC,22:00,2h 10m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,105 km,48 km/hr,37747
+37923,Howrah - Katwa Galloping Local,Klkt,ER,,,HWH,18:00,KWAE,21:05,3h 5m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,145 km,47 km/hr,37758
+37925,Howrah - Katwa Galloping Local,Klkt,ER,,,HWH,19:25,KWAE,22:30,3h 5m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,145 km,47 km/hr,37914
+37918,Katwa - Howrah Local,Klkt,ER,,,KWAE,06:55,HWH,10:18,3h 23m,43,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,144 km,43 km/hr,37741
+37920,Katwa - Howrah Galloping Local,Klkt,ER,,,KWAE,07:45,HWH,10:55,3h 10m,29,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,145 km,46 km/hr,37743
+37924,Katwa - Howrah Galloping Local,Klkt,ER,,,KWAE,14:45,HWH,18:00,3h 15m,29,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,145 km,44 km/hr,37915
+37926,Katwa - Howrah Local,Klkt,ER,,,KWAE,15:30,HWH,18:45,3h 15m,43,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,144 km,44 km/hr,37749
+37928,Katwa - Howrah Local,Klkt,ER,,,KWAE,19:25,HWH,22:44,3h 19m,41,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,144 km,44 km/hr,37753
+31229,Sealdah - Barrackpore Local,Klkt,ER,,,SDAH,09:44,BP,10:22,0h 38m,7,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,35 km/hr,31228
+31765,Ranaghat - Lalgola EMU Passenger,Klkt,ER,,,RHA,05:00,LGL,08:00,3h 0m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,154 km,51 km/hr,31768
+37117,Howrah - Belur Math Local,Klkt,ER,,,HWH,16:05,BRMH,16:30,0h 25m,0,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,6 km,14 km/hr,37118
+37112,Belur Math - Howrah Local,Klkt,ER,,,BRMH,08:23,HWH,08:48,0h 25m,1,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,7 km,17 km/hr,37111
+37118,Belur Math - Howrah Local,Klkt,ER,,,BRMH,16:45,HWH,17:10,0h 25m,1,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,7 km,17 km/hr,37117
+34124,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,08:35,KBGB,09:27,0h 52m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34123
+32218,Dankuni - Sealdah Local,Klkt,ER,,,DKAE,07:00,SDAH,07:46,0h 46m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,28 km/hr,32217
+32228,Dankuni - Sealdah Local,Klkt,ER,,,DKAE,11:02,SDAH,11:45,0h 43m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,30 km/hr,32227
+34120,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,07:20,KBGB,08:12,0h 52m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34119
+31919,Sealdah - Gede Local,Klkt,ER,,,SDAH,14:05,GEDE,16:48,2h 43m,34,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,116 km,43 km/hr,31752
+34114,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,04:36,KBGB,05:28,0h 52m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34113
+34116,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,05:30,KBGB,06:23,0h 53m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,29 km/hr,34115
+34118,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,06:10,KBGB,07:02,0h 52m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34157
+30412,Sealdah - B.B.D Bag Local,Klkt,ER,,,SDAH,09:04,BBDB,10:05,1h 1m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,19 km,19 km/hr,30411
+34126,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,09:22,KBGB,10:14,0h 52m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34125
+34128,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,09:45,KBGB,10:37,0h 52m,10,"Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34127
+34132,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,10:50,KBGB,11:42,0h 52m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34133
+34148,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,15:57,KBGB,16:49,0h 52m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34147
+34150,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,16:30,KBGB,17:22,0h 52m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34117
+30416,Sealdah - B.B.D Bag Local,Klkt,ER,,,SDAH,17:20,BBDB,18:10,0h 50m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,19 km,23 km/hr,
+34152,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,17:02,KBGB,17:57,0h 55m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,28 km/hr,34149
+34154,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,17:47,KBGB,18:39,0h 52m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34151
+34158,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,19:15,KBGB,20:07,0h 52m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34155
+34160,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,20:35,KBGB,21:27,0h 52m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34159
+34164,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,22:04,KBGB,22:56,0h 52m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34163
+31313,Sealdah - Kalyani Simanta Local,Klkt,ER,,,SDAH,05:30,KLYM,07:00,1h 30m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,35 km/hr,31316
+31613,Sealdah - Ranaghat Local,Klkt,ER,,,SDAH,05:20,RHA,07:09,1h 49m,22,"Mon, Tue, Wed, Thu, Fri, Sat",,73 km,40 km/hr,31634
+31815,Sealdah - Krishnanagar City Local,Klkt,ER,,,SDAH,06:10,KNJ,08:34,2h 24m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,42 km/hr,31820
+31615,Sealdah - Ranaghat Local,Klkt,ER,,,SDAH,06:20,RHA,08:10,1h 50m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,40 km/hr,31620
+31515,Sealdah - Shantipur Local,Klkt,ER,,,SDAH,07:25,STB,09:42,2h 17m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,41 km/hr,31522
+31317,Sealdah - Kalyani Simanta Local,Klkt,ER,,,SDAH,07:18,KLYM,08:48,1h 30m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,35 km/hr,31318
+31215,Sealdah - Barrackpore Galloping Local,Klkt,ER,,,SDAH,07:33,BP,08:08,0h 35m,3,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,39 km/hr,31216
+31217,Sealdah - Barrackpore Local,Klkt,ER,,,SDAH,07:46,BP,08:27,0h 41m,7,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,33 km/hr,31218
+31219,Sealdah - Barrackpore Local,Klkt,ER,,,SDAH,08:02,BP,08:39,0h 37m,7,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,36 km/hr,31220
+31319,Sealdah - Kalyani Simanta Local,Klkt,ER,,,SDAH,08:30,KLYM,10:00,1h 30m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,35 km/hr,31320
+31221,Sealdah - Barrackpore Local,Klkt,ER,,,SDAH,08:13,BP,08:52,0h 39m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,35 km/hr,31222
+31223,Sealdah - Barrackpore Local,Klkt,ER,,,SDAH,08:38,BP,09:18,0h 40m,7,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,34 km/hr,30116
+31321,Sealdah - Kalyani Simanta Local,Klkt,ER,,,SDAH,09:20,KLYM,10:57,1h 37m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,33 km/hr,34056
+31225,Sealdah - Barrackpore Local,Klkt,ER,,,SDAH,09:05,BP,09:45,0h 40m,7,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,34 km/hr,31224
+31931,Sealdah - Gede Special Local,Klkt,ER,,,SDAH,09:28,GEDE,12:07,2h 39m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,116 km,44 km/hr,31762
+31519,Sealdah - Shantipur Local,Klkt,ER,,,SDAH,10:40,STB,12:56,2h 16m,26,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,41 km/hr,31526
+31521,Sealdah - Shantipur Local,Klkt,ER,,,SDAH,11:35,STB,13:58,2h 23m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,39 km/hr,31528
+31827,Sealdah - Krishnanagar City Local,Klkt,ER,,,SDAH,12:05,KNJ,14:26,2h 21m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,42 km/hr,31830
+31325,Sealdah - Kalyani Simanta Local,Klkt,ER,,,SDAH,12:30,KLYM,14:04,1h 34m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,34 km/hr,31324
+31525,Sealdah - Shantipur Local,Klkt,ER,,,SDAH,14:20,STB,16:38,2h 18m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,41 km/hr,31532
+31233,Sealdah - Barrackpore Local,Klkt,ER,,,SDAH,13:42,BP,14:21,0h 39m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,35 km/hr,31232
+31329,Sealdah - Kalyani Simanta Local,Klkt,ER,,,SDAH,14:40,KLYM,16:12,1h 32m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,34 km/hr,31328
+31831,Sealdah - Krishnanagar City Local,Klkt,ER,,,SDAH,15:25,KNJ,17:50,2h 25m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,41 km/hr,31834
+31527,Sealdah - Shantipur Local,Klkt,ER,,,SDAH,15:48,STB,18:05,2h 17m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,41 km/hr,31534
+31331,Sealdah - Kalyani Simanta Local,Klkt,ER,,,SDAH,15:40,KLYM,17:14,1h 34m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,34 km/hr,31330
+31529,Sealdah - Shantipur Local,Klkt,ER,,,SDAH,16:57,STB,19:18,2h 21m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,40 km/hr,31536
+31437,Sealdah - Naihati Local,Klkt,ER,,,SDAH,18:35,NH,19:39,1h 4m,13,"Mon, Tue, Wed, Thu, Fri, Sat",,38 km,35 km/hr,31440
+31601,Sealdah - Ranaghat Matribhoomi Ladies Special Local,Klkt,ER,,,SDAH,17:55,RHA,19:40,1h 45m,22,"Mon, Tue, Wed, Thu, Fri, Sat",,73 km,42 km/hr,31602
+31533,Sealdah - Shantipur Local,Klkt,ER,,,SDAH,18:55,STB,21:15,2h 20m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,40 km/hr,31540
+31535,Sealdah - Shantipur Local,Klkt,ER,,,SDAH,19:50,STB,22:10,2h 20m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,40 km/hr,31542
+31337,Sealdah - Kalyani Simanta Local,Klkt,ER,,,SDAH,19:10,KLYM,20:39,1h 29m,12,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,36 km/hr,31336
+31445,Sealdah - Naihati Local,Klkt,ER,,,SDAH,22:22,NH,23:27,1h 5m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,38 km,35 km/hr,31414
+31843,Sealdah - Krishnanagar City Local,Klkt,ER,,,SDAH,21:00,KNJ,23:22,2h 22m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,42 km/hr,31812
+31539,Sealdah - Shantipur Local,Klkt,ER,,,SDAH,21:50,STB,00:05,2h 15m,26,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,42 km/hr,31514
+31541,Sealdah - Shantipur Local,Klkt,ER,,,SDAH,22:40,STB,00:55,2h 15m,26,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,42 km/hr,31516
+33811,Sealdah - Bangaon Galloping Local,Klkt,ER,,,SDAH,03:10,BNJ,04:57,1h 47m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,43 km/hr,33818
+33813,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,04:00,BNJ,05:55,1h 55m,20,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,40 km/hr,33822
+33815,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,04:55,BNJ,06:50,1h 55m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,40 km/hr,30344
+33819,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,07:12,BNJ,09:12,2h 0m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,38 km/hr,30346
+33827,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,11:30,BNJ,13:27,1h 57m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,39 km/hr,33836
+33831,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,12:48,BNJ,14:41,1h 53m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,41 km/hr,33840
+33835,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,14:27,BNJ,16:25,1h 58m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,39 km/hr,33844
+33837,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,15:15,BNJ,17:08,1h 53m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,41 km/hr,33846
+33801,Sealdah - Bangaon Matribhoomi Ladies Special Local,Klkt,ER,,,SDAH,17:32,BNJ,19:28,1h 56m,22,"Mon, Tue, Tue, Wed, Thu, Fri, Sat",,76 km,40 km/hr,33852
+33841,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,16:26,BNJ,18:20,1h 54m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,40 km/hr,33850
+33843,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,17:12,BNJ,19:07,1h 55m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,40 km/hr,33854
+33847,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,18:39,BNJ,20:35,1h 56m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,40 km/hr,33856
+33849,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,18:57,BNJ,20:52,1h 55m,21,"Mon, Tue, Wed, Thu, Fri, Sat",,76 km,40 km/hr,33858
+33853,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,20:14,BNJ,22:13,1h 59m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,39 km/hr,33860
+33851,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,19:30,BNJ,21:24,1h 54m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,40 km/hr,33366
+33857,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,21:50,BNJ,23:45,1h 55m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,40 km/hr,33824
+34520,Sealdah - Canning Local,Klkt,ER,,,SDAH,09:10,CG,10:25,1h 15m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,34529
+34524,Sealdah - Canning Local,Klkt,ER,,,SDAH,11:25,CG,12:40,1h 15m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,34533
+34528,Sealdah - Canning Local,Klkt,ER,,,SDAH,13:40,CG,14:55,1h 15m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,34537
+34534,Sealdah - Canning Local,Klkt,ER,,,SDAH,15:40,CG,16:55,1h 15m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,34543
+34538,Sealdah - Canning Local,Klkt,ER,,,SDAH,17:08,CG,18:24,1h 16m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,34547
+34544,Sealdah - Canning Local,Klkt,ER,,,SDAH,19:30,CG,20:44,1h 14m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,37 km/hr,34553
+34548,Sealdah - Canning Local,Klkt,ER,,,SDAH,20:48,CG,22:02,1h 14m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,37 km/hr,34557
+33513,Sealdah - Hasanabad Local,Klkt,ER,,,SDAH,06:12,HNB,08:15,2h 3m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,36 km/hr,30324
+31837,Sealdah - Krishnanagar City Galloping Local,Klkt,ER,,,SDAH,18:43,KNJ,20:59,2h 16m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,44 km/hr,31844
+31835,Sealdah - Krishnanagar City Galloping Local,Klkt,ER,,,SDAH,17:34,KNJ,19:49,2h 15m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,44 km/hr,31724
+34122,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,08:09,KBGB,09:00,0h 51m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34121
+31335,Sealdah - Kalyani Simanta Local,Klkt,ER,,,SDAH,18:12,KLYM,19:51,1h 39m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,32 km/hr,31334
+31623,Sealdah - Ranaghat Local,Klkt,ER,,,SDAH,15:00,RHA,16:45,1h 45m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,42 km/hr,31628
+31213,Sealdah - Barrackpore Galloping Local,Klkt,ER,,,SDAH,06:48,BP,07:24,0h 36m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,37 km/hr,31214
+33515,Sealdah - Hasanabad Local,Klkt,ER,,,SDAH,07:40,HNB,09:52,2h 12m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,34 km/hr,33520
+33517,Sealdah - Hasanabad Local,Klkt,ER,,,SDAH,08:20,HNB,10:25,2h 5m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,36 km/hr,33522
+33519,Sealdah - Hasanabad Local,Klkt,ER,,,SDAH,09:20,HNB,11:25,2h 5m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,36 km/hr,33524
+33521,Sealdah - Hasanabad Local,Klkt,ER,,,SDAH,10:58,HNB,13:10,2h 12m,28,"Mon, Tue, Wed, Thu, Fri, Sat",,75 km,34 km/hr,33528
+33523,Sealdah - Hasanabad Local,Klkt,ER,,,SDAH,12:18,HNB,14:25,2h 7m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,35 km/hr,33530
+33525,Sealdah - Hasanabad Local,Klkt,ER,,,SDAH,14:20,HNB,16:27,2h 7m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,35 km/hr,33532
+34714,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,04:50,LKPR,06:20,1h 30m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,41 km/hr,34721
+34716,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,05:20,LKPR,06:52,1h 32m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,40 km/hr,34729
+34720,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,07:14,LKPR,08:54,1h 40m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,37 km/hr,34733
+34728,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,11:50,LKPR,13:28,1h 38m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,38 km/hr,34741
+34736,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,15:50,LKPR,17:32,1h 42m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,36 km/hr,34745
+34740,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,17:29,LKPR,19:08,1h 39m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,37 km/hr,34757
+34744,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,18:55,LKPR,20:32,1h 37m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,38 km/hr,34723
+34748,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,21:10,LKPR,22:46,1h 36m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,39 km/hr,34717
+34752,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,22:20,LKPR,23:55,1h 35m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,39 km/hr,34713
+34754,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,23:06,LKPR,00:38,1h 32m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,40 km/hr,34711
+34616,Sealdah - Baruipur Local,Klkt,ER,,,SDAH,06:40,BRP,07:24,0h 44m,11,"Mon, Tue, Wed, Thu, Fri, Sat",,25 km,34 km/hr,34615
+34618,Sealdah - Baruipur Local,Klkt,ER,,,SDAH,07:08,BRP,07:50,0h 42m,10,"Mon, Tue, Wed, Thu, Fri, Sat",,25 km,36 km/hr,34617
+34622,Sealdah - Baruipur Local,Klkt,ER,,,SDAH,08:00,BRP,08:44,0h 44m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,34 km/hr,34621
+34626,Sealdah - Baruipur Local,Klkt,ER,,,SDAH,09:40,BRP,10:22,0h 42m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,36 km/hr,34627
+34636,Sealdah - Baruipur Local,Klkt,ER,,,SDAH,15:02,BRP,15:46,0h 44m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,34 km/hr,34637
+34640,Sealdah - Baruipur Local,Klkt,ER,,,SDAH,16:56,BRP,17:42,0h 46m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,33 km/hr,34641
+34602,Sealdah - Baruipur Matribhoomi Ladies Special Local,Klkt,ER,,,SDAH,17:35,BRP,18:19,0h 44m,11,"Mon, Tue, Wed, Thu, Fri, Sat",,25 km,34 km/hr,34601
+34412,Sealdah - Sonarpur Local,Klkt,ER,,,SDAH,04:15,SPR,04:42,0h 27m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,16 km,36 km/hr,
+34414,Sealdah - Sonarpur Local,Klkt,ER,,,SDAH,08:22,SPR,08:54,0h 32m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,16 km,30 km/hr,34417
+34416,Sealdah - Sonarpur Local,Klkt,ER,,,SDAH,08:40,SPR,09:12,0h 32m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,16 km,30 km/hr,34417
+34418,Sealdah - Sonarpur Local,Klkt,ER,,,SDAH,09:30,SPR,10:00,0h 30m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,16 km,32 km/hr,34419
+34420,Sealdah - Canning Local,Klkt,ER,,,SDAH,09:50,CG,11:05,1h 15m,17,"Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,34359
+34756,Sealdah - Lakshmikantapur Local,Klkt,ER,,,SDAH,10:30,LKPR,12:08,1h 38m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,38 km/hr,34333
+34424,Sealdah - Sonarpur Local,Klkt,ER,,,SDAH,10:45,SPR,11:16,0h 31m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,16 km,31 km/hr,
+34426,Sealdah - Sonarpur Local,Klkt,ER,,,SDAH,10:55,SPR,11:24,0h 29m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,16 km,34 km/hr,
+34428,Sealdah - Sonarpur Local,Klkt,ER,,,SDAH,11:08,SPR,11:38,0h 30m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,16 km,32 km/hr,
+34432,Sealdah - Sonarpur Local,Klkt,ER,,,SDAH,17:14,SPR,17:42,0h 28m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,16 km,35 km/hr,34429
+33271,Dum Dum - Gobardanga Local,Klkt,ER,,,DDJ,19:25,GBG,20:45,1h 20m,16,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,50 km,38 km/hr,33686
+30342,Bangaon - Majerhat Galloping Local (via Princep Ghat),Klkt,ER,,,BNJ,06:35,MJT,09:17,2h 42m,26,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,88 km,32 km/hr,33863
+30116,Barrackpore - B.B.D Bag Local,Klkt,ER,,,BP,09:34,BBDB,10:30,0h 56m,12,"Mon, Tue, Wed, Thu, Fri, Sat",,26 km,28 km/hr,31223
+30344,Bangaon - Majerhat Local (via Princep Ghat),Klkt,ER,,,BNJ,07:30,MJT,10:08,2h 38m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,88 km,33 km/hr,33815
+30112,Barrackpore - Ballygunge Local,Klkt,ER,,,BP,17:20,BLN,18:18,0h 58m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,28 km,29 km/hr,31237
+32211,Sealdah - Dankuni Local,Klkt,ER,,,SDAH,04:07,DKAE,04:50,0h 43m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,30 km/hr,32212
+32213,Sealdah - Dankuni Local,Klkt,ER,,,SDAH,05:00,DKAE,05:44,0h 44m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,30 km/hr,32214
+32217,Sealdah - Dankuni Local,Klkt,ER,,,SDAH,06:05,DKAE,06:50,0h 45m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,29 km/hr,32218
+32221,Sealdah - Dankuni Local,Klkt,ER,,,SDAH,07:46,DKAE,08:30,0h 44m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,30 km/hr,32222
+32223,Sealdah - Dankuni Local,Klkt,ER,,,SDAH,08:25,DKAE,09:07,0h 42m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,31 km/hr,32224
+32227,Sealdah - Dankuni Local,Klkt,ER,,,SDAH,09:54,DKAE,10:34,0h 40m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,33 km/hr,32228
+32229,Sealdah - Dankuni Local,Klkt,ER,,,SDAH,10:15,DKAE,11:02,0h 47m,7,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,28 km/hr,32230
+32233,Sealdah - Dankuni Local,Klkt,ER,,,SDAH,12:13,DKAE,12:57,0h 44m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,30 km/hr,32234
+32235,Sealdah - Dankuni Local,Klkt,ER,,,SDAH,13:25,DKAE,14:07,0h 42m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,31 km/hr,32236
+32239,Sealdah - Dankuni Local,Klkt,ER,,,SDAH,16:07,DKAE,16:47,0h 40m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,33 km/hr,32240
+32241,Sealdah - Dankuni Local,Klkt,ER,,,SDAH,17:22,DKAE,18:02,0h 40m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,33 km/hr,32242
+32245,Sealdah - Dankuni Local,Klkt,ER,,,SDAH,19:07,DKAE,19:50,0h 43m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,30 km/hr,32248
+32247,Sealdah - Dankuni Local,Klkt,ER,,,SDAH,21:34,DKAE,22:17,0h 43m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,30 km/hr,32250
+36081,Howrah - Masagram Local,Klkt,ER,,,HWH,05:45,MSAE,07:25,1h 40m,22,"Mon, Tue, Wed, Thu, Fri, Sat",,72 km,43 km/hr,36082
+36083,Howrah - Masagram Local,Klkt,ER,,,HWH,15:05,MSAE,16:46,1h 41m,23,Sat,,72 km,43 km/hr,36084
+36085,Howrah - Masagram Local,Klkt,ER,,,HWH,16:30,MSAE,18:20,1h 50m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,72 km,39 km/hr,36086
+36087,Howrah - Masagram Local,Klkt,ER,,,HWH,19:30,MSAE,21:15,1h 45m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,72 km,41 km/hr,36088
+36031,Howrah - Chandanpur Local,Klkt,ER,,,HWH,08:50,CDAE,09:47,0h 57m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,40 km,42 km/hr,36032
+36033,Howrah - Chandanpur Local,Klkt,ER,,,HWH,10:30,CDAE,11:28,0h 58m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,40 km,42 km/hr,36034
+36035,Howrah - Chandanpur Local,Klkt,ER,,,HWH,13:50,CDAE,14:50,1h 0m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,40 km,40 km/hr,36036
+36037,Howrah - Chandanpur Local,Klkt,ER,,,HWH,17:55,CDAE,18:56,1h 1m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,40 km,39 km/hr,36038
+36011,Howrah - Baruipara Local,Klkt,ER,,,HWH,09:40,BRPA,10:20,0h 40m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,26 km,39 km/hr,36012
+32413,Sealdah - Baruipara Local,Klkt,ER,,,SDAH,20:50,BRPA,21:50,1h 0m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,33 km/hr,32414
+33651,Sealdah - Habra Local,Klkt,ER,,,SDAH,04:45,HB,06:03,1h 18m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,44 km,34 km/hr,33652
+33653,Sealdah - Habra Local,Klkt,ER,,,SDAH,06:40,HB,07:56,1h 16m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,44 km,35 km/hr,33654
+33655,Sealdah - Habra Local,Klkt,ER,,,SDAH,11:20,HB,12:37,1h 17m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,44 km,34 km/hr,33656
+33659,Sealdah - Habra Local,Klkt,ER,,,SDAH,13:32,HB,14:50,1h 18m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,44 km,34 km/hr,33660
+33613,Sealdah - Dattapukur Local,Klkt,ER,,,SDAH,07:26,DTK,08:25,0h 59m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,30 km,30 km/hr,33618
+33615,Sealdah - Dattapukur Local,Klkt,ER,,,SDAH,08:30,DTK,09:30,1h 0m,11,"Mon, Tue, Wed, Thu, Fri, Sat",,30 km,30 km/hr,33620
+33617,Sealdah - Dattapukur Local,Klkt,ER,,,SDAH,10:00,DTK,10:58,0h 58m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,30 km,31 km/hr,33622
+33619,Sealdah - Dattapukur Local,Klkt,ER,,,SDAH,16:18,DTK,17:16,0h 58m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,30 km,31 km/hr,33624
+33623,Sealdah - Dattapukur Local,Klkt,ER,,,SDAH,20:08,DTK,21:10,1h 2m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,30 km,29 km/hr,33630
+33431,Sealdah - Hasanabad Local,Klkt,ER,,,SDAH,08:58,HNB,11:06,2h 8m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,35 km/hr,
+33433,Sealdah - Barasat Local,Klkt,ER,,,SDAH,09:40,BT,10:26,0h 46m,9,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,29 km/hr,33436
+33435,Sealdah - Barasat Local,Klkt,ER,,,SDAH,10:22,BT,11:12,0h 50m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,26 km/hr,
+33437,Sealdah - Barasat Local,Klkt,ER,,,SDAH,10:35,BT,11:22,0h 47m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,28 km/hr,
+33439,Sealdah - Barasat Local,Klkt,ER,,,SDAH,13:20,BT,14:05,0h 45m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,29 km/hr,
+33401,Sealdah - Barasat Matribhoomi Ladies Local,Klkt,ER,,,SDAH,18:30,BT,19:14,0h 44m,9,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,30 km/hr,33402
+33445,Sealdah - Barasat Local,Klkt,ER,,,SDAH,21:20,BT,22:05,0h 45m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,29 km/hr,
+30712,Majerhat - Lakshmikantapur Local,Klkt,ER,,,MJT,09:40,LKPR,11:44,2h 4m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,63 km,30 km/hr,30711
+30552,Ballygunge - Ghutiari Sharif Local,Klkt,ER,,,BLN,19:58,GOF,20:44,0h 46m,12,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,34 km/hr,34391
+30711,Lakshmikantapur - Majerhat Local,Klkt,ER,,,LKPR,14:35,MJT,16:32,1h 57m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,63 km,32 km/hr,30712
+30511,Champahati - Majerhat Local,Klkt,ER,,,CHT,08:08,MJT,09:15,1h 7m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,23 km/hr,34392
+34111,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,04:45,SDAH,05:42,0h 57m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,27 km/hr,34112
+34115,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,06:33,SDAH,07:29,0h 56m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,27 km/hr,34116
+34117,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,08:08,SDAH,09:03,0h 55m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,28 km/hr,34150
+34119,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,08:23,SDAH,09:20,0h 57m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,27 km/hr,34120
+34123,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,09:37,SDAH,10:35,0h 58m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,27 km/hr,34124
+34127,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,10:53,SDAH,11:50,0h 57m,10,"Mon, Tue, Wed, Thu, Fri, Sat",,26 km,27 km/hr,34128
+34129,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,11:31,SDAH,12:30,0h 59m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,26 km/hr,34130
+34137,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,13:23,SDAH,14:18,0h 55m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,28 km/hr,34136
+34141,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,14:48,SDAH,15:42,0h 54m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,28 km/hr,34140
+34147,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,16:58,SDAH,17:50,0h 52m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34148
+34153,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,19:26,SDAH,20:22,0h 56m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,27 km/hr,34156
+34155,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,20:20,SDAH,21:17,0h 57m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,27 km/hr,34154
+34157,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,20:53,SDAH,21:49,0h 56m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,27 km/hr,34118
+34159,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,21:38,SDAH,22:35,0h 57m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,27 km/hr,34160
+34332,Baruipur - Lakshmikantapur Local,Klkt,ER,,,BRP,07:15,LKPR,08:08,0h 53m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,37 km,42 km/hr,34331
+34713,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,03:35,SDAH,05:20,1h 45m,20,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,35 km/hr,34752
+34717,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,04:45,SDAH,06:20,1h 35m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,39 km/hr,34748
+34721,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,06:35,SDAH,08:15,1h 40m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,37 km/hr,34714
+34727,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,08:35,SDAH,10:19,1h 44m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,36 km/hr,34712
+34729,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,09:26,SDAH,11:03,1h 37m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,38 km/hr,34716
+34735,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,13:10,SDAH,14:50,1h 40m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,37 km/hr,34726
+34743,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,17:15,SDAH,18:55,1h 40m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,37 km/hr,34734
+34745,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,18:05,SDAH,19:40,1h 35m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,39 km/hr,34736
+34747,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,18:40,SDAH,20:17,1h 37m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,38 km/hr,34732
+34749,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,19:48,SDAH,21:28,1h 40m,23,"Mon, Tue, Wed, Thu, Fri, Sat",,62 km,37 km/hr,34334
+34751,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,20:15,SDAH,21:55,1h 40m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,37 km/hr,34742
+34753,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,20:50,SDAH,22:28,1h 38m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,38 km/hr,34738
+34755,Lakshmikantapur - Sealdah Local,Klkt,ER,,,LKPR,21:48,SDAH,23:30,1h 42m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,62 km,36 km/hr,34746
+34913,Namkhana - Lakshmikantapur Local,Klkt,ER,,,NMKA,06:00,LKPR,06:55,0h 55m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,47 km,51 km/hr,34914
+34915,Namkhana - Lakshmikantapur Local,Klkt,ER,,,NMKA,07:30,LKPR,08:25,0h 55m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,47 km,51 km/hr,34916
+34917,Namkhana - Lakshmikantapur Local,Klkt,ER,,,NMKA,08:17,LKPR,09:06,0h 49m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,47 km,57 km/hr,34918
+34918,Lakshmikantapur - Namkhana Local,Klkt,ER,,,LKPR,07:05,NMKA,07:58,0h 53m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,47 km,53 km/hr,34917
+34919,Namkhana - Lakshmikantapur Local,Klkt,ER,,,NMKA,10:25,LKPR,11:15,0h 50m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,47 km,56 km/hr,34920
+34921,Namkhana - Lakshmikantapur Local,Klkt,ER,,,NMKA,12:28,LKPR,13:25,0h 57m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,47 km,49 km/hr,34922
+34922,Lakshmikantapur - Namkhana Local,Klkt,ER,,,LKPR,11:25,NMKA,12:15,0h 50m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,47 km,56 km/hr,34921
+34923,Namkhana - Lakshmikantapur Local,Klkt,ER,,,NMKA,13:35,LKPR,14:30,0h 55m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,47 km,51 km/hr,34924
+34927,Namkhana - Lakshmikantapur Local,Klkt,ER,,,NMKA,17:35,LKPR,18:25,0h 50m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,47 km,56 km/hr,34928
+34929,Namkhana - Lakshmikantapur Local,Klkt,ER,,,NMKA,19:49,LKPR,20:40,0h 51m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,47 km,55 km/hr,34930
+34930,Lakshmikantapur - Namkhana Local,Klkt,ER,,,LKPR,18:35,NMKA,19:25,0h 50m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,47 km,56 km/hr,34929
+34931,Namkhana - Lakshmikantapur Local,Klkt,ER,,,NMKA,20:46,LKPR,21:40,0h 54m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,47 km,52 km/hr,34932
+34933,Namkhana - Lakshmikantapur Local,Klkt,ER,,,NMKA,22:10,LKPR,23:07,0h 57m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,47 km,49 km/hr,34934
+34981,Kakdwip - Lakshmikantapur Local,Klkt,ER,,,KWDP,04:50,LKPR,05:32,0h 42m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,48 km/hr,34782
+33282,Hasanabad - Dum Dum Local,Klkt,ER,,,HNB,16:05,DDJ,18:05,2h 0m,26,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,68 km,34 km/hr,33231
+33311,Barasat - Hasanabad Local,Klkt,ER,,,BT,04:03,HNB,05:32,1h 29m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,36 km/hr,30322
+33312,Hasanabad - Barasat Local,Klkt,ER,,,HNB,05:10,BT,06:25,1h 15m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,42 km/hr,33325
+33313,Barasat - Hasanabad Local,Klkt,ER,,,BT,05:00,HNB,06:22,1h 22m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,39 km/hr,33516
+33314,Hasanabad - Barasat Local,Klkt,ER,,,HNB,09:26,BT,10:41,1h 15m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,42 km/hr,33313
+33315,Barasat - Hasanabad Local,Klkt,ER,,,BT,07:52,HNB,09:07,1h 15m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,42 km/hr,33314
+33316,Hasanabad - Barasat Local,Klkt,ER,,,HNB,19:30,BT,20:45,1h 15m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,42 km/hr,33319
+33317,Barasat - Hasanabad Local,Klkt,ER,,,BT,17:14,HNB,18:30,1h 16m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,42 km/hr,33536
+33319,Dum Dum Cantt. - Hasanabad Local,Klkt,ER,,,DDC,17:24,HNB,19:20,1h 56m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,65 km,34 km/hr,33474
+33321,Barasat - Hasanabad Local,Klkt,ER,,,BT,19:47,HNB,21:10,1h 23m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,38 km/hr,33538
+33351,Barasat - Habra Local,Klkt,ER,,,BT,15:42,HB,16:15,0h 33m,5,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,40 km/hr,33662
+33361,Barasat - Bangaon Local,Klkt,ER,,,BT,07:45,BNJ,08:55,1h 10m,12,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,54 km,47 km/hr,33362
+33362,Bangaon - Barasat Local,Klkt,ER,,,BNJ,09:28,BT,10:35,1h 7m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,54 km,49 km/hr,33361
+33363,Barasat - Bangaon Local,Klkt,ER,,,BT,08:35,BNJ,09:40,1h 5m,10,"Mon, Tue, Wed, Thu, Fri, Sat",,54 km,50 km/hr,33830
+33364,Bangaon - Barasat Local,Klkt,ER,,,BNJ,20:05,BT,21:10,1h 5m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,54 km,50 km/hr,33365
+33365,Barasat - Bangaon Local,Klkt,ER,,,BT,11:40,BNJ,12:45,1h 5m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,54 km,50 km/hr,33364
+33382,Gobardanga - Barasat Local,Klkt,ER,,,GBG,22:15,BT,23:03,0h 48m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,35 km,44 km/hr,33685
+33402,Barasat - Sealdah Matribhoomi Ladies Special Local,Klkt,ER,,,BT,09:35,SDAH,10:20,0h 45m,9,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,29 km/hr,33401
+33436,Barasat - Sealdah Local,Klkt,ER,,,BT,10:45,SDAH,11:32,0h 47m,9,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,28 km/hr,33433
+33438,Barasat - Sealdah Local,Klkt,ER,,,BT,14:48,SDAH,15:35,0h 47m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,28 km/hr,30311
+33440,Barasat - Sealdah Local,Klkt,ER,,,BT,16:22,SDAH,17:12,0h 50m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,26 km/hr,
+33514,Hasanabad - Sealdah Local,Klkt,ER,,,HNB,04:48,SDAH,06:52,2h 4m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,36 km/hr,33533
+33516,Hasanabad - Sealdah Galloping Local,Klkt,ER,,,HNB,06:48,SDAH,08:55,2h 7m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,35 km/hr,33313
+33520,Hasanabad - Sealdah Local,Klkt,ER,,,HNB,10:45,SDAH,12:58,2h 13m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,34 km/hr,33515
+33522,Hasanabad - Sealdah Local,Klkt,ER,,,HNB,11:32,SDAH,13:45,2h 13m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,34 km/hr,33517
+33524,Hasanabad - Sealdah Galloping Local,Klkt,ER,,,HNB,12:05,SDAH,14:10,2h 5m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,36 km/hr,33519
+33526,Hasanabad - Sealdah Local,Klkt,ER,,,HNB,13:15,SDAH,15:18,2h 3m,28,"Mon, Tue, Wed, Thu, Fri, Sat",,75 km,36 km/hr,30321
+33528,Hasanabad - Sealdah Galloping Local,Klkt,ER,,,HNB,13:42,SDAH,15:55,2h 13m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,34 km/hr,33521
+33530,Hasanabad - Sealdah Local,Klkt,ER,,,HNB,14:54,SDAH,16:57,2h 3m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,36 km/hr,33523
+33532,Hasanabad - Sealdah Local,Klkt,ER,,,HNB,17:08,SDAH,19:13,2h 5m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,36 km/hr,33525
+33616,Dattapukur - Sealdah Local,Klkt,ER,,,DTK,07:32,SDAH,08:32,1h 0m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,30 km,30 km/hr,33357
+33618,Dattapukur - Sealdah Local,Klkt,ER,,,DTK,08:45,SDAH,09:45,1h 0m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,30 km,30 km/hr,33613
+33620,Dattapukur - Sealdah Local,Klkt,ER,,,DTK,09:43,SDAH,10:50,1h 7m,11,"Mon, Tue, Wed, Thu, Fri, Sat",,30 km,27 km/hr,33615
+33622,Dattapukur - Sealdah Local,Klkt,ER,,,DTK,11:05,SDAH,12:00,0h 55m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,30 km,32 km/hr,33617
+33624,Dattapukur - Sealdah Local,Klkt,ER,,,DTK,17:35,SDAH,18:35,1h 0m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,30 km,30 km/hr,33619
+33626,Dattapukur - Sealdah Local,Klkt,ER,,,DTK,18:45,SDAH,19:45,1h 0m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,30 km,30 km/hr,30317
+33628,Dattapukur - Sealdah Local,Klkt,ER,,,DTK,20:15,SDAH,21:15,1h 0m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,30 km,30 km/hr,33621
+33630,Dattapukur - Sealdah Local,Klkt,ER,,,DTK,21:22,SDAH,22:21,0h 59m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,30 km,30 km/hr,33623
+33652,Habra - Sealdah Local,Klkt,ER,,,HB,06:37,SDAH,07:55,1h 18m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,44 km,34 km/hr,33651
+33654,Habra - Sealdah Local,Klkt,ER,,,HB,08:55,SDAH,10:15,1h 20m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,44 km,33 km/hr,33653
+33658,Habra - Sealdah Local,Klkt,ER,,,HB,13:40,SDAH,15:00,1h 20m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,44 km,33 km/hr,33657
+33664,Habra - Sealdah Local,Klkt,ER,,,HB,20:05,SDAH,21:27,1h 22m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,44 km,32 km/hr,30331
+33686,Gobardanga - Sealdah Local,Klkt,ER,,,GBG,21:20,SDAH,22:54,1h 34m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,36 km/hr,33271
+33802,Bangaon - Sealdah Matribhoomi Ladies Local,Klkt,ER,,,BNJ,07:05,SDAH,09:10,2h 5m,22,"Mon, Tue, Wed, Thu, Fri, Sat",,76 km,37 km/hr,33801
+33816,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,05:15,SDAH,07:05,1h 50m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,42 km/hr,
+33818,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,05:40,SDAH,07:36,1h 56m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,40 km/hr,33811
+33826,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,08:32,SDAH,10:30,1h 58m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,39 km/hr,33817
+33828,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,09:05,SDAH,11:05,2h 0m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,38 km/hr,33855
+33832,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,11:32,SDAH,13:40,2h 8m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,36 km/hr,33823
+33834,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,12:47,SDAH,14:50,2h 3m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,37 km/hr,33825
+33836,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,14:12,SDAH,16:05,1h 53m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,41 km/hr,33827
+33840,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,15:27,SDAH,17:20,1h 53m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,41 km/hr,33831
+33842,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,16:15,SDAH,18:12,1h 57m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,39 km/hr,33833
+33846,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,17:30,SDAH,19:30,2h 0m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,38 km/hr,33837
+33848,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,18:28,SDAH,20:25,1h 57m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,39 km/hr,33865
+33850,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,18:57,SDAH,20:53,1h 56m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,40 km/hr,33841
+33852,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,19:40,SDAH,21:37,1h 57m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,39 km/hr,33801
+33854,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,20:52,SDAH,22:49,1h 57m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,39 km/hr,33843
+34413,Sonarpur - Sealdah Local,Klkt,ER,,,SPR,07:26,SDAH,08:00,0h 34m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,16 km,29 km/hr,
+34417,Sonarpur - Sealdah Local,Klkt,ER,,,SPR,09:22,SDAH,09:54,0h 32m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,16 km,30 km/hr,34416
+34419,Sonarpur - Sealdah Local,Klkt,ER,,,SPR,10:11,SDAH,10:45,0h 34m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,16 km,29 km/hr,34418
+34423,Sonarpur - Sealdah Local,Klkt,ER,,,SPR,16:05,SDAH,16:37,0h 32m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,16 km,30 km/hr,34420
+34425,Sonarpur - Sealdah Local,Klkt,ER,,,SPR,17:05,SDAH,17:38,0h 33m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,16 km,29 km/hr,34424
+34427,Sonarpur - Sealdah Local,Klkt,ER,,,SPR,17:39,SDAH,18:14,0h 35m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,16 km,28 km/hr,34426
+34429,Sonarpur - Sealdah Local,Klkt,ER,,,SPR,18:04,SDAH,18:37,0h 33m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,16 km,29 km/hr,34432
+34501,Canning - Sealdah Matribhoomi Ladies Special Local,Klkt,ER,,,CG,08:33,SDAH,09:48,1h 15m,17,"Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,34360
+34515,Canning - Sealdah Local,Klkt,ER,,,CG,05:17,SDAH,06:35,1h 18m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,35 km/hr,34550
+34517,Canning - Sealdah Local,Klkt,ER,,,CG,05:49,SDAH,07:08,1h 19m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,34 km/hr,34352
+34523,Canning - Sealdah Local,Klkt,ER,,,CG,08:15,SDAH,09:32,1h 17m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,35 km/hr,34514
+34529,Canning - Sealdah Local,Klkt,ER,,,CG,10:50,SDAH,12:05,1h 15m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,34520
+34531,Canning - Sealdah Local,Klkt,ER,,,CG,12:05,SDAH,13:26,1h 21m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,34 km/hr,34522
+34535,Canning - Sealdah Local,Klkt,ER,,,CG,13:50,SDAH,15:07,1h 17m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,35 km/hr,34526
+34537,Canning - Sealdah Local,Klkt,ER,,,CG,15:08,SDAH,16:20,1h 12m,16,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,38 km/hr,34528
+34547,Canning - Sealdah Local,Klkt,ER,,,CG,18:45,SDAH,20:02,1h 17m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,35 km/hr,34538
+34549,Canning - Sealdah Local,Klkt,ER,,,CG,19:20,SDAH,20:34,1h 14m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,37 km/hr,34540
+34551,Canning - Sealdah Local,Klkt,ER,,,CG,20:05,SDAH,21:22,1h 17m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,35 km/hr,34542
+34555,Canning - Sealdah Local,Klkt,ER,,,CG,21:35,SDAH,22:50,1h 15m,16,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,34546
+34513,Canning - Sealdah Local,Klkt,ER,,,CG,04:32,SDAH,05:47,1h 15m,16,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,34552
+34521,Canning - Sealdah Local,Klkt,ER,,,CG,07:23,SDAH,08:37,1h 14m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,37 km/hr,34512
+34557,Canning - Sealdah Local,Klkt,ER,,,CG,22:20,SDAH,23:36,1h 16m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,34548
+34601,Baruipur - Sealdah Matribhoomi Ladies Special Local,Klkt,ER,,,BRP,09:42,SDAH,10:30,0h 48m,11,"Mon, Tue, Wed, Thu, Fri, Sat",,25 km,31 km/hr,34602
+34613,Baruipur - Sealdah Local,Klkt,ER,,,BRP,06:58,SDAH,07:45,0h 47m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,32 km/hr,34614
+34615,Baruipur - Sealdah Local,Klkt,ER,,,BRP,07:35,SDAH,08:22,0h 47m,11,"Mon, Tue, Wed, Thu, Fri, Sat",,25 km,32 km/hr,34616
+34617,Baruipur - Sealdah Local,Klkt,ER,,,BRP,07:58,SDAH,08:45,0h 47m,11,"Mon, Tue, Wed, Thu, Fri, Sat",,25 km,32 km/hr,34618
+34621,Baruipur - Sealdah Local,Klkt,ER,,,BRP,08:56,SDAH,09:43,0h 47m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,32 km/hr,34622
+34625,Baruipur - Sealdah Local,Klkt,ER,,,BRP,09:50,SDAH,10:40,0h 50m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,30 km/hr,34624
+34627,Baruipur - Sealdah Local,Klkt,ER,,,BRP,10:40,SDAH,11:27,0h 47m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,32 km/hr,34626
+34629,Baruipur - Sealdah Local,Klkt,ER,,,BRP,11:08,SDAH,11:55,0h 47m,11,"Mon, Tue, Wed, Thu, Fri, Sat",,25 km,32 km/hr,34628
+34637,Baruipur - Sealdah Local,Klkt,ER,,,BRP,16:02,SDAH,16:50,0h 48m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,31 km/hr,34636
+34639,Baruipur - Sealdah Local,Klkt,ER,,,BRP,17:10,SDAH,17:57,0h 47m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,32 km/hr,34638
+34643,Baruipur - Sealdah Local,Klkt,ER,,,BRP,18:40,SDAH,19:30,0h 50m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,30 km/hr,34642
+34645,Baruipur - Sealdah Local,Klkt,ER,,,BRP,20:10,SDAH,20:55,0h 45m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,33 km/hr,30612
+34811,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,03:00,SDAH,04:45,1h 45m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,34 km/hr,34854
+34815,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,04:40,SDAH,06:14,1h 34m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,38 km/hr,34858
+34817,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,05:41,SDAH,07:17,1h 36m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,38 km/hr,34860
+34825,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,08:25,SDAH,10:09,1h 44m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,35 km/hr,34818
+34837,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,12:50,SDAH,14:28,1h 38m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,37 km/hr,34830
+34839,Diamond Harbour - Sealdah Local (Cash Gari),Klkt,ER,,,DH,14:05,SDAH,16:00,1h 55m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,31 km/hr,34832
+34843,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,15:40,SDAH,17:18,1h 38m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,37 km/hr,34836
+34849,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,17:25,SDAH,19:08,1h 43m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,35 km/hr,34842
+34851,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,19:10,SDAH,20:48,1h 38m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,37 km/hr,34884
+34857,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,21:40,SDAH,23:19,1h 39m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,36 km/hr,34850
+33411,Sealdah - Dum Dum Cantt. Local,Klkt,ER,,,SDAH,09:30,DDC,09:54,0h 24m,2,"Mon, Tue, Wed, Thu, Fri, Sat",,10 km,24 km/hr,33412
+31214,Barrackpore - Sealdah Galloping Local,Klkt,ER,,,BP,07:40,SDAH,08:20,0h 40m,3,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,34 km/hr,31213
+31216,Barrackpore - Sealdah Local,Klkt,ER,,,BP,08:22,SDAH,09:05,0h 43m,7,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,31 km/hr,31215
+31218,Barrackpore - Sealdah Galloping Local,Klkt,ER,,,BP,08:35,SDAH,09:17,0h 42m,5,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,32 km/hr,31217
+31220,Barrackpore - Sealdah Local,Klkt,ER,,,BP,08:53,SDAH,09:39,0h 46m,7,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,29 km/hr,31219
+31222,Barrackpore - Sealdah Local,Klkt,ER,,,BP,09:02,SDAH,09:45,0h 43m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,31 km/hr,31221
+31224,Barrackpore - Sealdah Local,Klkt,ER,,,BP,09:57,SDAH,10:38,0h 41m,7,"Mon, Tue, Tue, Wed, Thu, Fri, Sat",,22 km,33 km/hr,31225
+31930,Gede - Sealdah Galloping Special Local,Klkt,ER,,,GEDE,08:26,SDAH,10:57,2h 31m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,116 km,46 km/hr,31761
+31228,Barrackpore - Sealdah Local,Klkt,ER,,,BP,10:32,SDAH,11:14,0h 42m,7,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,32 km/hr,31229
+31230,Barrackpore - Sealdah Local,Klkt,ER,,,BP,11:04,SDAH,11:45,0h 41m,7,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,33 km/hr,31231
+31232,Barrackpore - Sealdah Local,Klkt,ER,,,BP,14:42,SDAH,15:20,0h 38m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,35 km/hr,31233
+31236,Barrackpore - Sealdah Local,Klkt,ER,,,BP,18:30,SDAH,19:10,0h 40m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,34 km/hr,31261
+31238,Barrackpore - Sealdah Local,Klkt,ER,,,BP,19:25,SDAH,20:05,0h 40m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,34 km/hr,31239
+31312,Kalyani Simanta - Sealdah Local,Klkt,ER,,,KLYM,05:02,SDAH,06:30,1h 28m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,36 km/hr,31341
+31316,Kalyani Simanta - Sealdah Local,Klkt,ER,,,KLYM,07:10,SDAH,08:40,1h 30m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,35 km/hr,31313
+31318,Kalyani Simanta - Sealdah Local,Klkt,ER,,,KLYM,09:15,SDAH,10:46,1h 31m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,35 km/hr,31317
+31328,Kalyani Simanta - Sealdah Local,Klkt,ER,,,KLYM,16:32,SDAH,18:00,1h 28m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,36 km/hr,31329
+31332,Kalyani Simanta - Sealdah Local,Klkt,ER,,,KLYM,19:07,SDAH,20:35,1h 28m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,36 km/hr,31333
+31336,Kalyani Simanta - Sealdah Local,Klkt,ER,,,KLYM,21:14,SDAH,22:45,1h 31m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,35 km/hr,31337
+31412,Naihati - Sealdah Local,Klkt,ER,,,NH,04:05,SDAH,05:10,1h 5m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,38 km,35 km/hr,31447
+31420,Naihati - Sealdah Local,Klkt,ER,,,NH,09:10,SDAH,10:13,1h 3m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,38 km,36 km/hr,31415
+31422,Naihati - Sealdah Local,Klkt,ER,,,NH,09:27,SDAH,10:30,1h 3m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,38 km,36 km/hr,31433
+31424,Naihati - Sealdah Local,Klkt,ER,,,NH,10:50,SDAH,11:55,1h 5m,13,"Mon, Tue, Wed, Thu, Fri, Sat",,38 km,35 km/hr,31417
+31426,Naihati - Sealdah Local,Klkt,ER,,,NH,12:00,SDAH,13:05,1h 5m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,38 km,35 km/hr,31419
+31430,Naihati - Sealdah Local,Klkt,ER,,,NH,13:20,SDAH,14:25,1h 5m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,38 km,35 km/hr,30121
+31434,Naihati - Sealdah Local,Klkt,ER,,,NH,14:50,SDAH,15:55,1h 5m,13,"Mon, Tue, Wed, Thu, Fri, Sat",,38 km,35 km/hr,31425
+31436,Naihati - Sealdah Local,Klkt,ER,,,NH,17:22,SDAH,18:25,1h 3m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,38 km,36 km/hr,31429
+31438,Naihati - Sealdah Local,Klkt,ER,,,NH,19:20,SDAH,20:24,1h 4m,13,"Mon, Tue, Wed, Thu, Fri, Sat",,38 km,35 km/hr,31435
+31440,Naihati - Sealdah Local,Klkt,ER,,,NH,19:47,SDAH,20:48,1h 1m,13,"Mon, Tue, Wed, Thu, Fri, Sat",,38 km,37 km/hr,31437
+31442,Naihati - Sealdah Local,Klkt,ER,,,NH,20:15,SDAH,21:20,1h 5m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,38 km,35 km/hr,31411
+31444,Naihati - Sealdah Local,Klkt,ER,,,NH,21:08,SDAH,22:13,1h 5m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,38 km,35 km/hr,31439
+31446,Naihati - Sealdah Local,Klkt,ER,,,NH,21:38,SDAH,22:45,1h 7m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,38 km,34 km/hr,30123
+31516,Shantipur - Sealdah Local,Klkt,ER,,,STB,05:55,SDAH,08:13,2h 18m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,41 km/hr,31541
+31522,Shantipur - Sealdah Local,Klkt,ER,,,STB,10:05,SDAH,12:22,2h 17m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,41 km/hr,31515
+31528,Shantipur - Sealdah Local,Klkt,ER,,,STB,14:27,SDAH,16:40,2h 13m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,42 km/hr,31521
+31532,Shantipur - Sealdah Local,Klkt,ER,,,STB,17:10,SDAH,19:25,2h 15m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,42 km/hr,31525
+31540,Shantipur - Sealdah Local,Klkt,ER,,,STB,21:30,SDAH,23:50,2h 20m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,40 km/hr,31533
+31536,Shantipur - Sealdah Local,Klkt,ER,,,STB,19:52,SDAH,22:05,2h 13m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,42 km/hr,31529
+31602,Ranaghat - Sealdah Matribhoomi Ladies Local,Klkt,ER,,,RHA,07:45,SDAH,09:28,1h 43m,22,"Mon, Tue, Wed, Thu, Fri, Sat",,73 km,43 km/hr,31601
+31612,Ranaghat - Sealdah Local,Klkt,ER,,,RHA,04:20,SDAH,06:05,1h 45m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,42 km/hr,63111
+31616,Ranaghat - Sealdah Local,Klkt,ER,,,RHA,07:17,SDAH,09:07,1h 50m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,40 km/hr,31611
+31620,Ranaghat - Sealdah Galloping Local,Klkt,ER,,,RHA,08:35,SDAH,10:18,1h 43m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,43 km/hr,31615
+31622,Ranaghat - Sealdah Local,Klkt,ER,,,RHA,10:14,SDAH,12:00,1h 46m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,42 km/hr,31617
+31624,Ranaghat - Sealdah Local,Klkt,ER,,,RHA,12:55,SDAH,14:41,1h 46m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,42 km/hr,31621
+31628,Ranaghat - Sealdah Galloping Local,Klkt,ER,,,RHA,17:28,SDAH,19:10,1h 42m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,43 km/hr,31623
+31630,Ranaghat - Sealdah Local,Klkt,ER,,,RHA,18:42,SDAH,20:30,1h 48m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,41 km/hr,31625
+31632,Ranaghat - Sealdah Local,Klkt,ER,,,RHA,19:25,SDAH,21:15,1h 50m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,40 km/hr,31629
+31802,Krishnanagar City - Sealdah Matribhoomi Ladies Local,Klkt,ER,,,KNJ,08:40,SDAH,11:00,2h 20m,27,"Mon, Tue, Wed, Thu, Fri, Sat",,100 km,43 km/hr,31813
+31814,Krishnanagar City - Sealdah Galloping Local,Klkt,ER,,,KNJ,05:00,SDAH,07:12,2h 12m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,45 km/hr,31841
+31820,Krishnanagar City - Sealdah Local,Klkt,ER,,,KNJ,09:00,SDAH,11:22,2h 22m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,42 km/hr,31815
+31822,Krishnanagar City - Sealdah Local,Klkt,ER,,,KNJ,09:50,SDAH,12:10,2h 20m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,43 km/hr,31817
+31830,Krishnanagar City - Sealdah Local,Klkt,ER,,,KNJ,15:20,SDAH,17:37,2h 17m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,44 km/hr,31827
+31832,Krishnanagar City - Sealdah Galloping Local,Klkt,ER,,,KNJ,16:20,SDAH,18:40,2h 20m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,43 km/hr,31829
+31836,Krishnanagar City - Sealdah Galloping Local,Klkt,ER,,,KNJ,19:24,SDAH,21:43,2h 19m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,43 km/hr,31833
+31838,Krishnanagar City - Sealdah Local,Klkt,ER,,,KNJ,20:00,SDAH,22:25,2h 25m,28,"Mon, Tue, Wed, Thu, Fri, Sat",,100 km,41 km/hr,31801
+32220,Dankuni - Sealdah Local,Klkt,ER,,,DKAE,07:42,SDAH,08:32,0h 50m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,26 km/hr,32219
+32226,Dankuni - Sealdah Local,Klkt,ER,,,DKAE,09:47,SDAH,10:35,0h 48m,7,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,27 km/hr,32225
+32232,Dankuni - Sealdah Local,Klkt,ER,,,DKAE,11:51,SDAH,12:42,0h 51m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,26 km/hr,32231
+32234,Dankuni - Sealdah Local,Klkt,ER,,,DKAE,13:07,SDAH,14:00,0h 53m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,25 km/hr,32233
+32238,Dankuni - Sealdah Local,Klkt,ER,,,DKAE,16:22,SDAH,17:07,0h 45m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,29 km/hr,32237
+32240,Dankuni - Sealdah Local,Klkt,ER,,,DKAE,17:06,SDAH,17:55,0h 49m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,27 km/hr,32239
+32242,Dankuni - Sealdah Local,Klkt,ER,,,DKAE,18:10,SDAH,18:54,0h 44m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,30 km/hr,32241
+32246,Dankuni - Sealdah Local,Klkt,ER,,,DKAE,19:10,SDAH,19:58,0h 48m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,27 km/hr,32243
+32248,Dankuni - Sealdah Local,Klkt,ER,,,DKAE,20:29,SDAH,21:20,0h 51m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,26 km/hr,32245
+32414,Baruipara - Sealdah Local,Klkt,ER,,,BRPA,22:35,SDAH,23:40,1h 5m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,31 km/hr,32413
+33412,Dum Dum Cantt. - Sealdah Local,Klkt,ER,,,DDC,10:03,SDAH,10:25,0h 22m,2,"Mon, Tue, Wed, Thu, Fri, Sat",,10 km,27 km/hr,33411
+36032,Chandanpur - Howrah Local,Klkt,ER,,,CDAE,09:55,HWH,11:20,1h 25m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,40 km,28 km/hr,36031
+36034,Chandanpur - Howrah Local,Klkt,ER,,,CDAE,11:55,HWH,13:00,1h 5m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,40 km,37 km/hr,36033
+36036,Chandanpur - Howrah Local,Klkt,ER,,,CDAE,15:02,HWH,16:05,1h 3m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,40 km,38 km/hr,36035
+36038,Chandanpur - Howrah Local,Klkt,ER,,,CDAE,19:33,HWH,20:35,1h 2m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,40 km,39 km/hr,36037
+36082,Masagram - Howrah Local,Klkt,ER,,,MSAE,08:06,HWH,09:45,1h 39m,23,"Mon, Tue, Wed, Thu, Fri, Sat",,72 km,43 km/hr,36081
+36084,Masagram - Howrah Local,Klkt,ER,,,MSAE,17:37,HWH,19:15,1h 38m,23,Sat,,72 km,44 km/hr,36083
+36086,Masagram - Howrah Local,Klkt,ER,,,MSAE,18:25,HWH,20:05,1h 40m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,72 km,43 km/hr,36085
+36088,Masagram - Howrah Local,Klkt,ER,,,MSAE,21:42,HWH,23:30,1h 48m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,72 km,40 km/hr,36087
+36814,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,03:55,HWH,06:10,2h 15m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,42 km/hr,36845
+36816,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,04:55,HWH,07:10,2h 15m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,42 km/hr,36847
+36818,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,05:30,HWH,07:45,2h 15m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,42 km/hr,36849
+36820,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,06:00,HWH,08:15,2h 15m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,42 km/hr,36851
+36826,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,07:30,HWH,09:35,2h 5m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,45 km/hr,36811
+36832,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,09:14,HWH,11:20,2h 6m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,45 km/hr,37817
+36836,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,11:12,HWH,13:15,2h 3m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,46 km/hr,36819
+36838,Barddhaman - Howrah Local (via Chord Line) (Cash Gari),Klkt,ER,,,BWN,11:48,HWH,14:18,2h 30m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,38 km/hr,37823
+36844,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,15:25,HWH,17:30,2h 5m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,45 km/hr,36827
+36850,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,18:45,HWH,20:47,2h 2m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,46 km/hr,36831
+36854,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,20:00,HWH,22:10,2h 10m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,44 km/hr,37841
+36858,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,21:00,HWH,23:10,2h 10m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,44 km/hr,36839
+36860,Barddhaman - Howrah Local (via Chord Line),Klkt,ER,,,BWN,22:10,HWH,00:10,2h 0m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,94 km,47 km/hr,36841
+37011,Howrah - Shrirampur Local,Klkt,ER,,,HWH,07:45,SRP,08:16,0h 31m,7,"Mon, Tue, Wed, Thu, Fri, Sat",,19 km,38 km/hr,37012
+37012,Shrirampur - Howrah Local,Klkt,ER,,,SRP,08:40,HWH,09:15,0h 35m,7,"Mon, Tue, Wed, Thu, Fri, Sat",,19 km,33 km/hr,37011
+37013,Howrah - Shrirampur Local,Klkt,ER,,,HWH,09:20,SRP,09:53,0h 33m,7,"Mon, Tue, Wed, Thu, Fri, Sat",,19 km,35 km/hr,37014
+37014,Shrirampur - Howrah Local,Klkt,ER,,,SRP,10:00,HWH,10:36,0h 36m,7,"Mon, Tue, Wed, Thu, Fri, Sat",,19 km,32 km/hr,37013
+37051,Howrah - Seoraphuli Local,Klkt,ER,,,HWH,10:25,SHE,11:03,0h 38m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,35 km/hr,37052
+37052,Seoraphuli - Howrah Local,Klkt,ER,,,SHE,11:25,HWH,12:07,0h 42m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,31 km/hr,37051
+37041,Howrah - Seoraphuli Local,Klkt,ER,,,HWH,07:30,SHE,08:08,0h 38m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,35 km/hr,37042
+37042,Seoraphuli - Howrah Local,Klkt,ER,,,SHE,08:20,HWH,09:00,0h 40m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,33 km/hr,37041
+37043,Howrah - Seoraphuli Local,Klkt,ER,,,HWH,08:12,SHE,08:50,0h 38m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,35 km/hr,37044
+37044,Seoraphuli - Howrah Local,Klkt,ER,,,SHE,09:07,HWH,09:46,0h 39m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,34 km/hr,37043
+37045,Howrah - Seoraphuli Local,Klkt,ER,,,HWH,08:45,SHE,09:25,0h 40m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,33 km/hr,37046
+37046,Seoraphuli - Howrah Local,Klkt,ER,,,SHE,09:50,HWH,10:30,0h 40m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,33 km/hr,37045
+37047,Howrah - Seoraphuli Local,Klkt,ER,,,HWH,09:15,SHE,09:53,0h 38m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,35 km/hr,37048
+37048,Seoraphuli - Howrah Local,Klkt,ER,,,SHE,10:15,HWH,10:56,0h 41m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,32 km/hr,37047
+37049,Howrah - Seoraphuli Local,Klkt,ER,,,HWH,09:40,SHE,10:17,0h 37m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,36 km/hr,37050
+37050,Seoraphuli - Howrah Local,Klkt,ER,,,SHE,10:32,HWH,11:10,0h 38m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,35 km/hr,37049
+37375,Howrah - Goghat Local,Klkt,ER,,,HWH,07:25,GOGT,09:55,2h 30m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,91 km,36 km/hr,37374
+37378,Goghat - Howrah Local,Klkt,ER,,,GOGT,19:12,HWH,21:27,2h 15m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,91 km,40 km/hr,37379
+37055,Howrah - Seoraphuli Local,Klkt,ER,,,HWH,11:52,SHE,12:27,0h 35m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,38 km/hr,37056
+37056,Seoraphuli - Howrah Local,Klkt,ER,,,SHE,12:35,HWH,13:26,0h 51m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,26 km/hr,37055
+37057,Howrah - Seoraphuli Local,Klkt,ER,,,HWH,15:50,SHE,16:28,0h 38m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,35 km/hr,37058
+37058,Seoraphuli - Howrah Local,Klkt,ER,,,SHE,16:40,HWH,17:23,0h 43m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,31 km/hr,37057
+37377,Howrah - Goghat Local,Klkt,ER,,,HWH,10:35,GOGT,13:00,2h 25m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,91 km,38 km/hr,37376
+37376,Goghat - Howrah Local,Klkt,ER,,,GOGT,13:10,HWH,15:30,2h 20m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,91 km,39 km/hr,37377
+37061,Howrah - Seoraphuli Local,Klkt,ER,,,HWH,17:00,SHE,17:42,0h 42m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,31 km/hr,37062
+37062,Seoraphuli - Howrah Local,Klkt,ER,,,SHE,18:13,HWH,18:55,0h 42m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,31 km/hr,37061
+37063,Howrah - Seoraphuli Local,Klkt,ER,,,HWH,18:25,SHE,19:02,0h 37m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,36 km/hr,37064
+37064,Seoraphuli - Howrah Local,Klkt,ER,,,SHE,19:22,HWH,20:05,0h 43m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,31 km/hr,37063
+37059,Howrah - Seoraphuli Local,Klkt,ER,,,HWH,16:50,SHE,17:27,0h 37m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,36 km/hr,37060
+37060,Seoraphuli - Howrah Local,Klkt,ER,,,SHE,17:44,HWH,18:24,0h 40m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,33 km/hr,37059
+37201,Howrah - Bandel Matribhoomi Ladies Special Local,Klkt,ER,,,HWH,18:55,BDC,19:55,1h 0m,15,"Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37202
+37202,Bandel - Howrah Matribhoomi Ladies Special Local,Klkt,ER,,,BDC,08:40,HWH,09:43,1h 3m,15,"Mon, Tue, Wed, Thu, Fri, Sat",,39 km,38 km/hr,37201
+37212,Bandel - Howrah Local,Klkt,ER,,,BDC,03:07,HWH,04:10,1h 3m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,38 km/hr,37283
+37213,Howrah - Bandel Local,Klkt,ER,,,HWH,05:05,BDC,06:08,1h 3m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,38 km/hr,37224
+37217,Howrah - Bandel Local,Klkt,ER,,,HWH,07:10,BDC,08:10,1h 0m,15,"Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37230
+37218,Bandel - Howrah Local,Klkt,ER,,,BDC,05:10,HWH,06:12,1h 2m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,38 km/hr,37289
+37219,Howrah - Bandel Local,Klkt,ER,,,HWH,07:35,BDC,08:37,1h 2m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,38 km/hr,37234
+37220,Bandel - Howrah Local,Klkt,ER,,,BDC,05:40,HWH,06:45,1h 5m,15,"Mon, Tue, Wed, Thu, Fri, Sat",,39 km,36 km/hr,37291
+37221,Howrah - Bandel Local,Klkt,ER,,,HWH,08:20,BDC,09:20,1h 0m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37236
+37222,Bandel - Howrah Local,Klkt,ER,,,BDC,06:30,HWH,07:35,1h 5m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,36 km/hr,37211
+37225,Howrah - Bandel Local,Klkt,ER,,,HWH,09:10,BDC,10:10,1h 0m,15,"Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37238
+37226,Bandel - Howrah Local,Klkt,ER,,,BDC,07:15,HWH,08:18,1h 3m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,38 km/hr,37265
+37227,Howrah - Bandel Local,Klkt,ER,,,HWH,09:25,BDC,10:25,1h 0m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37240
+37228,Bandel - Howrah Local,Klkt,ER,,,BDC,08:05,HWH,09:06,1h 1m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37215
+37229,Howrah - Bandel Local,Klkt,ER,,,HWH,09:50,BDC,10:50,1h 0m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37266
+37230,Bandel - Howrah Local,Klkt,ER,,,BDC,08:28,HWH,09:34,1h 6m,15,"Mon, Tue, Wed, Thu, Fri, Sat",,39 km,36 km/hr,37217
+37231,Howrah - Bandel Local,Klkt,ER,,,HWH,10:15,BDC,11:15,1h 0m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37270
+37232,Bandel - Howrah Local,Klkt,ER,,,BDC,08:50,HWH,09:55,1h 5m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,36 km/hr,37279
+37233,Howrah - Bandel Local,Klkt,ER,,,HWH,10:30,BDC,11:28,0h 58m,15,"Mon, Tue, Wed, Thu, Fri, Sat",,39 km,41 km/hr,37262
+37236,Bandel - Howrah Local,Klkt,ER,,,BDC,09:46,HWH,10:48,1h 2m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,38 km/hr,37221
+37237,Howrah - Bandel Local,Klkt,ER,,,HWH,11:05,BDC,12:05,1h 0m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,
+37238,Bandel - Howrah Local,Klkt,ER,,,BDC,10:30,HWH,11:32,1h 2m,15,"Mon, Tue, Wed, Thu, Fri, Sat",,39 km,38 km/hr,37225
+37240,Bandel - Howrah Local,Klkt,ER,,,BDC,10:45,HWH,11:50,1h 5m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,36 km/hr,37227
+37241,Howrah - Bandel Local,Klkt,ER,,,HWH,12:00,BDC,13:00,1h 0m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37248
+37242,Bandel - Howrah Local,Klkt,ER,,,BDC,11:22,HWH,12:25,1h 3m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,38 km/hr,37223
+37243,Howrah - Bandel Local,Klkt,ER,,,HWH,12:20,BDC,13:20,1h 0m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37250
+37244,Bandel - Howrah Local,Klkt,ER,,,BDC,12:15,HWH,13:20,1h 5m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,36 km/hr,37235
+37245,Howrah - Bandel Local,Klkt,ER,,,HWH,12:55,BDC,13:55,1h 0m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37252
+37246,Bandel - Howrah Local,Klkt,ER,,,BDC,12:30,HWH,13:47,1h 17m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,31 km/hr,37239
+37247,Howrah - Bandel Local,Klkt,ER,,,HWH,13:15,BDC,14:13,0h 58m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,41 km/hr,37254
+37250,Bandel - Howrah Local,Klkt,ER,,,BDC,13:35,HWH,14:36,1h 1m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37243
+37251,Howrah - Bandel Local,Klkt,ER,,,HWH,13:33,BDC,14:32,0h 59m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,40 km/hr,37254
+37252,Bandel - Howrah Local,Klkt,ER,,,BDC,14:20,HWH,15:25,1h 5m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,36 km/hr,37245
+37253,Howrah - Bandel Local,Klkt,ER,,,HWH,14:40,BDC,15:40,1h 0m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37260
+37254,Bandel - Howrah Local,Klkt,ER,,,BDC,14:55,HWH,16:02,1h 7m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,35 km/hr,37251
+37255,Howrah - Bandel Local,Klkt,ER,,,HWH,15:00,BDC,16:05,1h 5m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,36 km/hr,37274
+37256,Bandel - Howrah Local,Klkt,ER,,,BDC,15:10,HWH,16:20,1h 10m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,34 km/hr,37251
+37257,Howrah - Bandel Local,Klkt,ER,,,HWH,15:30,BDC,16:30,1h 0m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37264
+37258,Bandel - Howrah Local,Klkt,ER,,,BDC,15:35,HWH,16:38,1h 3m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,38 km/hr,37249
+37259,Howrah - Bandel Local,Klkt,ER,,,HWH,16:16,BDC,17:20,1h 4m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,37 km/hr,37268
+37260,Bandel - Howrah Local,Klkt,ER,,,BDC,16:05,HWH,17:08,1h 3m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,38 km/hr,37253
+37261,Howrah - Bandel Local,Klkt,ER,,,HWH,16:55,BDC,17:55,1h 0m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37272
+37262,Bandel - Howrah Local,Klkt,ER,,,BDC,16:40,HWH,17:42,1h 2m,15,"Mon, Tue, Wed, Thu, Fri, Sat",,39 km,38 km/hr,37233
+37263,Howrah - Bandel Local,Klkt,ER,,,HWH,17:47,BDC,18:56,1h 9m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,34 km/hr,37276
+37264,Bandel - Howrah Local,Klkt,ER,,,BDC,16:50,HWH,17:52,1h 2m,15,"Mon, Tue, Wed, Thu, Fri, Sat",,39 km,38 km/hr,37257
+37265,Howrah - Bandel Local,Klkt,ER,,,HWH,18:15,BDC,19:14,0h 59m,15,"Mon, Tue, Wed, Thu, Fri, Sat",,39 km,40 km/hr,37226
+37266,Bandel - Howrah Local,Klkt,ER,,,BDC,17:15,HWH,18:18,1h 3m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,38 km/hr,37229
+37267,Howrah - Bandel Local,Klkt,ER,,,HWH,18:20,BDC,19:19,0h 59m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,40 km/hr,37278
+37268,Bandel - Howrah Local,Klkt,ER,,,BDC,17:30,HWH,18:32,1h 2m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,38 km/hr,37259
+37269,Howrah - Bandel Local,Klkt,ER,,,HWH,18:45,BDC,19:45,1h 0m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37280
+37270,Bandel - Howrah Local,Klkt,ER,,,BDC,18:05,HWH,19:10,1h 5m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,36 km/hr,37231
+37271,Howrah - Bandel Local,Klkt,ER,,,HWH,19:35,BDC,20:33,0h 58m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,41 km/hr,37282
+37272,Bandel - Howrah Local,Klkt,ER,,,BDC,18:18,HWH,19:30,1h 12m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,33 km/hr,37261
+37273,Howrah - Bandel Local,Klkt,ER,,,HWH,19:55,BDC,20:55,1h 0m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37284
+37274,Bandel - Howrah Local,Klkt,ER,,,BDC,18:50,HWH,19:55,1h 5m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,36 km/hr,37255
+37275,Howrah - Bandel Local,Klkt,ER,,,HWH,20:10,BDC,21:10,1h 0m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37286
+37276,Bandel - Howrah Local,Klkt,ER,,,BDC,19:30,HWH,20:36,1h 6m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,36 km/hr,37263
+37277,Howrah - Bandel Local,Klkt,ER,,,HWH,21:00,BDC,21:58,0h 58m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,41 km/hr,37288
+37278,Bandel - Howrah Local,Klkt,ER,,,BDC,19:45,HWH,20:48,1h 3m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,38 km/hr,37267
+37279,Howrah - Bandel Local,Klkt,ER,,,HWH,21:10,BDC,22:10,1h 0m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37232
+37280,Bandel - Howrah Local,Klkt,ER,,,BDC,20:33,HWH,21:35,1h 2m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,38 km/hr,37269
+33432,Barasat - Sealdah Local,Klkt,ER,,,BT,05:16,SDAH,06:07,0h 51m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,26 km/hr,
+31512,Shantipur - Sealdah Local,Klkt,ER,,,STB,03:22,SDAH,05:40,2h 18m,26,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,41 km/hr,31537
+37283,Howrah - Bandel Local,Klkt,ER,,,HWH,21:50,BDC,22:50,1h 0m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37212
+37284,Bandel - Howrah Local,Klkt,ER,,,BDC,21:45,HWH,22:50,1h 5m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,36 km/hr,37273
+37285,Howrah - Bandel Local,Klkt,ER,,,HWH,22:30,BDC,23:30,1h 0m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37214
+37286,Bandel - Howrah Local,Klkt,ER,,,BDC,22:18,HWH,23:20,1h 2m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,38 km/hr,37275
+37287,Howrah - Bandel Local,Klkt,ER,,,HWH,22:50,BDC,23:50,1h 0m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37216
+37312,Tarakeswar - Howrah Local,Klkt,ER,,,TAK,03:50,HWH,05:20,1h 30m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,38 km/hr,37347
+37314,Tarakeswar - Howrah Local,Klkt,ER,,,TAK,04:50,HWH,06:20,1h 30m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,38 km/hr,37349
+37316,Tarakeswar - Howrah Local,Klkt,ER,,,TAK,05:35,HWH,07:05,1h 30m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,38 km/hr,37345
+37318,Tarakeswar - Howrah Local,Klkt,ER,,,TAK,06:20,HWH,07:55,1h 35m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,36 km/hr,37341
+37320,Tarakeswar - Howrah Local,Klkt,ER,,,TAK,07:00,HWH,08:40,1h 40m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,34 km/hr,37351
+37322,Tarakeswar - Howrah Andolan Local,Klkt,ER,,,TAK,07:40,HWH,09:09,1h 29m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,38 km/hr,37311
+37324,Tarakeswar - Howrah Local,Klkt,ER,,,TAK,07:55,HWH,09:22,1h 27m,16,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,39 km/hr,37309
+37326,Tarakeswar - Howrah Local,Klkt,ER,,,TAK,08:50,HWH,10:21,1h 31m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,38 km/hr,37315
+37330,Tarakeswar - Howrah Local,Klkt,ER,,,TAK,10:25,HWH,11:58,1h 33m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,37 km/hr,37319
+37332,Tarakeswar - Howrah Local,Klkt,ER,,,TAK,11:15,HWH,12:47,1h 32m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,37 km/hr,37313
+37381,Howrah - Goghat Local,Klkt,ER,,,HWH,15:05,GOGT,17:30,2h 25m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,91 km,38 km/hr,37346
+37334,Tarakeswar - Howrah Local,Klkt,ER,,,TAK,12:00,HWH,13:34,1h 34m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,36 km/hr,37323
+37338,Tarakeswar - Howrah Local,Klkt,ER,,,TAK,13:25,HWH,15:00,1h 35m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,36 km/hr,37327
+37340,Tarakeswar - Howrah Local,Klkt,ER,,,TAK,14:18,HWH,15:50,1h 32m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,37 km/hr,37321
+37342,Tarakeswar - Howrah Local,Klkt,ER,,,TAK,15:15,HWH,16:45,1h 30m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,38 km/hr,37365
+37344,Tarakeswar - Howrah Local,Klkt,ER,,,TAK,16:32,HWH,18:07,1h 35m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,36 km/hr,37329
+37346,Tarakeswar - Howrah Local,Klkt,ER,,,TAK,17:10,HWH,18:39,1h 29m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,38 km/hr,37369
+37352,Tarakeswar - Howrah Local,Klkt,ER,,,TAK,19:00,HWH,20:27,1h 27m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,39 km/hr,37339
+37348,Tarakeswar - Howrah Local,Klkt,ER,,,TAK,17:52,HWH,19:20,1h 28m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,39 km/hr,37335
+32228,Dankuni - Sealdah Local,Klkt,ER,,,DKAE,11:02,SDAH,11:45,0h 43m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,30 km/hr,32227
+34120,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,07:20,KBGB,08:12,0h 52m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34119
+37302,Haripal - Howrah Local,Klkt,ER,,,HPL,08:25,HWH,09:40,1h 15m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,36 km/hr,37301
+37387,Howrah - Goghat Local,Klkt,ER,,,HWH,18:40,GOGT,21:00,2h 20m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,91 km,39 km/hr,37422
+37422,Arambagh - Tarakeswar Local,Klkt,ER,,,AMBG,06:14,TAK,06:52,0h 38m,3,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,39 km/hr,37387
+37303,Howrah - Haripal Andolan Local,Klkt,ER,,,HWH,19:15,HPL,20:35,1h 20m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,34 km/hr,X-37304
+37304,Haripal - Howrah Local,Klkt,ER,,,HPL,20:50,HWH,22:10,1h 20m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,34 km/hr,X-37303
+37611,Howrah - Pundooah Local,Klkt,ER,,,HWH,11:42,PDA,13:10,1h 28m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,61 km,41 km/hr,37614
+37612,Pundooah - Howrah Galloping Local,Klkt,ER,,,PDA,09:00,HWH,10:22,1h 22m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,61 km,45 km/hr,37711
+37614,Pundooah - Howrah Local,Klkt,ER,,,PDA,13:30,HWH,15:08,1h 38m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,61 km,37 km/hr,37611
+37652,Memari - Howrah Galloping Local,Klkt,ER,,,MYM,11:10,HWH,13:10,2h 0m,16,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,82 km,41 km/hr,37651
+37656,Memari - Howrah Local,Klkt,ER,,,MYM,14:55,HWH,16:52,1h 57m,26,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,82 km,42 km/hr,37655
+37655,Howrah - Memari Local,Klkt,ER,,,HWH,12:45,MYM,14:37,1h 52m,26,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,82 km,44 km/hr,37656
+37822,Barddhaman - Howrah Main Line Super Local,Klkt,ER,,,BWN,06:35,HWH,08:30,1h 55m,5,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,56 km/hr,37849
+37826,Barddhaman - Howrah Galloping Local (via Main Line),Klkt,ER,,,BWN,07:40,HWH,09:52,2h 12m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,49 km/hr,37857
+37830,Barddhaman - Howrah Galloping Local (via Main Line),Klkt,ER,,,BWN,08:50,HWH,11:10,2h 20m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,46 km/hr,37815
+37838,Barddhaman - Howrah Local (via Main Line),Klkt,ER,,,BWN,13:40,HWH,16:12,2h 32m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,42 km/hr,37825
+37840,Barddhaman - Howrah Local (via Main Line),Klkt,ER,,,BWN,15:10,HWH,17:37,2h 27m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,44 km/hr,37827
+37842,Barddhaman - Howrah Local (via Main Line),Klkt,ER,,,BWN,16:30,HWH,19:00,2h 30m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,43 km/hr,37829
+37846,Barddhaman - Howrah Local (via Main Line),Klkt,ER,,,BWN,17:25,HWH,19:49,2h 24m,31,Sat,,107 km,45 km/hr,37833
+37850,Barddhaman - Howrah Local (via Main Line),Klkt,ER,,,BWN,18:40,HWH,20:59,2h 19m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,46 km/hr,37837
+33231,Dum Dum - Barrackpore Local,Klkt,ER,,,DDJ,18:17,BP,18:42,0h 25m,5,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,16 km,38 km/hr,33232
+33232,Barrackpore - Dum Dum Local,Klkt,ER,,,BP,18:52,DDJ,19:17,0h 25m,5,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,16 km,38 km/hr,33231
+33711,Ranaghat - Bangaon Local,Klkt,ER,,,RHA,04:15,BNJ,05:03,0h 48m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,41 km/hr,
+33432,Barasat - Sealdah Local,Klkt,ER,,,BT,05:16,SDAH,06:07,0h 51m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,26 km/hr,
+31512,Shantipur - Sealdah Local,Klkt,ER,,,STB,03:22,SDAH,05:40,2h 18m,26,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,41 km/hr,31537
+33719,Ranaghat - Bangaon Local,Klkt,ER,,,RHA,09:24,BNJ,10:09,0h 45m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,44 km/hr,33720
+33723,Ranaghat - Bangaon Local,Klkt,ER,,,RHA,11:20,BNJ,12:05,0h 45m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,44 km/hr,33722
+33725,Ranaghat - Bangaon Local,Klkt,ER,,,RHA,14:26,BNJ,15:07,0h 41m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,48 km/hr,33728
+33727,Ranaghat - Bangaon Local,Klkt,ER,,,RHA,15:25,BNJ,16:10,0h 45m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,44 km/hr,33730
+33729,Ranaghat - Bangaon Local,Klkt,ER,,,RHA,16:34,BNJ,17:20,0h 46m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,43 km/hr,33732
+33735,Ranaghat - Bangaon Local,Klkt,ER,,,RHA,19:45,BNJ,20:49,1h 4m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,31 km/hr,33736
+33712,Bangaon - Ranaghat Local,Klkt,ER,,,BNJ,04:18,RHA,05:03,0h 45m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,44 km/hr,33739
+33716,Bangaon - Ranaghat Local,Klkt,ER,,,BNJ,07:07,RHA,08:05,0h 58m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,34 km/hr,33713
+33720,Bangaon - Ranaghat Local,Klkt,ER,,,BNJ,10:20,RHA,11:05,0h 45m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,44 km/hr,33719
+33722,Bangaon - Ranaghat Local,Klkt,ER,,,BNJ,12:20,RHA,13:00,0h 40m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,50 km/hr,33723
+33724,Bangaon - Ranaghat Local,Klkt,ER,,,BNJ,13:03,RHA,13:50,0h 47m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,42 km/hr,33717
+33728,Bangaon - Ranaghat Local,Klkt,ER,,,BNJ,15:20,RHA,16:04,0h 44m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,45 km/hr,33725
+33730,Bangaon - Ranaghat Local,Klkt,ER,,,BNJ,16:30,RHA,17:13,0h 43m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,46 km/hr,33727
+33732,Bangaon - Ranaghat Local,Klkt,ER,,,BNJ,18:00,RHA,18:43,0h 43m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,46 km/hr,33729
+33736,Bangaon - Ranaghat Local,Klkt,ER,,,BNJ,21:02,RHA,21:49,0h 47m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,42 km/hr,33735
+37547,Naihati - Bandel Local,Klkt,ER,,,NH,18:32,BDC,18:54,0h 22m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,22 km/hr,37548
+37532,Bandel - Naihati Local,Klkt,ER,,,BDC,09:08,NH,09:32,0h 24m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,21 km/hr,37531
+37536,Bandel - Naihati Local,Klkt,ER,,,BDC,11:42,NH,12:02,0h 20m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,25 km/hr,37535
+37546,Bandel - Naihati Local,Klkt,ER,,,BDC,16:45,NH,17:05,0h 20m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,25 km/hr,37545
+31743,Ranaghat - Gede Galloping Local,Klkt,ER,,,RHA,05:27,GEDE,06:16,0h 49m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,43 km,53 km/hr,31916
+31741,Ranaghat - Gede Local,Klkt,ER,,,RHA,04:42,GEDE,05:35,0h 53m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,43 km,49 km/hr,31742
+31742,Gede - Ranaghat Local,Klkt,ER,,,GEDE,06:05,RHA,06:55,0h 50m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,43 km,52 km/hr,31745
+34312,Sonarpur - Baruipur Local,Klkt,ER,,,SPR,09:00,BRP,09:15,0h 15m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,9 km,35 km/hr,34623
+34352,Sonarpur - Canning Local,Klkt,ER,,,SPR,04:50,CG,05:32,0h 42m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,29 km,42 km/hr,34517
+34354,Sonarpur - Canning Local,Klkt,ER,,,SPR,05:30,CG,06:12,0h 42m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,29 km,42 km/hr,34353
+35011,Barddhaman - Katwa Local,Klkt,ER,,,BWN,05:15,KWAE,06:30,1h 15m,14,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,42 km/hr,35014
+35013,Barddhaman - Katwa Local,Klkt,ER,,,BWN,07:25,KWAE,08:40,1h 15m,14,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,42 km/hr,35012
+35015,Barddhaman - Katwa Local,Klkt,ER,,,BWN,09:35,KWAE,10:45,1h 10m,14,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,45 km/hr,35016
+35017,Barddhaman - Katwa Local,Klkt,ER,,,BWN,14:00,KWAE,15:20,1h 20m,14,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,39 km/hr,35018
+35012,Katwa - Barddhaman Local,Klkt,ER,,,KWAE,05:15,BWN,06:30,1h 15m,14,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,42 km/hr,35013
+35014,Katwa - Barddhaman Local,Klkt,ER,,,KWAE,07:20,BWN,08:45,1h 25m,14,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,37 km/hr,35011
+35016,Katwa - Barddhaman Local,Klkt,ER,,,KWAE,08:50,BWN,10:10,1h 20m,14,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,39 km/hr,35015
+35018,Katwa - Barddhaman Local,Klkt,ER,,,KWAE,15:55,BWN,17:10,1h 15m,14,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,42 km/hr,35017
+31721,Ranaghat - Krishnanagar City Local,Klkt,ER,,,RHA,04:42,KNJ,05:11,0h 29m,4,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,54 km/hr,31816
+31723,Ranaghat - Krishnanagar City Local,Klkt,ER,,,RHA,06:05,KNJ,06:38,0h 33m,5,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,48 km/hr,31722
+31722,Krishnanagar City - Ranaghat Local,Klkt,ER,,,KNJ,07:54,RHA,08:28,0h 34m,5,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,46 km/hr,31723
+31724,Krishnanagar City - Ranaghat Local,Klkt,ER,,,KNJ,20:44,RHA,21:15,0h 31m,3,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,51 km/hr,31835
+31586,Krishnanagar City - Shantipur Local,Klkt,ER,,,KNJ,08:47,STB,09:24,0h 37m,1,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,15 km,25 km/hr,31585
+31585,Ranaghat - Krishnanagar City Local (via Shantipur),Klkt,ER,,,RHA,06:50,KNJ,08:38,1h 48m,5,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,35 km,20 km/hr,31586
+37781,Bandel - Barddhaman Local,Klkt,ER,,,BDC,03:45,BWN,05:02,1h 17m,16,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,68 km,53 km/hr,37782
+37783,Bandel - Barddhaman Local,Klkt,ER,,,BDC,04:20,BWN,05:37,1h 17m,16,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,68 km,53 km/hr,37782
+37782,Barddhaman - Bandel Local,Klkt,ER,,,BWN,06:55,BDC,08:12,1h 17m,16,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,68 km,53 km/hr,37781
+37784,Barddhaman - Bandel Local,Klkt,ER,,,BWN,21:10,BDC,22:30,1h 20m,16,"Mon, Tue, Wed, Thu, Fri, Sat",,68 km,51 km/hr,37845
+31192,Kalyani Simanta - Naihati Local,Klkt,ER,,,KLYM,23:46,NH,00:10,0h 24m,5,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,15 km,38 km/hr,31191
+31191,Naihati - Kalyani Simanta Local,Klkt,ER,,,NH,04:10,KLYM,04:45,0h 35m,5,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,15 km,26 km/hr,31192
+37785,Bandel - Barddhaman Local,Klkt,ER,,,BDC,05:45,BWN,07:05,1h 20m,16,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,68 km,51 km/hr,37786
+34356,Sonarpur - Canning Local,Klkt,ER,,,SPR,05:57,CG,06:38,0h 41m,7,"Mon, Tue, Wed, Thu, Fri, Sat",,29 km,43 km/hr,34519
+34353,Canning - Sonarpur Local,Klkt,ER,,,CG,07:55,SPR,08:38,0h 43m,7,"Mon, Tue, Wed, Thu, Fri, Sat",,29 km,41 km/hr,34354
+33432,Barasat - Sealdah Local,Klkt,ER,,,BT,05:16,SDAH,06:07,0h 51m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,26 km/hr,
+31512,Shantipur - Sealdah Local,Klkt,ER,,,STB,03:22,SDAH,05:40,2h 18m,26,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,41 km/hr,31537
+37732,Memari - Bandel Local,Klkt,ER,,,MYM,21:54,BDC,22:42,0h 48m,10,"Mon, Tue, Wed, Thu, Fri, Sat",,42 km,53 km/hr,37731
+37371,Howrah - Goghat Local,Klkt,ER,,,HWH,04:25,GOGT,07:05,2h 40m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,91 km,34 km/hr,37372
+37373,Howrah - Goghat Local,Klkt,ER,,,HWH,05:10,GOGT,08:00,2h 50m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,91 km,32 km/hr,37406
+37379,Howrah - Goghat Local,Klkt,ER,,,HWH,13:05,GOGT,15:30,2h 25m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,91 km,38 km/hr,37378
+37374,Goghat - Howrah Local,Klkt,ER,,,GOGT,08:30,HWH,10:45,2h 15m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,91 km,40 km/hr,37375
+34822,Sealdah - Diamond Harbour Galloping Local,Klkt,ER,,,SDAH,07:25,DH,09:00,1h 35m,16,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,38 km/hr,34829
+34835,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,11:55,SDAH,13:38,1h 43m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,35 km/hr,34828
+34542,Sealdah - Canning Local,Klkt,ER,,,SDAH,18:38,CG,19:52,1h 14m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,37 km/hr,34551
+34530,Sealdah - Canning Local,Klkt,ER,,,SDAH,14:02,CG,15:15,1h 13m,17,"Mon, Tue, Wed, Thu, Fri, Sat",,45 km,37 km/hr,34539
+34539,Canning - Sealdah Local,Klkt,ER,,,CG,15:45,SDAH,17:02,1h 17m,17,"Mon, Tue, Wed, Thu, Fri, Sat",,45 km,35 km/hr,34530
+37512,Bandel - Bally Local,Klkt,ER,,,BDC,16:25,BLY,17:10,0h 45m,12,"Mon, Tue, Wed, Thu, Fri, Sat",,31 km,41 km/hr,37511
+37511,Bally - Bandel Local,Klkt,ER,,,BLY,17:52,BDC,18:37,0h 45m,12,"Mon, Tue, Wed, Thu, Fri, Sat",,31 km,41 km/hr,37512
+37411,Seoraphuli - Tarakeswar Local,Klkt,ER,,,SHE,05:15,TAK,06:05,0h 50m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,35 km,42 km/hr,37414
+37413,Seoraphuli - Tarakeswar Local,Klkt,ER,,,SHE,05:15,TAK,06:05,0h 50m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,35 km,42 km/hr,X-37414
+37414,Tarakeswar - Seoraphuli Local,Klkt,ER,,,TAK,04:05,SHE,04:55,0h 50m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,35 km,42 km/hr,37411
+37291,Howrah - Bandel Local,Klkt,ER,,,HWH,23:45,BDC,00:45,1h 0m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37220
+37557,Naihati - Bandel Local,Klkt,ER,,,NH,23:58,BDC,00:22,0h 24m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,21 km/hr,37558
+37558,Bandel - Naihati Local,Klkt,ER,,,BDC,23:25,NH,23:45,0h 20m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,25 km/hr,37557
+37786,Barddhaman - Bandel Local,Klkt,ER,,,BWN,03:35,BDC,04:50,1h 15m,16,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,68 km,54 km/hr,37785
+34392,Sonarpur - Champahati Local,Klkt,ER,,,SPR,07:40,CHT,07:55,0h 15m,2,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,32 km/hr,30511
+31755,Ranaghat - Gede Local,Klkt,ER,,,RHA,18:25,GEDE,19:22,0h 57m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,43 km,45 km/hr,31926
+31756,Gede - Ranaghat Local,Klkt,ER,,,GEDE,20:50,RHA,21:42,0h 52m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,43 km,50 km/hr,31757
+33737,Ranaghat - Bangaon Local,Klkt,ER,,,RHA,21:10,BNJ,21:53,0h 43m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,46 km/hr,33738
+33738,Bangaon - Ranaghat Local,Klkt,ER,,,BNJ,23:20,RHA,00:06,0h 46m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,43 km/hr,33737
+31781,Ranaghat - Shantipur Local,Klkt,ER,,,RHA,08:10,STB,08:37,0h 27m,4,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,20 km,44 km/hr,31782
+31782,Shantipur - Ranaghat Local,Klkt,ER,,,STB,08:51,RHA,09:17,0h 26m,4,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,20 km,46 km/hr,31781
+31725,Ranaghat - Krishnanagar City Local,Klkt,ER,,,RHA,22:20,KNJ,22:50,0h 30m,5,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,52 km/hr,31726
+31726,Krishnanagar City - Ranaghat Local,Klkt,ER,,,KNJ,23:25,RHA,23:58,0h 33m,5,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,48 km/hr,31725
+31783,Ranaghat - Shantipur Local,Klkt,ER,,,RHA,13:05,STB,13:32,0h 27m,3,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,20 km,44 km/hr,31786
+31784,Shantipur - Ranaghat Local,Klkt,ER,,,STB,11:00,RHA,11:28,0h 28m,4,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,20 km,43 km/hr,31515
+31786,Shantipur - Ranaghat Local,Klkt,ER,,,STB,14:07,RHA,14:35,0h 28m,3,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,20 km,43 km/hr,31783
+31634,Ranaghat - Sealdah Local,Klkt,ER,,,RHA,20:08,SDAH,21:55,1h 47m,22,"Mon, Tue, Wed, Thu, Fri, Sat",,73 km,41 km/hr,31613
+31631,Sealdah - Ranaghat Local,Klkt,ER,,,SDAH,22:50,RHA,00:38,1h 48m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,41 km/hr,31522
+31744,Gede - Ranaghat Local,Klkt,ER,,,GEDE,07:32,RHA,08:24,0h 52m,12,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,43 km,50 km/hr,31911
+31746,Gede - Ranaghat Local,Klkt,ER,,,GEDE,09:47,RHA,10:42,0h 55m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,43 km,47 km/hr,31747
+31748,Gede - Ranaghat Local,Klkt,ER,,,GEDE,11:55,RHA,12:48,0h 53m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,43 km,49 km/hr,31749
+31752,Gede - Ranaghat Local,Klkt,ER,,,GEDE,17:38,RHA,18:33,0h 55m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,43 km,47 km/hr,31919
+31754,Gede - Ranaghat Local,Klkt,ER,,,GEDE,18:30,RHA,19:22,0h 52m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,43 km,50 km/hr,31753
+31745,Ranaghat - Gede Local,Klkt,ER,,,RHA,07:30,GEDE,08:22,0h 52m,12,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,43 km,50 km/hr,31918
+31747,Ranaghat - Gede Local,Klkt,ER,,,RHA,08:45,GEDE,09:37,0h 52m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,43 km,50 km/hr,31746
+31749,Ranaghat - Gede Local,Klkt,ER,,,RHA,10:50,GEDE,11:45,0h 55m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,43 km,47 km/hr,31748
+31751,Ranaghat - Gede Local,Klkt,ER,,,RHA,13:40,GEDE,14:32,0h 52m,12,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,43 km,50 km/hr,31924
+31753,Ranaghat - Gede Local,Klkt,ER,,,RHA,15:25,GEDE,16:17,0h 52m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,43 km,50 km/hr,31754
+34898,Sealdah - Magrahat Local,Klkt,ER,,,SDAH,19:05,MGT,20:10,1h 5m,16,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,40 km,37 km/hr,34899
+34899,Magrahat - Sealdah Local,Klkt,ER,,,MGT,21:00,SDAH,22:10,1h 10m,16,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,40 km,35 km/hr,34898
+34360,Sonarpur - Canning Local,Klkt,ER,,,SPR,07:20,CG,08:02,0h 42m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,29 km,42 km/hr,34501
+34355,Canning - Sonarpur Local,Klkt,ER,,,CG,21:55,SPR,22:32,0h 37m,6,"Mon, Tue, Wed, Thu, Fri, Sat",,29 km,47 km/hr,34502
+37401,Tarakeswar - Goghat Local,Klkt,ER,,,TAK,03:40,GOGT,04:32,0h 52m,4,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,34 km,39 km/hr,37402
+33432,Barasat - Sealdah Local,Klkt,ER,,,BT,05:16,SDAH,06:07,0h 51m,9,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,26 km/hr,
+31512,Shantipur - Sealdah Local,Klkt,ER,,,STB,03:22,SDAH,05:40,2h 18m,26,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,41 km/hr,31537
+37402,Goghat - Tarakeswar Local,Klkt,ER,,,GOGT,04:42,TAK,05:28,0h 46m,4,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,34 km,45 km/hr,37401
+37290,Bandel - Howrah Local,Klkt,ER,,,BDC,22:45,HWH,23:46,1h 1m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,39 km,39 km/hr,37281
+31918,Gede - Sealdah Local,Klkt,ER,,,GEDE,08:45,SDAH,11:27,2h 42m,35,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,116 km,43 km/hr,31745
+37361,Howrah - Arambagh Local,Klkt,ER,,,HWH,09:55,AMBG,12:00,2h 5m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,82 km,39 km/hr,37362
+34140,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,13:14,KBGB,14:10,0h 56m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,27 km/hr,34141
+33367,Barasat - Bangaon Local,Klkt,ER,,,BT,17:40,BNJ,18:48,1h 8m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,54 km,48 km/hr,33852
+33366,Bangaon - Barasat Local,Klkt,ER,,,BNJ,22:22,BT,23:31,1h 9m,10,"Mon, Tue, Wed, Thu, Fri, Sat",,54 km,47 km/hr,33851
+37408,Goghat - Tarakeswar Local,Klkt,ER,,,GOGT,15:40,TAK,16:28,0h 48m,4,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,34 km,43 km/hr,
+37406,Goghat - Tarakeswar Local,Klkt,ER,,,GOGT,10:25,TAK,11:10,0h 45m,4,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",FC,34 km,46 km/hr,37373
+34156,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,18:25,KBGB,19:17,0h 52m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,34153
+37731,Bandel - Memari Local,Klkt,ER,,,BDC,20:58,MYM,21:44,0h 46m,10,"Mon, Tue, Wed, Thu, Fri, Sat",,42 km,55 km/hr,37732
+37756,Katwa - Bandel Local,Klkt,ER,,,KWAE,20:50,BDC,23:00,2h 10m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,105 km,48 km/hr,37921
+33527,Sealdah - Hasanabad Galloping Local,Klkt,ER,,,SDAH,14:54,HNB,16:55,2h 1m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,37 km/hr,33534
+31342,Kalyani - Sealdah Local,Klkt,ER,,,KYI,12:45,SDAH,14:10,1h 25m,16,"Mon, Tue, Wed, Thu, Fri, Sat",,48 km,34 km/hr,30113
+37755,Bandel - Katwa Local,Klkt,ER,,,BDC,19:40,KWAE,21:55,2h 15m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,105 km,47 km/hr,37742
+31773,Ranaghat - Lalgola Local,Klkt,ER,,,RHA,09:22,LGL,12:38,3h 16m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,154 km,47 km/hr,31774
+31774,Lalgola - Ranaghat Local,Klkt,ER,,,LGL,14:00,RHA,17:12,3h 12m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,154 km,48 km/hr,31773
+31636,Ranaghat - Sealdah Local,Klkt,ER,,,RHA,21:37,SDAH,23:25,1h 48m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,41 km/hr,30135
+31231,Sealdah - Barrackpore Local,Klkt,ER,,,SDAH,10:05,BP,10:45,0h 40m,7,"Mon, Tue, Wed, Thu, Fri, Sat",,22 km,34 km/hr,31230
+37711,Bandel - Pundooah Local,Klkt,ER,,,BDC,08:20,PDA,08:45,0h 25m,4,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,21 km,51 km/hr,37612
+34892,Baruipur - Diamond Harbour Local,Klkt,ER,,,BRP,09:22,DH,10:15,0h 53m,12,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,35 km,40 km/hr,34881
+34881,Diamond Harbour - Sonarpur Local,Klkt,ER,,,DH,10:45,SPR,11:50,1h 5m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,44 km,41 km/hr,34892
+34331,Lakshmikantapur - Baruipur Local,Klkt,ER,,,LKPR,08:20,BRP,09:10,0h 50m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,37 km,44 km/hr,34332
+33741,Ranaghat - Bangaon Local,Klkt,ER,,,RHA,05:15,BNJ,06:00,0h 45m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,44 km/hr,33714
+31760,Gede - Ranaghat Local,Klkt,ER,,,GEDE,19:12,RHA,20:10,0h 58m,12,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,43 km,45 km/hr,31759
+31759,Ranaghat - Gede Local,Klkt,ER,,,RHA,17:25,GEDE,18:22,0h 57m,12,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,43 km,45 km/hr,31760
+37405,Tarakeswar - Goghat Local,Klkt,ER,,,TAK,15:42,GOGT,16:34,0h 52m,4,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,34 km,39 km/hr,37410
+37757,Bandel - Katwa Local,Klkt,ER,,,BDC,23:25,KWAE,01:31,2h 6m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,105 km,50 km/hr,37916
+37758,Katwa - Bandel Local,Klkt,ER,,,KWAE,22:00,BDC,00:10,2h 10m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,105 km,48 km/hr,37923
+31757,Ranaghat - Gede Local,Klkt,ER,,,RHA,19:45,GEDE,20:37,0h 52m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,43 km,50 km/hr,31756
+31758,Gede - Ranaghat Local,Klkt,ER,,,GEDE,21:58,RHA,22:50,0h 52m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,43 km,50 km/hr,31923
+33739,Ranaghat - Bangaon Local,Klkt,ER,,,RHA,23:25,BNJ,00:09,0h 44m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,45 km/hr,33712
+34436,Sealdah - Sonarpur Local,Klkt,ER,,,SDAH,22:27,SPR,22:56,0h 29m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,16 km,34 km/hr,
+31261,Bidhannagar Road - Barrackpore Local,Klkt,ER,,,KGK,17:43,BP,18:19,0h 36m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,20 km,34 km/hr,31236
+33318,Hasanabad - Barasat Local,Klkt,ER,,,HNB,20:28,BT,21:48,1h 20m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,40 km/hr,33529
+33538,Hasanabad - Sealdah Galloping Local,Klkt,ER,,,HNB,21:32,SDAH,23:35,2h 3m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,36 km/hr,33321
+30313,Majerhat - Barasat Local (via Princep Ghat),Klkt,ER,,,MJT,20:10,BT,21:38,1h 28m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,23 km/hr,
+33323,Barasat - Hasanabad Local,Klkt,ER,,,BT,21:30,HNB,22:54,1h 24m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,38 km/hr,33512
+31338,Kalyani Simanta - Sealdah Local,Klkt,ER,,,KLYM,22:12,SDAH,23:42,1h 30m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,35 km/hr,31339
+36012,Baruipara - Howrah Local,Klkt,ER,,,BRPA,11:05,HWH,11:46,0h 41m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,26 km,38 km/hr,36011
+30357,Majerhat - Madhyamgram Local (via Ballygunge),Klkt,ER,,,MJT,09:00,MMG,10:25,1h 25m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,29 km,20 km/hr,30358
+30358,Madhyamgram - Majerhat Local (via Ballygunge),Klkt,ER,,,MMG,10:35,MJT,11:47,1h 12m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,29 km,24 km/hr,30357
+30333,Majerhat - Habra Local (via Princep Ghat),Klkt,ER,,,MJT,11:48,HB,13:50,2h 2m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,55 km,27 km/hr,30332
+30332,Habra - Majerhat Local (via Princep Ghat),Klkt,ER,,,HB,14:05,MJT,16:00,1h 55m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,55 km,29 km/hr,30333
+30353,Majerhat - Dattapukur Local (via Princep Ghat),Klkt,ER,,,MJT,16:15,DTK,17:56,1h 41m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,41 km,24 km/hr,30314
+30314,Dattapukur - Majerhat Local (via Princep Ghat),Klkt,ER,,,DTK,18:08,MJT,19:40,1h 32m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,41 km,27 km/hr,30353
+33740,Bangaon - Ranaghat Local,Klkt,ER,,,BNJ,08:27,RHA,09:15,0h 48m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,41 km/hr,33715
+35021,Barddhaman - Katwa Local,Klkt,ER,,,BWN,20:30,KWAE,21:55,1h 25m,14,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,37 km/hr,35020
+31861,Krishnanagar City - Lalgola Local,Klkt,ER,,,KNJ,10:40,LGL,13:10,2h 30m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,128 km,51 km/hr,31864
+31864,Lalgola - Krishnanagar City Local,Klkt,ER,,,LGL,17:15,KNJ,19:50,2h 35m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,128 km,50 km/hr,31861
+31840,Krishnanagar City - Sealdah Galloping Local,Klkt,ER,,,KNJ,20:25,SDAH,22:55,2h 30m,14,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,40 km/hr,31819
+31844,Krishnanagar City - Sealdah Local,Klkt,ER,,,KNJ,22:22,SDAH,00:40,2h 18m,28,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,100 km,43 km/hr,31837
+33325,Barasat - Hasanabad Local,Klkt,ER,,,BT,22:13,HNB,23:30,1h 17m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,41 km/hr,33312
+33320,Hasanabad - Barasat Local,Klkt,ER,,,HNB,22:14,BT,23:30,1h 16m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,42 km/hr,33531
+34882,Sonarpur - Diamond Harbour Local,Klkt,ER,,,SPR,04:40,DH,05:45,1h 5m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,44 km,41 km/hr,34891
+34891,Diamond Harbour - Baruipur Local,Klkt,ER,,,DH,06:13,BRP,07:05,0h 52m,12,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,35 km,41 km/hr,34882
+34334,Baruipur - Lakshmikantapur Local,Klkt,ER,,,BRP,18:30,LKPR,19:20,0h 50m,11,"Mon, Tue, Wed, Thu, Fri, Sat",,37 km,44 km/hr,34749
+33529,Sealdah - Hasanabad Galloping Local,Klkt,ER,,,SDAH,18:00,HNB,20:03,2h 3m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,75 km,36 km/hr,33318
+33860,Bangaon - Sealdah Local,Klkt,ER,,,BNJ,22:40,SDAH,00:30,1h 50m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,42 km/hr,33853
+33863,Sealdah - Bangaon Local,Klkt,ER,,,SDAH,23:58,BNJ,01:53,1h 55m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,76 km,40 km/hr,30342
+34860,Sealdah - Diamond Harbour Local,Klkt,ER,,,SDAH,23:52,DH,01:20,1h 28m,21,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,41 km/hr,34817
+34859,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,22:15,SDAH,23:52,1h 37m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,37 km/hr,34852
+37423,Tarakeswar - Arambagh Local,Klkt,ER,,,TAK,22:20,AMBG,22:57,0h 37m,3,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,40 km/hr,37424
+37410,Goghat - Tarakeswar Local,Klkt,ER,,,GOGT,17:05,TAK,17:47,0h 42m,4,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,34 km,49 km/hr,37405
+37424,Arambagh - Tarakeswar Local,Klkt,ER,,,AMBG,23:15,TAK,23:52,0h 37m,3,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,40 km/hr,37423
+30322,Hasanabad - B.B.D Bag Local,Klkt,ER,,,HNB,05:45,BBDB,08:00,2h 15m,33,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,78 km,35 km/hr,33311
+30324,Hasanabad - Majerhat Local (via Princep Ghat),Klkt,ER,,,HNB,08:40,MJT,11:38,2h 58m,38,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,86 km,29 km/hr,33513
+31341,Sealdah - Kalyani Simanta Local,Klkt,ER,,,SDAH,22:00,KLYM,23:33,1h 33m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,34 km/hr,31312
+37416,Tarakeswar - Seoraphuli Local,Klkt,ER,,,TAK,07:25,SHE,08:15,0h 50m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,35 km,42 km/hr,37415
+37415,Seoraphuli - Tarakeswar Local,Klkt,ER,,,SHE,08:33,TAK,09:23,0h 50m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,35 km,42 km/hr,37416
+37417,Seoraphuli - Tarakeswar Local,Klkt,ER,,,SHE,11:04,TAK,11:50,0h 46m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,35 km,46 km/hr,37418
+37418,Tarakeswar - Seoraphuli Local,Klkt,ER,,,TAK,10:05,SHE,10:53,0h 48m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,35 km,44 km/hr,37417
+37403,Tarakeswar - Goghat Local,Klkt,ER,,,TAK,08:27,GOGT,09:20,0h 53m,4,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,34 km,39 km/hr,37382
+37382,Goghat - Howrah Local,Klkt,ER,,,GOGT,21:28,HWH,23:55,2h 27m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,91 km,37 km/hr,37403
+37412,Goghat - Tarakeswar Local,Klkt,ER,,,GOGT,18:02,TAK,18:46,0h 44m,4,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,34 km,47 km/hr,37369
+31239,Sealdah - Barrackpore Local,Klkt,ER,,,SDAH,18:28,BP,19:10,0h 42m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,22 km,32 km/hr,31238
+31415,Sealdah - Naihati Local,Klkt,ER,,,SDAH,07:57,NH,08:58,1h 1m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,38 km,37 km/hr,31420
+31419,Sealdah - Naihati Local,Klkt,ER,,,SDAH,10:45,NH,11:46,1h 1m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,38 km,37 km/hr,31426
+33357,Barasat - Dattapukur Local,Klkt,ER,,,BT,07:02,DTK,07:15,0h 13m,1,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,35 km/hr,33616
+34391,Ghutiari Sharif - Sonarpur Local,Klkt,ER,,,GOF,20:55,SPR,21:20,0h 25m,5,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,15 km,36 km/hr,30552
+33662,Habra - Sealdah Local,Klkt,ER,,,HB,16:35,SDAH,17:50,1h 15m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,44 km,35 km/hr,33351
+33327,Barasat - Hasanabad Local,Klkt,ER,,,BT,16:30,HNB,17:51,1h 21m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,39 km/hr,33322
+33322,Hasanabad - Dum Dum Cantt. Local,Klkt,ER,,,HNB,18:02,DDC,19:51,1h 49m,25,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,65 km,36 km/hr,33327
+30113,B.B.D Bag - Kalyani Local,Klkt,ER,,,BBDB,10:38,KYI,12:21,1h 43m,21,"Mon, Tue, Wed, Thu, Fri, Sat",,51 km,30 km/hr,31342
+34333,Lakshmikantapur - Sonarpur Local,Klkt,ER,,,LKPR,12:20,SPR,13:28,1h 8m,14,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,46 km,40 km/hr,34756
+34362,Sonarpur - Canning Local,Klkt,ER,,,SPR,14:53,CG,15:38,0h 45m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,29 km,39 km/hr,34541
+34357,Canning - Sonarpur Local,Klkt,ER,,,CG,16:55,SPR,17:37,0h 42m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,29 km,42 km/hr,34532
+34884,Sonarpur - Diamond Harbour Local,Klkt,ER,,,SPR,17:50,DH,19:00,1h 10m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,44 km,38 km/hr,34851
+34861,Diamond Harbour - Sealdah Local,Klkt,ER,,,DH,18:35,SDAH,20:12,1h 37m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,60 km,37 km/hr,34844
+34438,Sealdah - Sonarpur Local,Klkt,ER,,,SDAH,20:54,SPR,21:25,0h 31m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,16 km,31 km/hr,
+34650,Sealdah - Baruipur Local,Klkt,ER,,,SDAH,12:02,BRP,12:48,0h 46m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,33 km/hr,34649
+34649,Baruipur - Sealdah Local,Klkt,ER,,,BRP,13:00,SDAH,13:47,0h 47m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,32 km/hr,34650
+34936,Lakshmikantapur - Namkhana Local,Klkt,ER,,,LKPR,23:47,NMKA,00:36,0h 49m,8,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,47 km,57 km/hr,34935
+34938,Kakdwip - Namkhana Local,Klkt,ER,,,KWDP,22:57,NMKA,23:10,0h 13m,1,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,13 km,62 km/hr,34937
+34937,Namkhana - Kakdwip Local,Klkt,ER,,,NMKA,04:35,KWDP,04:46,0h 11m,1,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,13 km,73 km/hr,34938
+31543,Sealdah - Shantipur Local,Klkt,ER,,,SDAH,16:35,STB,19:00,2h 25m,27,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,39 km/hr,31544
+33743,Ranaghat - Bangaon Local,Klkt,ER,,,RHA,22:10,BNJ,22:53,0h 43m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,46 km/hr,
+33742,Bangaon - Ranaghat Local,Klkt,ER,,,BNJ,22:05,RHA,22:51,0h 46m,7,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,33 km,43 km/hr,
+31785,Ranaghat - Shantipur Local,Klkt,ER,,,RHA,05:45,STB,06:13,0h 28m,4,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,20 km,43 km/hr,31788
+31788,Shantipur - Ranaghat Local,Klkt,ER,,,STB,06:44,RHA,07:20,0h 36m,4,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,20 km,33 km/hr,31785
+33369,Barasat - Bangaon Local,Klkt,ER,,,BT,05:55,BNJ,07:05,1h 10m,12,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,54 km,47 km/hr,33368
+33368,Bangaon - Dum Dum Cantt. Local,Klkt,ER,,,BNJ,07:15,DDC,08:50,1h 35m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,67 km,42 km/hr,33891
+34651,Baruipur - Sealdah Local,Klkt,ER,,,BRP,14:40,SDAH,15:25,0h 45m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,33 km/hr,34652
+34652,Sealdah - Baruipur Local,Klkt,ER,,,SDAH,13:47,BRP,14:30,0h 43m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,25 km,35 km/hr,34651
+34168,Sealdah - Komagata Maru Budge Budge Local,Klkt,ER,,,SDAH,14:30,KBGB,15:20,0h 50m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,31 km/hr,
+34167,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,15:33,SDAH,16:25,0h 52m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,30 km/hr,
+37356,Tarakeswar - Howrah Local,Klkt,ER,,,TAK,20:22,HWH,21:52,1h 30m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,38 km/hr,
+31728,Krishnanagar City - Ranaghat Local,Klkt,ER,,,KNJ,11:45,RHA,12:25,0h 40m,5,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,39 km/hr,
+34795,Namkhana - Sealdah Local,Klkt,ER,,,NMKA,05:05,SDAH,07:55,2h 50m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,109 km,38 km/hr,34796
+34796,Sonarpur - Namkhana Local,Klkt,ER,,,SPR,18:35,NMKA,20:42,2h 7m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,93 km,44 km/hr,34795
+34556,Sealdah - Canning Local,Klkt,ER,,,SDAH,08:05,CG,09:15,1h 10m,17,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,45 km,39 km/hr,34371
+34371,Canning - Ballygunge Local,Klkt,ER,,,CG,09:40,BLN,10:45,1h 5m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,40 km,37 km/hr,34556
+34338,Ballygunge - Sonarpur Local,Klkt,ER,,,BLN,11:39,SPR,12:00,0h 21m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,11 km,31 km/hr,
+33329,Barasat - Basirhat Local,Klkt,ER,,,BT,06:25,BSHT,07:25,1h 0m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,42 km,42 km/hr,33324
+33324,Basirhat - Barasat Local,Klkt,ER,,,BSHT,07:35,BT,08:37,1h 2m,13,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,42 km,41 km/hr,33329
+33370,Bangaon - Barasat Local,Klkt,ER,,,BNJ,20:30,BT,21:45,1h 15m,12,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,54 km,44 km/hr,33891
+33891,Dum Dum Cantt. - Bangaon Local,Klkt,ER,,,DDC,18:37,BNJ,20:19,1h 42m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,67 km,39 km/hr,33370
+33472,Barasat - Dum Dum Cantt. Local,Klkt,ER,,,BT,17:38,DDC,18:03,0h 25m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,12 km,29 km/hr,33471
+33471,Dum Dum Cantt. - Barasat Local,Klkt,ER,,,DDC,09:45,BT,10:12,0h 27m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,12 km,27 km/hr,33472
+34886,Sonarpur - Diamond Harbour Local,Klkt,ER,,,SPR,05:00,DH,06:05,1h 5m,15,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,44 km,41 km/hr,34883
+34883,Diamond Harbour - Ballygunge Local,Klkt,ER,,,DH,06:30,BLN,07:56,1h 26m,22,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,55 km,38 km/hr,34886
+34336,Ballygunge - Sonarpur Local,Klkt,ER,,,BLN,08:04,SPR,08:26,0h 22m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,11 km,30 km/hr,34415
+31638,Ranaghat - Sealdah Galloping AC Local (via Naihati),Klkt,ER,,,RHA,08:29,SDAH,10:10,1h 41m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,44 km/hr,31637
+31637,Sealdah - Ranaghat Galloping AC Local (via Naihati),Klkt,ER,,,SDAH,18:50,RHA,20:32,1h 42m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,43 km/hr,31638
+35024,Katwa - Barddhaman Local,Klkt,ER,,,KWAE,13:50,BWN,15:20,1h 30m,14,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,35 km/hr,35023
+35023,Barddhaman - Katwa Local,Klkt,ER,,,BWN,15:55,KWAE,17:15,1h 20m,14,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,39 km/hr,35024
+35061,Katwa - Azimganj EMU Passenger,Klkt,ER,,,KWAE,09:55,AZ,11:25,1h 30m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,49 km/hr,35062
+35062,Azimganj - Katwa EMU Passenger,Klkt,ER,,,AZ,12:10,KWAE,13:40,1h 30m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,73 km,49 km/hr,35061
+33762,Ranaghat - Sealdah Galloping AC Local (via Bangaon),Klkt,ER,,,RHA,07:11,SDAH,09:38,2h 27m,18,"Mon, Tue, Wed, Thu, Fri, Sat",,110 km,45 km/hr,33761
+33761,Sealdah - Ranaghat Galloping AC Local (via Bangaon),Klkt,ER,,,SDAH,18:14,RHA,20:43,2h 29m,18,"Mon, Tue, Wed, Thu, Fri, Sat",,110 km,44 km/hr,33762
+31845,Sealdah - Krishnanagar City Galloping AC Local,Klkt,ER,,,SDAH,09:48,KNJ,12:07,2h 19m,12,"Mon, Tue, Wed, Thu, Fri, Sat",,100 km,43 km/hr,31846
+31846,Krishnanagar City - Sealdah Galloping AC Local,Klkt,ER,,,KNJ,13:30,SDAH,15:40,2h 10m,12,"Mon, Tue, Wed, Thu, Fri, Sat",,100 km,46 km/hr,31845
+33331,Barasat - Hasanabad Local,Klkt,ER,,,BT,12:15,HNB,13:38,1h 23m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,38 km/hr,33326
+33326,Hasanabad - Barasat Local,Klkt,ER,,,HNB,14:33,BT,15:57,1h 24m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,38 km/hr,33331
+37358,Tarakeswar - Howrah Local,Klkt,ER,,,TAK,21:38,HWH,23:07,1h 29m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,38 km/hr,37325
+37325,Howrah - Tarakeswar Local,Klkt,ER,,,HWH,10:20,TAK,11:45,1h 25m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,40 km/hr,37358
+31343,Bidhannagar Road - Kalyani Local,Klkt,ER,,,BNXR,19:27,KYI,20:36,1h 9m,15,"Mon, Tue, Wed, Thu, Fri, Sat",,44 km,39 km/hr,31340
+31340,Kalyani - Sealdah Local,Klkt,ER,,,KYI,20:55,SDAH,22:19,1h 24m,16,"Mon, Tue, Wed, Thu, Fri, Sat",,48 km,34 km/hr,31343
+35041,Katwa - Ahmadpur EMU Passenger,Klkt,ER,,,KWAE,15:50,AMP,17:10,1h 20m,12,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,52 km,39 km/hr,35042
+35042,Ahmadpur - Katwa EMU Passenger,Klkt,ER,,,AMP,17:20,KWAE,18:55,1h 35m,12,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,52 km,33 km/hr,35041
+31881,Krishnanagar City - Amghata Halt Local,Klkt,ER,Nov 17,,KNJ,06:45,AHT,07:00,0h 15m,0,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,34 km/hr,31882
+31882,Amghata Halt - Krishnanagar City Local,Klkt,ER,Nov 17,,AHT,07:08,KNJ,07:23,0h 15m,0,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,34 km/hr,31881
+31883,Krishnanagar City - Amghata Halt Local,Klkt,ER,Nov 17,,KNJ,13:30,AHT,13:45,0h 15m,0,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,34 km/hr,31884
+31884,Amghata Halt - Krishnanagar City Local,Klkt,ER,Nov 17,,AHT,13:53,KNJ,14:08,0h 15m,0,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,34 km/hr,31883
+31347,Sealdah - Kalyani Galloping AC Local,Klkt,ER,,,SDAH,15:10,KYI,16:32,1h 22m,9,"Mon, Tue, Wed, Thu, Fri, Sat",,48 km,35 km/hr,31344
+31344,Kalyani - Sealdah Galloping AC Local,Klkt,ER,,,KYI,17:02,SDAH,18:20,1h 18m,9,"Mon, Tue, Wed, Thu, Fri, Sat",,48 km,37 km/hr,31347
+31847,Sealdah - Krishnanagar City Galloping AC Local,Klkt,ER,,,SDAH,11:55,KNJ,14:11,2h 16m,12,Sun,,100 km,44 km/hr,31848
+31848,Krishnanagar City - Sealdah Galloping AC Local,Klkt,ER,,,KNJ,16:05,SDAH,18:20,2h 15m,12,Sun,,100 km,44 km/hr,31847
+33893,Dum Dum Cantt. - Bangaon Local,Klkt,ER,,,DDC,20:05,BNJ,21:40,1h 35m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,67 km,42 km/hr,33372
+33372,Bangaon - Barasat Local,Klkt,ER,,,BNJ,22:00,BT,23:18,1h 18m,12,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,54 km,42 km/hr,33893
+31787,Ranaghat - Shantipur Local,Klkt,ER,,,RHA,12:50,STB,13:18,0h 28m,4,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,20 km,43 km/hr,
+37384,Goghat - Howrah Local,Klkt,ER,,,GOGT,22:18,HWH,00:35,2h 17m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,91 km,40 km/hr,
+37404,Goghat - Tarakeswar Local,Klkt,ER,,,GOGT,09:32,TAK,10:20,0h 48m,4,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,34 km,43 km/hr,
+31790,Shantipur - Ranaghat Local,Klkt,ER,,,STB,19:15,RHA,19:45,0h 30m,4,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,20 km,40 km/hr,
+37331,Howrah - Tarakeswar Local,Klkt,ER,,,HWH,13:38,TAK,15:03,1h 25m,19,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,57 km,40 km/hr,
+37383,Howrah - Goghat Local,Klkt,ER,,,HWH,16:30,GOGT,18:52,2h 22m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,91 km,38 km/hr,
+37389,Howrah - Goghat Local,Klkt,ER,,,HWH,19:40,GOGT,22:05,2h 25m,24,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,91 km,38 km/hr,
+31762,Gede - Ranaghat Special Local,Klkt,ER,Mar 16,,GEDE,13:00,RHA,13:55,0h 55m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,43 km,47 km/hr,31931
+31761,Ranaghat - Gede Special Local,Klkt,ER,Mar 16,,RHA,07:05,GEDE,07:57,0h 52m,11,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,43 km,50 km/hr,31930
+31764,Gede - Ranaghat Special Local,Klkt,ER,Mar 16,,GEDE,20:25,RHA,21:21,0h 56m,12,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,43 km,46 km/hr,31933
+31887,Krishnanagar City - Amghata Halt Local,Klkt,ER,May 13,,KNJ,05:20,AHT,05:35,0h 15m,0,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,34 km/hr,31888
+31888,Amghata Halt - Krishnanagar City Local,Klkt,ER,May 13,,AHT,05:43,KNJ,05:58,0h 15m,0,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,8 km,34 km/hr,31887
+37814,Barddhaman - Howrah Local (via Main Line),Klkt,ER,,,BWN,04:05,HWH,06:35,2h 30m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,107 km,43 km/hr,37851
+33328,Hasanabad - Barasat Local,Klkt,ER,Jun 15,,HNB,15:20,BT,16:39,1h 19m,18,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,53 km,40 km/hr,
+33449,Sealdah - Bangaon Galloping AC Local,Klkt,ER,,,SDAH,10:33,BNJ,12:23,1h 50m,15,"Mon, Tue, Wed, Thu, Fri, Sat",,76 km,42 km/hr,33442
+33442,Bangaon - Sealdah Galloping AC Local,Klkt,ER,,,BNJ,12:35,SDAH,14:25,1h 50m,15,"Mon, Tue, Wed, Thu, Fri, Sat",,76 km,42 km/hr,33449
+33474,Barasat - Dum Dum Cantt. Local,Klkt,ER,Jul 07,,BT,16:38,DDC,17:03,0h 25m,6,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,12 km,29 km/hr,33319
+34359,Canning - Sonarpur Local,Klkt,ER,Jul 07,,CG,11:30,SPR,12:15,0h 45m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,29 km,39 km/hr,34420
+34862,Sealdah - Diamond Harbour Local,Klkt,ER,Jul 07,,SDAH,18:20,DH,20:01,1h 41m,24,"Mon, Tue, Wed, Thu, Fri, Sat",,60 km,36 km/hr,34885
+34885,Diamond Harbour - Sonarpur Local,Klkt,ER,Jul 07,,DH,20:20,SPR,21:24,1h 4m,15,"Mon, Tue, Wed, Thu, Fri, Sat",,44 km,41 km/hr,34862
+34888,Sonarpur - Diamond Harbour Local,Klkt,ER,Jul 07,,SPR,06:05,DH,07:10,1h 5m,15,"Mon, Tue, Wed, Thu, Fri, Sat",,44 km,41 km/hr,34863
+34863,Diamond Harbour - Sealdah Local,Klkt,ER,Jul 07,,DH,07:22,SDAH,08:58,1h 36m,23,"Mon, Tue, Wed, Thu, Fri, Sat",,60 km,38 km/hr,34440
+34440,Sealdah - Sonarpur Local,Klkt,ER,Jul 07,,SDAH,09:35,SPR,10:05,0h 30m,8,"Mon, Tue, Wed, Thu, Fri, Sat",,16 km,32 km/hr,34863
+37364,Arambagh - Howrah Local,Klkt,ER,,,AMBG,14:50,HWH,16:59,2h 9m,23,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,82 km,38 km/hr,37363
+34151,Komagata Maru Budge Budge - Sealdah Local,Klkt,ER,,,KBGB,18:58,SDAH,19:55,0h 57m,10,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,26 km,27 km/hr,34154
+34792,Sealdah - Namkhana Local,Klkt,ER,,,SDAH,13:20,NMKA,15:55,2h 35m,32,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,109 km,42 km/hr,34793
+31915,Sealdah - Gede Local,Klkt,ER,,,SDAH,09:58,GEDE,12:45,2h 47m,34,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,116 km,42 km/hr,31922
+31916,Gede - Sealdah Galloping Local,Klkt,ER,,,GEDE,07:07,SDAH,09:52,2h 45m,29,"Sun, Mon, Tue, Wed, Thu, Fri, Sat",,116 km,42 km/hr,31743
+Train No,Train Name,Type,Zone,Date From,Date To,From,Departure,To,Arrival,Duration,Halts,Departure Days,Sun,Mon,Tue,Wed,Thu,Fri,Sat,Distance (km),Speed (km/h),Return Train No
+08118,Digha - Panskura EMU Local,Klkt,SER,Sep 17,Dec 31,DGHA,09:30,PKU,11:50,2h 20m,16,Daily,Y,Y,Y,Y,Y,Y,Y,118,50,08117
+08117,Panskura - Digha EMU Special,Klkt,SER,Sep 17,Dec 31,PKU,07:00,DGHA,09:20,2h 20m,16,Daily,Y,Y,Y,Y,Y,Y,Y,118,50,08118
+38449,Howrah - Panskura Local,Klkt,SER,,,HWH,20:50,PKU,22:55,2h 5m,23,Mon-Sat,N,Y,Y,Y,Y,Y,Y,70,34,38408
+38438,Panskura - Howrah Local,Klkt,SER,,,PKU,15:45,HWH,17:35,1h 50m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,38,38419
+38420,Panskura - Howrah Local,Klkt,SER,,,PKU,08:30,HWH,10:40,2h 10m,23,Mon-Sat,N,Y,Y,Y,Y,Y,Y,70,32,38453
+38402,Panskura - Howrah Local,Klkt,SER,,,PKU,02:55,HWH,04:45,1h 50m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,38,38455
+38445,Howrah - Panskura Local,Klkt,SER,,,HWH,19:55,PKU,21:55,2h 0m,23,Mon-Sat,N,Y,Y,Y,Y,Y,Y,70,35,38410
+38429,Howrah - Panskura Local,Klkt,SER,,,HWH,14:35,PKU,16:35,2h 0m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,35,38442
+38405,Howrah - Panskura Local,Klkt,SER,,,HWH,06:40,PKU,08:40,2h 0m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,35,38404
+38411,Santragchi - Panskura Local,Klkt,SER,,,SRC,08:25,PKU,10:05,1h 40m,19,Daily,Y,Y,Y,Y,Y,Y,Y,63,38,38428
+38417,Howrah - Panskura Local,Klkt,SER,,,HWH,09:55,PKU,12:00,2h 5m,23,Mon-Sat,N,Y,Y,Y,Y,Y,Y,70,34,38434
+38403,Howrah - Panskura Local,Klkt,SER,,,HWH,06:20,PKU,08:15,1h 55m,23,Mon-Sat,N,Y,Y,Y,Y,Y,Y,70,37,38420
+38435,Howrah - Panskura Local,Klkt,SER,,,HWH,17:00,PKU,19:00,2h 0m,23,Mon-Sat,N,Y,Y,Y,Y,Y,Y,70,35,38450
+38433,Howrah - Panskura Local,Klkt,SER,,,HWH,15:40,PKU,17:50,2h 10m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,32,38448
+38441,Howrah - Panskura Local,Klkt,SER,,,HWH,18:30,PKU,20:30,2h 0m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,35,38414
+38919,Howrah - Amta Local,Klkt,SER,,,HWH,19:20,AMTA,21:20,2h 0m,19,Daily,Y,Y,Y,Y,Y,Y,Y,52,26,38924
+38425,Howrah - Panskura Local,Klkt,SER,,,HWH,14:00,PKU,15:55,1h 55m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,37,38440
+38406,Panskura - Howrah Local,Klkt,SER,,,PKU,04:00,HWH,06:20,2h 20m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,30,38451
+38704,Kharagpur - Howrah Local,Klkt,SER,,,KGP,03:50,HWH,06:40,2h 50m,32,Daily,Y,Y,Y,Y,Y,Y,Y,114,40,38827
+38410,Panskura - Santragachi Local,Klkt,SER,,,PKU,05:00,SRC,06:30,1h 30m,18,Daily,Y,Y,Y,Y,Y,Y,Y,62,42,38445
+38413,Howrah - Panskura Local,Klkt,SER,,,HWH,08:30,PKU,10:30,2h 0m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,35,38428
+38412,Panskura - Howrah Local,Klkt,SER,,,PKU,05:45,HWH,07:40,1h 55m,23,Mon-Sat,N,Y,Y,Y,Y,Y,Y,70,36,38419
+38414,Panskura - Howrah Local,Klkt,SER,,,PKU,06:30,HWH,08:20,1h 50m,23,Mon-Sat,N,Y,Y,Y,Y,Y,Y,70,38,38441
+38422,Panskura - Howrah Local,Klkt,SER,,,PKU,09:00,HWH,11:10,2h 10m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,32,38405
+38431,Howrah - Panskura Local,Klkt,SER,,,HWH,15:00,PKU,17:00,2h 0m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,35,38444
+38437,Howrah - Panskura Local,Klkt,SER,,,HWH,17:25,PKU,19:25,2h 0m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,35,38454
+38439,Santragachi - Panskura Galloping Local,Klkt,SER,,,SRC,18:05,PKU,19:30,1h 25m,4,Daily,Y,Y,Y,Y,Y,Y,Y,63,45,38418
+38443,Howrah - Panskura Local,Klkt,SER,,,HWH,19:10,PKU,21:10,2h 0m,23,Mon-Sat,N,Y,Y,Y,Y,Y,Y,70,35,38456
+38436,Panskura - Howrah Local,Klkt,SER,,,PKU,13:45,HWH,15:50,2h 5m,23,Mon-Sat,N,Y,Y,Y,Y,Y,Y,70,33,38421
+38448,Panskura - Howrah Local,Klkt,SER,,,PKU,18:10,HWH,20:10,2h 0m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,35,38433
+38708,Kharagpur - Howrah Local,Klkt,SER,,,KGP,06:40,HWH,09:40,3h 0m,30,Mon-Sat,N,Y,Y,Y,Y,Y,Y,115,38,38703
+38801,Howrah - Midnapore Galloping Local,Klkt,SER,,,HWH,03:00,MDN,06:15,3h 15m,29,Daily,Y,Y,Y,Y,Y,Y,Y,128,39,38808
+38703,Howrah - Kharagpur Local,Klkt,SER,,,HWH,03:30,KGP,06:15,2h 45m,32,Mon-Sat,N,Y,Y,Y,Y,Y,Y,115,42,38708
+38803,Howrah - Midnapore Local,Klkt,SER,,,HWH,04:10,MDN,07:25,3h 15m,35,Daily,Y,Y,Y,Y,Y,Y,Y,128,39,38810
+38805,Howrah - Midnapore Local,Klkt,SER,,,HWH,05:15,MDN,08:45,3h 30m,35,Daily,Y,Y,Y,Y,Y,Y,Y,128,36,38812
+38807,Howrah - Midnapore Local,Klkt,SER,,,HWH,06:30,MDN,09:55,3h 25m,35,Daily,Y,Y,Y,Y,Y,Y,Y,128,37,38814
+38707,Howrah - Kharagpur Local,Klkt,ER,,,HWH,07:20,KGP,10:15,2h 55m,32,Daily,Y,Y,Y,Y,Y,Y,Y,115,39,38716
+38809,Howrah - Midnapore Local,Klkt,SER,,,HWH,08:00,MDN,11:25,3h 25m,35,Daily,Y,Y,Y,Y,Y,Y,Y,128,37,38816
+38811,Howrah - Midnapore Local,Klkt,SER,,,HWH,08:50,MDN,12:20,3h 30m,35,Daily,Y,Y,Y,Y,Y,Y,Y,128,36,38818
+38813,Howrah - Midnapore Local,Klkt,SER,,,HWH,09:40,MDN,13:25,3h 45m,35,Daily,Y,Y,Y,Y,Y,Y,Y,128,34,38820
+38815,Howrah - Midnapore Local,Klkt,SER,,,HWH,10:30,MDN,14:00,3h 30m,33,Daily,Y,Y,Y,Y,Y,Y,Y,128,36,38822
+38817,Howrah - Midnapore Local,Klkt,SER,,,HWH,12:25,MDN,15:50,3h 25m,35,Daily,Y,Y,Y,Y,Y,Y,Y,128,37,38824
+38713,Howrah - Kharagpur Local,Klkt,SER,,,HWH,12:05,KGP,15:00,2h 55m,32,Mon-Sat,N,Y,Y,Y,Y,Y,Y,115,39,38722
+38819,Howrah - Midnapore Local,Klkt,SER,,,HWH,13:30,MDN,17:00,3h 30m,35,Daily,Y,Y,Y,Y,Y,Y,Y,128,36,38826
+38821,Howrah - Midnapore Galloping Local,Klkt,SER,,,HWH,15:50,MDN,18:50,3h 0m,17,Daily,Y,Y,Y,Y,Y,Y,Y,128,43,38828
+38823,Howrah - Midnapore Galloping Local,Klkt,SER,,,HWH,17:10,MDN,20:30,3h 20m,27,Daily,Y,Y,Y,Y,Y,Y,Y,128,38,38830
+38053,Howrah - Haldia Galloping Local,Klkt,SER,,,HWH,09:20,HLZ,12:35,3h 15m,19,Daily,Y,Y,Y,Y,Y,Y,Y,136,42,38056
+38825,Howrah - Midnapore Galloping Local,Klkt,SER,,,HWH,18:10,MDN,21:10,3h 0m,16,Daily,Y,Y,Y,Y,Y,Y,Y,128,43,38804
+38827,Howrah - Midnapore Galloping Local,Klkt,SER,,,HWH,18:40,MDN,22:10,3h 30m,22,Daily,Y,Y,Y,Y,Y,Y,Y,128,36,38704
+38719,Howrah - Kharagpur Local,Klkt,SER,,,HWH,14:15,KGP,17:30,3h 15m,32,Daily,Y,Y,Y,Y,Y,Y,Y,115,35,38728
+38829,Howrah - Midnapore Galloping Local,Klkt,SER,,,HWH,19:40,MDN,23:05,3h 25m,25,Daily,Y,Y,Y,Y,Y,Y,Y,128,37,38806
+38831,Howrah - Midnapore Local,Klkt,SER,,,HWH,20:20,MDN,23:55,3h 35m,33,Daily,Y,Y,Y,Y,Y,Y,Y,128,36,38802
+38721,Howrah - Kharagpur Local,Klkt,SER,,,HWH,16:00,KGP,19:00,3h 0m,32,Daily,Y,Y,Y,Y,Y,Y,Y,115,38,38730
+38051,Howrah - Haldia Local,Klkt,SER,,,HWH,05:40,HLZ,09:25,3h 45m,36,Daily,Y,Y,Y,Y,Y,Y,Y,139,37,38054
+38903,Howrah - Amta Local,Klkt,SER,,,HWH,04:55,AMTA,06:35,1h 40m,19,Daily,Y,Y,Y,Y,Y,Y,Y,52,31,38908
+38905,Howrah - Amta Local,Klkt,SER,,,HWH,05:55,AMTA,07:50,1h 55m,19,Daily,Y,Y,Y,Y,Y,Y,Y,52,27,38910
+38909,Howrah - Amta Local,Klkt,SER,,,HWH,11:10,AMTA,12:55,1h 45m,19,Mon-Sat,N,Y,Y,Y,Y,Y,Y,52,30,38914
+38911,Santragachi - Amta Local,Klkt,SER,,,SRC,14:00,AMTA,15:40,1h 40m,15,Mon-Sat,N,Y,Y,Y,Y,Y,Y,45,27,38916
+38913,Howrah - Amta Local,Klkt,SER,,,HWH,15:10,AMTA,17:05,1h 55m,19,Daily,Y,Y,Y,Y,Y,Y,Y,52,27,38918
+38915,Howrah - Amta Local,Klkt,SER,,,HWH,16:40,AMTA,18:30,1h 50m,19,Daily,Y,Y,Y,Y,Y,Y,Y,52,28,38920
+38917,Howrah - Amta Local,Klkt,SER,,,HWH,18:20,AMTA,20:05,1h 45m,19,Mon-Sat,N,Y,Y,Y,Y,Y,Y,52,30,38922
+38421,Howrah - Panskura Local,Klkt,SER,,,HWH,11:40,PKU,13:35,1h 55m,23,Mon-Sat,N,Y,Y,Y,Y,Y,Y,70,37,38436
+38032,Santragachi - Shalimar Local,Klkt,SER,,,SRC,10:05,SHM,10:25,0h 20m,1,Mon-Sat,N,Y,Y,Y,Y,Y,Y,5,14,38305
+38033,Shalimar - Santragachi Local,Klkt,SER,,,SHM,17:25,SRC,17:40,0h 15m,1,Daily,Y,Y,Y,Y,Y,Y,Y,5,19,38036
+38034,Santragachi - Shalimar Local,Klkt,SER,,,SRC,16:50,SHM,17:10,0h 20m,1,Daily,Y,Y,Y,Y,Y,Y,Y,5,14,38033
+38302,Mecheda - Howrah Local,Klkt,SER,,,MCA,02:45,HWH,04:35,1h 50m,19,Daily,Y,Y,Y,Y,Y,Y,Y,58,32,38315
+38308,Mecheda - Howrah Local,Klkt,SER,,,MCA,06:10,HWH,07:50,1h 40m,19,Mon-Sat,N,Y,Y,Y,Y,Y,Y,58,35,38315
+38312,Mecheda - Howrah Local,Klkt,ER,,,MCA,09:45,HWH,11:30,1h 45m,19,Mon-Sat,N,Y,Y,Y,Y,Y,Y,58,33,38303
+38314,Mecheda - Howrah Local,Klkt,SER,,,MCA,13:45,HWH,15:40,1h 55m,19,Daily,Y,Y,Y,Y,Y,Y,Y,58,30,38305
+38404,Panskura - Howrah Local,Klkt,SER,,,PKU,03:05,HWH,05:00,1h 55m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,36,38405
+38440,Panskura - Howrah Local,Klkt,SER,,,PKU,16:30,HWH,18:30,2h 0m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,35,38425
+38450,Panskura - Howrah Local,Klkt,SER,,,PKU,19:10,HWH,21:20,2h 10m,23,Mon-Sat,N,Y,Y,Y,Y,Y,Y,70,32,38435
+38444,Panskura - Howrah Local,Klkt,SER,,,PKU,17:20,HWH,19:30,2h 10m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,32,38431
+38502,Balichak - Howrah Local,Klkt,SER,,,BCK,14:30,HWH,16:50,2h 20m,28,Daily,Y,Y,Y,Y,Y,Y,Y,90,38,38501
+38904,Amta - Howrah Local,Klkt,SER,,,AMTA,05:15,HWH,07:10,1h 55m,19,Daily,Y,Y,Y,Y,Y,Y,Y,49,26,38921
+38906,Amta - Howrah Local,Klkt,SER,,,AMTA,06:40,HWH,08:30,1h 50m,19,Daily,Y,Y,Y,Y,Y,Y,Y,49,27,38923
+38908,Amta - Howrah Local,Klkt,SER,,,AMTA,08:00,HWH,10:00,2h 0m,19,Daily,Y,Y,Y,Y,Y,Y,Y,49,25,38903
+38910,Amta - Howrah Local,Klkt,SER,,,AMTA,08:55,HWH,10:50,1h 55m,19,Daily,Y,Y,Y,Y,Y,Y,Y,49,26,38905
+38914,Amta - Howrah Local,Klkt,SER,,,AMTA,13:05,HWH,15:00,1h 55m,19,Mon-Sat,N,Y,Y,Y,Y,Y,Y,49,26,38909
+38916,Amta - Howrah Local,Klkt,SER,,,AMTA,15:50,HWH,17:45,1h 55m,19,Mon-Sat,N,Y,Y,Y,Y,Y,Y,49,26,38911
+38918,Amta - Howrah Local,Klkt,SER,,,AMTA,17:25,HWH,19:20,1h 55m,19,Daily,Y,Y,Y,Y,Y,Y,Y,49,26,38913
+38920,Amta - Howrah Local,Klkt,SER,,,AMTA,18:40,HWH,20:35,1h 55m,19,Daily,Y,Y,Y,Y,Y,Y,Y,49,26,38915
+38714,Kharagpur - Howrah Galloping Local,Klkt,SER,,,KGP,07:45,HWH,10:20,2h 35m,13,Daily,Y,Y,Y,Y,Y,Y,Y,115,45,38705
+38716,Kharagpur - Howrah Local,Klkt,SER,,,KGP,11:00,HWH,13:45,2h 45m,28,Daily,Y,Y,Y,Y,Y,Y,Y,114,41,38707
+38720,Kharagpur - Howrah Local,Klkt,SER,,,KGP,14:10,HWH,17:15,3h 5m,31,Daily,Y,Y,Y,Y,Y,Y,Y,114,37,38721
+38722,Kharagpur - Howrah Local,Klkt,SER,,,KGP,15:20,HWH,18:15,2h 55m,32,Mon-Sat,N,Y,Y,Y,Y,Y,Y,114,39,38713
+38804,Midnapore - Howrah Local,Klkt,SER,,,MDN,05:25,HWH,09:05,3h 40m,35,Daily,Y,Y,Y,Y,Y,Y,Y,127,35,38825
+38806,Midnapore - Howrah Galloping Local,Klkt,SER,,,MDN,06:00,HWH,09:10,3h 10m,13,Daily,Y,Y,Y,Y,Y,Y,Y,127,40,38829
+38808,Midnapore - Howrah Galloping Local,Klkt,SER,,,MDN,06:25,HWH,09:45,3h 20m,22,Daily,Y,Y,Y,Y,Y,Y,Y,127,38,38801
+38810,Midnapore - Howrah Local,Klkt,SER,,,MDN,07:40,HWH,11:00,3h 20m,31,Daily,Y,Y,Y,Y,Y,Y,Y,127,38,38803
+38812,Midnapore - Howrah Local,Klkt,SER,,,MDN,09:00,HWH,12:15,3h 15m,35,Daily,Y,Y,Y,Y,Y,Y,Y,127,39,38805
+38814,Midnapore - Howrah Local,Klkt,SER,,,MDN,11:00,HWH,14:25,3h 25m,35,Daily,Y,Y,Y,Y,Y,Y,Y,127,37,38807
+38816,Midnapore - Howrah Local,Klkt,SER,,,MDN,11:35,HWH,14:50,3h 15m,34,Daily,Y,Y,Y,Y,Y,Y,Y,127,39,38809
+38818,Midnapore - Howrah Local,Klkt,SER,,,MDN,13:00,HWH,16:30,3h 30m,35,Daily,Y,Y,Y,Y,Y,Y,Y,127,36,38811
+38820,Midnapore - Howrah Local,Klkt,SER,,,MDN,14:20,HWH,17:55,3h 35m,35,Daily,Y,Y,Y,Y,Y,Y,Y,127,35,38813
+38822,Midnapore - Howrah Galloping Local,Klkt,SER,,,MDN,15:20,HWH,18:50,3h 30m,29,Daily,Y,Y,Y,Y,Y,Y,Y,127,36,38815
+38824,Midnapore - Howrah Galloping Local,Klkt,SER,,,MDN,16:05,HWH,19:40,3h 35m,27,Daily,Y,Y,Y,Y,Y,Y,Y,127,35,38817
+38826,Midnapore - Howrah Local,Klkt,SER,,,MDN,17:40,HWH,21:30,3h 50m,35,Daily,Y,Y,Y,Y,Y,Y,Y,127,33,38819
+38828,Midnapore - Howrah Local,Klkt,SER,,,MDN,19:30,HWH,23:00,3h 30m,35,Daily,Y,Y,Y,Y,Y,Y,Y,127,36,38821
+38830,Midnapore - Howrah Local,Klkt,SER,,,MDN,21:20,HWH,00:50,3h 30m,35,Daily,Y,Y,Y,Y,Y,Y,Y,127,36,38823
+38052,Haldia - Howrah Galloping Local,Klkt,SER,,,HLZ,06:00,HWH,09:30,3h 30m,26,Daily,Y,Y,Y,Y,Y,Y,Y,138,39,38057
+38054,Haldia - Panskura Local,Klkt,SER,,,HLZ,09:50,PKU,11:30,1h 40m,12,Daily,Y,Y,Y,Y,Y,Y,Y,69,41,38051
+38832,Midnapore - Kharagpur Local,Klkt,SER,,,MDN,22:20,KGP,23:05,0h 45m,2,Daily,Y,Y,Y,Y,Y,Y,Y,13,17,38827
+68118,Digha - Mecheda EMU,Klkt,SER,,,DGHA,12:05,MCA,15:05,3h 0m,21,Daily,Y,Y,Y,Y,Y,Y,Y,130,43,68113
+68113,Mecheda - Digha EMU,Klkt,SER,,,MCA,08:05,DGHA,11:05,3h 0m,21,Daily,Y,Y,Y,Y,Y,Y,Y,130,43,68118
+38057,Howrah - Haldia Local,Klkt,SER,,,HWH,17:55,HLZ,22:00,4h 5m,36,Daily,Y,Y,Y,Y,Y,Y,Y,139,34,38052
+38055,Panskura - Haldia Local,Klkt,SER,,,PKU,15:20,HLZ,17:05,1h 45m,12,Daily,Y,Y,Y,Y,Y,Y,Y,69,39,38058
+38058,Haldia - Howrah Galloping Local,Klkt,SER,,,HLZ,17:15,HWH,21:05,3h 50m,29,Daily,Y,Y,Y,Y,Y,Y,Y,138,36,38055
+38056,Haldia - Howrah Galloping Local,Klkt,SER,,,HLZ,15:00,HWH,18:05,3h 5m,19,Daily,Y,Y,Y,Y,Y,Y,Y,136,44,38053
+38305,Shalimar - Mecheda Local,Klkt,SER,,,SHM,10:35,MCA,12:30,1h 55m,17,Daily,Y,Y,Y,Y,Y,Y,Y,56,29,38032
+38711,Howrah - Kharagpur Local,Klkt,SER,,,HWH,11:00,KGP,14:00,3h 0m,32,Daily,Y,Y,Y,Y,Y,Y,Y,115,38,38720
+38311,Howrah - Mecheda Local,Klkt,SER,,,HWH,17:45,MCA,19:45,2h 0m,19,Daily,Y,Y,Y,Y,Y,Y,Y,58,29,38204
+38501,Howrah - Balichak Local,Klkt,SER,,,HWH,11:30,BCK,14:15,2h 45m,28,Daily,Y,Y,Y,Y,Y,Y,Y,91,33,38502
+38717,Howrah - Kharagpur Local,Klkt,SER,,,HWH,12:55,KGP,15:40,2h 45m,32,Mon-Sat,N,Y,Y,Y,Y,Y,Y,115,42,38724
+38921,Howrah - Amta Local,Klkt,SER,,,HWH,20:40,AMTA,22:35,1h 55m,19,Daily,Y,Y,Y,Y,Y,Y,Y,52,27,38904
+38922,Amta - Howrah Local,Klkt,SER,,,AMTA,20:15,HWH,21:55,1h 40m,19,Mon-Sat,N,Y,Y,Y,Y,Y,Y,49,29,38917
+38428,Panskura - Howrah Local,Klkt,SER,,,PKU,10:45,HWH,12:45,2h 0m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,35,38413
+38907,Howrah - Amta Local,Klkt,SER,,,HWH,08:40,AMTA,10:35,1h 55m,19,Daily,Y,Y,Y,Y,Y,Y,Y,52,27,38912
+38912,Amta - Howrah Local,Klkt,SER,,,AMTA,10:45,HWH,13:00,2h 15m,19,Daily,Y,Y,Y,Y,Y,Y,Y,49,22,38907
+38313,Howrah - Mecheda Local,Klkt,SER,,,HWH,19:00,MCA,21:00,2h 0m,19,Mon-Sat,N,Y,Y,Y,Y,Y,Y,58,29,38308
+38706,Kharagpur - Howrah Local,Klkt,SER,,,KGP,05:10,HWH,08:10,3h 0m,32,Daily,Y,Y,Y,Y,Y,Y,Y,114,38,38727
+38426,Panskura - Howrah Local,Klkt,SER,,,PKU,09:55,HWH,11:55,2h 0m,23,Mon-Sat,N,Y,Y,Y,Y,Y,Y,70,35,38409
+38432,Panskura - Howrah Local,Klkt,SER,,,PKU,12:00,HWH,14:00,2h 0m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,35,38415
+38204,Bagnan - Howrah Local,Klkt,SER,,,BZN,08:35,HWH,10:10,1h 35m,15,Daily,Y,Y,Y,Y,Y,Y,Y,45,28,38309
+38418,Panskura - Santragachi Local,Klkt,SER,,,PKU,08:20,SRC,10:00,1h 40m,12,Daily,Y,Y,Y,Y,Y,Y,Y,62,37,38439
+38724,Kharagpur - Howrah Local,Klkt,SER,,,KGP,17:20,HWH,20:25,3h 5m,32,Mon-Sat,N,Y,Y,Y,Y,Y,Y,114,37,38717
+38451,Howrah - Panskura Local,Klkt,SER,,,HWH,21:30,PKU,23:30,2h 0m,23,Mon-Sat,N,Y,Y,Y,Y,Y,Y,70,35,38406
+38453,Howrah - Panskura Local,Klkt,SER,,,HWH,22:20,PKU,00:30,2h 10m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,32,38420
+38454,Panskura - Howrah Local,Klkt,SER,,,PKU,20:10,HWH,22:15,2h 5m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,33,38437
+38456,Panskura - Howrah Local,Klkt,SER,,,PKU,21:20,HWH,23:20,2h 0m,23,Mon-Sat,N,Y,Y,Y,Y,Y,Y,70,35,38443
+38455,Howrah - Panskura Local,Klkt,SER,,,HWH,23:30,PKU,01:35,2h 5m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,34,38402
+38202,Bagnan - Howrah Local,Klkt,SER,,,BZN,07:20,HWH,08:40,1h 20m,15,Daily,Y,Y,Y,Y,Y,Y,Y,45,34,38321
+38309,Santragachi - Mecheda Local,Klkt,SER,,,SRC,17:48,MCA,19:15,1h 27m,15,Daily,Y,Y,Y,Y,Y,Y,Y,51,35,38204
+38802,Midnapore - Howrah Local,Klkt,SER,,,MDN,04:10,HWH,07:30,3h 20m,35,Daily,Y,Y,Y,Y,Y,Y,Y,127,38,38831
+38423,Howrah - Panskura Local,Klkt,SER,,,HWH,13:15,PKU,15:10,1h 55m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,37,
+38408,Panskura - Howrah Local,Klkt,SER,,,PKU,04:20,HWH,06:30,2h 10m,23,Mon-Sat,N,Y,Y,Y,Y,Y,Y,70,32,38449
+38430,Panskura - Howrah Local,Klkt,SER,,,PKU,11:25,HWH,13:20,1h 55m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,36,38415
+38434,Panskura - Santragachi Local,Klkt,SER,,,PKU,12:10,SRC,13:50,1h 40m,18,Mon-Sat,N,Y,Y,Y,Y,Y,Y,62,37,38417
+38301,Santragachi - Mecheda Local,Klkt,SER,,,SRC,06:40,MCA,08:00,1h 20m,15,Daily,Y,Y,Y,Y,Y,Y,Y,51,38,38316
+68116,Digha - Panskura EMU,Klkt,SER,,,DGHA,06:50,PKU,09:20,2h 30m,17,Daily,Y,Y,Y,Y,Y,Y,Y,118,47,68117
+68115,Panskura - Digha EMU,Klkt,SER,,,PKU,18:15,DGHA,21:00,2h 45m,17,Daily,Y,Y,Y,Y,Y,Y,Y,118,43,68114
+38104,Uluberia - Howrah Local,Klkt,SER,,,ULB,08:10,HWH,09:20,1h 10m,12,Mon-Sat,N,Y,Y,Y,Y,Y,Y,32,27,38103
+38105,Howrah - Uluberia Local,Klkt,SER,,,HWH,08:20,ULB,09:40,1h 20m,12,Mon-Sat,N,Y,Y,Y,Y,Y,Y,32,24,38106
+38106,Uluberia - Howrah Local,Klkt,SER,,,ULB,10:00,HWH,11:20,1h 20m,12,Mon-Sat,N,Y,Y,Y,Y,Y,Y,32,24,38105
+38310,Mecheda - Santragachi Local,Klkt,SER,,,MCA,06:55,SRC,08:15,1h 20m,14,Daily,Y,Y,Y,Y,Y,Y,Y,50,38,38309
+38306,Mecheda - Howrah Local,Klkt,SER,,,MCA,04:15,HWH,06:10,1h 55m,19,Mon-Sat,N,Y,Y,Y,Y,Y,Y,58,30,38319
+38304,Mecheda - Howrah Local,Klkt,ER,,,MCA,03:55,HWH,05:30,1h 35m,19,Daily,Y,Y,Y,Y,Y,Y,Y,58,36,38317
+38316,Mecheda - Santragachi Local,Klkt,SER,,,MCA,15:10,SRC,16:40,1h 30m,14,Daily,Y,Y,Y,Y,Y,Y,Y,50,34,38301
+38103,Howrah - Uluberia Local,Klkt,SER,,,HWH,06:55,ULB,08:00,1h 5m,12,Mon-Sat,N,Y,Y,Y,Y,Y,Y,32,30,38104
+38303,Howrah - Mecheda Local,Klkt,SER,,,HWH,07:40,MCA,09:30,1h 50m,19,Mon-Sat,N,Y,Y,Y,Y,Y,Y,58,32,38312
+38315,Howrah - Mecheda Local,Klkt,SER,,,HWH,19:30,MCA,21:15,1h 45m,19,Daily,Y,Y,Y,Y,Y,Y,Y,58,33,38308
+38317,Howrah - Mecheda Local,Klkt,SER,,,HWH,20:05,MCA,22:10,2h 5m,19,Daily,Y,Y,Y,Y,Y,Y,Y,58,28,38304
+38319,Howrah - Mecheda Local,Klkt,SER,,,HWH,22:05,MCA,23:55,1h 50m,19,Mon-Sat,N,Y,Y,Y,Y,Y,Y,58,32,38321
+38409,Howrah - Panskura Local,Klkt,SER,,,HWH,07:50,PKU,09:45,1h 55m,23,Mon-Sat,N,Y,Y,Y,Y,Y,Y,70,37,38426
+38419,Howrah - Panskura Local,Klkt,SER,,,HWH,10:00,PKU,12:10,2h 10m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,32,38412
+38923,Howrah - Amta Local,Klkt,SER,,,HWH,22:15,AMTA,00:05,1h 50m,19,Daily,Y,Y,Y,Y,Y,Y,Y,52,28,38906
+38924,Amta - Howrah Local,Klkt,SER,,,AMTA,21:30,HWH,23:30,2h 0m,19,Daily,Y,Y,Y,Y,Y,Y,Y,49,25,38919
+38321,Howrah - Mecheda Local,Klkt,SER,,,HWH,23:10,MCA,01:00,1h 50m,19,Daily,Y,Y,Y,Y,Y,Y,Y,58,32,38202
+38725,Howrah - Kharagpur Local,Klkt,SER,,,HWH,21:15,KGP,23:55,2h 40m,32,Daily,Y,Y,Y,Y,Y,Y,Y,115,43,38702
+38728,Kharagpur - Howrah Local,Klkt,SER,,,KGP,18:50,HWH,22:05,3h 15m,30,Daily,Y,Y,Y,Y,Y,Y,Y,114,35,38719
+38730,Kharagpur - Howrah Local,Klkt,SER,,,KGP,20:40,HWH,23:45,3h 5m,30,Daily,Y,Y,Y,Y,Y,Y,Y,114,37,38721
+38727,Howrah - Kharagpur Local,Klkt,SER,,,HWH,21:40,KGP,00:30,2h 50m,32,Daily,Y,Y,Y,Y,Y,Y,Y,115,40,38706
+68119,Panskura - Digha EMU,Klkt,SER,,,PKU,14:05,DGHA,16:45,2h 40m,17,Mon-Thu,N,Y,Y,Y,Y,N,N,118,44,68120
+68120,Digha - Panskura EMU,Klkt,SER,,,DGHA,17:00,PKU,19:20,2h 20m,17,Mon-Thu,N,Y,Y,Y,Y,N,N,118,51,68119
+38442,Panskura - Howrah Local,Klkt,SER,,,PKU,16:45,HWH,19:00,2h 15m,23,Daily,Y,Y,Y,Y,Y,Y,Y,70,31,38429
+68114,Digha - Panskura EMU,Klkt,SER,,,DGHA,05:45,PKU,08:10,2h 25m,17,Daily,Y,Y,Y,Y,Y,Y,Y,118,49,68115
+38702,Kharagpur - Howrah Local,Klkt,SER,,,KGP,02:30,HWH,05:10,2h 40m,32,Daily,Y,Y,Y,Y,Y,Y,Y,114,43,38725
+68117,Panskura - Digha EMU,Klkt,SER,,,PKU,19:40,DGHA,22:15,2h 35m,17,Daily,Y,Y,Y,Y,Y,Y,Y,118,46,68116

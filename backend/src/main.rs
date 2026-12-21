@@ -5,6 +5,7 @@ mod graph;
 mod handlers;
 mod models;
 mod routing;
+mod timetable;
 
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -36,9 +37,13 @@ async fn main() {
     let db_path = std::env::var("DATABASE_PATH")
         .map(PathBuf::from)
         .unwrap_or_else(|_| PathBuf::from("./data/transit.db"));
+    let timetable_path = std::env::var("TIMETABLE_PATH")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| PathBuf::from("../data/suburban_timetable.json"));
 
     let mut graph = TransitGraph::load_from_file(&network_path)
         .expect("Failed to load Kolkata transit network JSON");
+    let timetable = Arc::new(timetable::SuburbanTimetable::load_from_file(&timetable_path));
     let db = Database::open(&db_path).expect("Failed to initialize SQLite database");
 
     // Re-apply all peer-approved community contributions on startup so they stay live!
@@ -67,6 +72,7 @@ async fn main() {
     let (events_tx, _) = broadcast::channel(64);
     let state = Arc::new(AppState {
         graph: RwLock::new(graph),
+        timetable,
         db,
         live: RwLock::new(LiveState {
             scenario,
@@ -136,6 +142,8 @@ async fn main() {
         .route("/api/network", get(handlers::get_network))
         .route("/api/nodes/search", get(handlers::search_nodes))
         .route("/api/route", post(handlers::post_route))
+        .route("/api/rail/stats", get(handlers::get_rail_stats))
+        .route("/api/rail/trains", get(handlers::get_rail_trains))
         .route("/api/conditions", get(handlers::get_conditions))
         .route("/api/conditions/scenario", post(handlers::set_scenario))
         .route(

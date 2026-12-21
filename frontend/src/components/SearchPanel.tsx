@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpDown,
+  Clock,
   Crosshair,
   Loader2,
   Luggage,
@@ -31,6 +32,9 @@ interface SearchPanelProps {
   objective: RouteObjective;
   luggage: boolean;
   preferAc: boolean;
+  departAt: string | null;
+  dayOfWeek: number | null;
+  lastDepartInfo: { departAtIst: string; dayOfWeek: number } | null;
   routes: RouteOption[];
   selectedRouteId: string | null;
   snappedInfo: { origin: number; destination: number } | null;
@@ -44,6 +48,8 @@ interface SearchPanelProps {
   onObjectiveChange: (obj: RouteObjective) => void;
   onToggleLuggage: () => void;
   onTogglePreferAc: () => void;
+  onDepartChange: (departAt: string | null, dayOfWeek: number | null) => void;
+  onSheetObstructTop?: (obstructed: boolean) => void;
   onSelectRoute: (id: string | null) => void;
   onStartPickMode: (mode: 'origin' | 'destination') => void;
   onReportLeg: (draft: ReportDraft) => void;
@@ -74,6 +80,9 @@ export function SearchPanel({
   objective,
   luggage,
   preferAc,
+  departAt,
+  dayOfWeek,
+  lastDepartInfo,
   routes,
   selectedRouteId,
   snappedInfo,
@@ -87,6 +96,8 @@ export function SearchPanel({
   onObjectiveChange,
   onToggleLuggage,
   onTogglePreferAc,
+  onDepartChange,
+  onSheetObstructTop,
   onSelectRoute,
   onStartPickMode,
   onReportLeg,
@@ -101,6 +112,7 @@ export function SearchPanel({
   const [geocoding, setGeocoding] = useState(false);
   const [geocodeMsg, setGeocodeMsg] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'list' | 'detail'>('list');
+  const [timePickerOpen, setTimePickerOpen] = useState(false);
   const [sheetState, setSheetState] = useState<'peek' | 'half' | 'full'>('half');
   const [sheetHeightPx, setSheetHeightPx] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -120,6 +132,19 @@ export function SearchPanel({
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
   }, []);
+
+  useEffect(() => {
+    if (!onSheetObstructTop) return;
+    if (!isMobile) {
+      onSheetObstructTop(false);
+      return;
+    }
+    const obstructed =
+      sheetHeightPx !== null
+        ? sheetHeightPx > window.innerHeight * 0.72
+        : sheetState === 'full';
+    onSheetObstructTop(obstructed);
+  }, [isMobile, sheetHeightPx, sheetState, onSheetObstructTop]);
 
   function applySheetPreset(preset: 'peek' | 'half' | 'full') {
     setSheetHeightPx(null);
@@ -648,8 +673,8 @@ export function SearchPanel({
           })}
         </div>
 
-        {/* Context filters */}
-        <div className={`flex items-center gap-1.5 ${sheetExpanded ? '' : 'hidden md:flex'}`}>
+        {/* Context filters + Leave now / custom departure picker */}
+        <div className={`relative flex flex-wrap items-center gap-1.5 ${sheetExpanded ? '' : 'hidden md:flex'}`}>
           <button
             onClick={onToggleLuggage}
             className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
@@ -672,6 +697,89 @@ export function SearchPanel({
             <Snowflake className="w-3 h-3" />
             Prefer AC
           </button>
+          <button
+            type="button"
+            onClick={() => setTimePickerOpen((v) => !v)}
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+              departAt || dayOfWeek !== null
+                ? 'bg-indigo-600 text-white border-indigo-600'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            <Clock className="w-3 h-3" />
+            {departAt || dayOfWeek !== null
+              ? `${dayOfWeek !== null ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dayOfWeek] + ' ' : ''}${departAt || 'Now'}`
+              : 'Leave now'}
+          </button>
+
+          {timePickerOpen && (
+            <div className="absolute left-0 right-0 top-full mt-1.5 z-40 rounded-xl bg-white border border-slate-200 shadow-float p-3 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Departure Time (IST)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDepartChange(null, null);
+                    setTimePickerOpen(false);
+                  }}
+                  className="text-[10px] font-semibold text-indigo-600 hover:text-indigo-800"
+                >
+                  Use live time
+                </button>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="time"
+                  value={departAt ?? lastDepartInfo?.departAtIst ?? '09:00'}
+                  onChange={(e) =>
+                    onDepartChange(
+                      e.target.value || null,
+                      dayOfWeek !== null ? dayOfWeek : lastDepartInfo?.dayOfWeek ?? new Date().getDay()
+                    )
+                  }
+                  className="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => setTimePickerOpen(false)}
+                  className="rounded-lg bg-slate-900 text-white px-3 py-1.5 text-[11px] font-semibold hover:bg-slate-800 transition"
+                >
+                  Done
+                </button>
+              </div>
+              <div className="grid grid-cols-7 gap-1">
+                {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((lbl, idx) => {
+                  const selectedDay = dayOfWeek !== null ? dayOfWeek : lastDepartInfo?.dayOfWeek ?? new Date().getDay();
+                  const active = selectedDay === idx;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      title={['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][idx]}
+                      onClick={() =>
+                        onDepartChange(
+                          departAt ?? lastDepartInfo?.departAtIst ?? null,
+                          idx
+                        )
+                      }
+                      className={`py-1 rounded-md text-[10px] font-bold transition ${
+                        active
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      }`}
+                    >
+                      {lbl}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-[10px] text-slate-400 leading-snug">
+                Filters 1,488 suburban trains (Mon–Sat vs Sun) and Metro operating hours.
+              </p>
+            </div>
+          )}
         </div>
       </div>
 
@@ -680,6 +788,8 @@ export function SearchPanel({
         {viewMode === 'detail' && selectedRoute ? (
           <ItineraryDrawer
             route={selectedRoute}
+            departAtIst={departAt ?? lastDepartInfo?.departAtIst}
+            dayOfWeek={dayOfWeek ?? lastDepartInfo?.dayOfWeek}
             onBack={() => setViewMode('list')}
             onReportLeg={onReportLeg}
           />
@@ -863,8 +973,12 @@ function shortLegLabel(routeName: string, mode: string): string {
     return 'Metro';
   }
   if (mode === 'bus') {
-    const match = routeName.match(/(RT-?\d+|AC-?\w+|VS-?\w+|ST-?\w+|DN-?\w+|S-?\d+|E-?\d+|\d+[A-Z]?)/i);
-    return match ? `Bus ${match[1]}` : 'Bus';
+    const match = routeName.match(
+      /(RT-\d+|ACT-\d+|AC-\w+|VS-\w+|ST-\w+|DN-\w+|KB-\w+|EB-\w+|AS-\w+|SD-\w+|C-\d+[A-Z]?(?:\/\d+)?|M-\d+[A-Z]?|S-\d+[A-Z]?(?:\/[A-Z0-9]+)?|E-\d+[A-Z]?|T-\d+[A-Z]?|\d+-N|\d+[A-Z]?(?:\/\d+)?)/i
+    );
+    if (!match) return 'Bus';
+    const code = match[1].toUpperCase();
+    return /^[A-Z]/.test(code) || code.endsWith('-N') ? code : `Bus ${code}`;
   }
   if (mode === 'rail') return 'Rail';
   if (mode === 'auto') return 'Auto';

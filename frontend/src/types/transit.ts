@@ -156,6 +156,33 @@ export interface RouteRequest {
   dayOfWeek?: number;
 }
 
+export interface RailTrainSummary {
+  trainNo: string;
+  name: string;
+  zone: string;
+  origin: string;
+  destination: string;
+  fromStation: string;
+  toStation: string;
+  depTime: string;
+  arrTime: string;
+  durationMin: number;
+  daysLabel: string;
+  ac: boolean;
+  ladiesSpecial: boolean;
+  isGalloping: boolean;
+  corridorInterpolated: boolean;
+}
+
+export interface RailTrainsResponse {
+  from: string;
+  to: string;
+  day: number;
+  after: string;
+  count: number;
+  trains: RailTrainSummary[];
+}
+
 export interface TransitReport {
   id: string;
   edgeIds: string[];

@@ -69,6 +69,10 @@ export default function App() {
   const [objective, setObjective] = useState<RouteObjective>('fastest');
   const [luggage, setLuggage] = useState(false);
   const [preferAc, setPreferAc] = useState(false);
+  const [departAt, setDepartAt] = useState<string | null>(null);
+  const [dayOfWeek, setDayOfWeek] = useState<number | null>(null);
+  const [lastDepartInfo, setLastDepartInfo] = useState<{ departAtIst: string; dayOfWeek: number } | null>(null);
+  const [sheetObstructsTop, setSheetObstructsTop] = useState(false);
 
   const [routes, setRoutes] = useState<RouteOption[]>([]);
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
@@ -205,8 +209,13 @@ export default function App() {
         avoidModes: [],
         luggage,
         preferAc,
+        ...(departAt ? { departAt } : {}),
+        ...(dayOfWeek !== null ? { dayOfWeek } : {}),
       });
       setRoutes(res.routes);
+      if (res.departAtIst && res.dayOfWeek !== undefined) {
+        setLastDepartInfo({ departAtIst: res.departAtIst, dayOfWeek: res.dayOfWeek });
+      }
       setSnappedInfo({
         origin: res.originSnappedCount,
         destination: res.destinationSnappedCount,
@@ -223,7 +232,7 @@ export default function App() {
     } finally {
       setLoadingRoutes(false);
     }
-  }, [origin, destination, objective, luggage, preferAc]);
+  }, [origin, destination, objective, luggage, preferAc, departAt, dayOfWeek]);
 
   useEffect(() => {
     compute();
@@ -384,6 +393,9 @@ export default function App() {
         objective={objective}
         luggage={luggage}
         preferAc={preferAc}
+        departAt={departAt}
+        dayOfWeek={dayOfWeek}
+        lastDepartInfo={lastDepartInfo}
         routes={routes}
         selectedRouteId={selectedRouteId}
         snappedInfo={snappedInfo}
@@ -397,6 +409,14 @@ export default function App() {
         onObjectiveChange={setObjective}
         onToggleLuggage={() => setLuggage((v) => !v)}
         onTogglePreferAc={() => setPreferAc((v) => !v)}
+        onDepartChange={(time, day) => {
+          setDepartAt(time);
+          setDayOfWeek(day);
+        }}
+        onSheetObstructTop={(obstructed) => {
+          setSheetObstructsTop(obstructed);
+          if (obstructed) setLayersOpen(false);
+        }}
         onSelectRoute={setSelectedRouteId}
         onStartPickMode={(mode) => setPickMode((cur) => (cur === mode ? null : mode))}
         onReportLeg={(draft) => {
@@ -407,8 +427,14 @@ export default function App() {
         onOpenRoutes={(mode) => navigate(mode === 'metro' ? 'metro' : 'routes')}
       />
 
-      <div className="fixed top-3 left-3 right-3 md:left-auto md:top-4 md:right-4 z-30 flex items-center justify-end gap-1.5 md:gap-2 pointer-events-none">
-        <div className="relative pointer-events-auto">
+      <div
+        className={`fixed top-3 left-3 right-3 md:left-auto md:top-4 md:right-4 z-30 flex items-center justify-end gap-1.5 md:gap-2 pointer-events-none transition-all duration-200 ${
+          sheetObstructsTop
+            ? 'opacity-0 -translate-y-2 md:opacity-100 md:translate-y-0'
+            : 'opacity-100 translate-y-0'
+        }`}
+      >
+        <div className={`relative ${sheetObstructsTop ? 'pointer-events-none md:pointer-events-auto' : 'pointer-events-auto'}`}>
           <button
             onClick={() => setLayersOpen((v) => !v)}
             className="inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md border border-slate-200 px-3 md:px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-card hover:bg-slate-50 transition"
@@ -472,7 +498,7 @@ export default function App() {
 
         <button
           onClick={() => setConditionsOpen((v) => !v)}
-          className={`pointer-events-auto inline-flex items-center gap-1.5 md:gap-2 rounded-full border px-3 md:px-3.5 py-2 text-xs font-semibold shadow-card backdrop-blur-md transition ${
+          className={`${sheetObstructsTop ? 'pointer-events-none md:pointer-events-auto' : 'pointer-events-auto'} inline-flex items-center gap-1.5 md:gap-2 rounded-full border px-3 md:px-3.5 py-2 text-xs font-semibold shadow-card backdrop-blur-md transition ${
             conditions?.scenario === 'heavy_monsoon'
               ? 'bg-sky-600 text-white border-sky-600'
               : conditions?.scenario === 'office_peak'
@@ -500,7 +526,7 @@ export default function App() {
             setPickedReportCoords(null);
             setReportDraft(INITIAL_DRAFT);
           }}
-          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-slate-900 text-white px-3 md:px-3.5 py-2 text-xs font-semibold shadow-card hover:bg-slate-800 transition"
+          className={`${sheetObstructsTop ? 'pointer-events-none md:pointer-events-auto' : 'pointer-events-auto'} inline-flex items-center gap-1.5 rounded-full bg-slate-900 text-white px-3 md:px-3.5 py-2 text-xs font-semibold shadow-card hover:bg-slate-800 transition`}
         >
           <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
           Report

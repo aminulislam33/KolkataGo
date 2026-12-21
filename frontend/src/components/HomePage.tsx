@@ -110,17 +110,17 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
       <section className="relative z-10 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5 sm:pt-0 sm:-mt-8 pb-10 sm:pb-12">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
           <StatCard
-            value={stats ? stats.nodesCount.toLocaleString() : '463'}
+            value={stats ? stats.nodesCount.toLocaleString() : '597'}
             label="Transit Hubs & Stops"
             accent="border-t-[#004B8D]"
           />
           <StatCard
-            value={stats ? stats.edgesCount.toLocaleString() : '6,352'}
+            value={stats ? stats.edgesCount.toLocaleString() : '9,613'}
             label="Directed Route Links"
             accent="border-t-[#009B5D]"
           />
           <StatCard
-            value={stats ? `${stats.routesCount}+` : '257+'}
+            value={stats ? `${stats.routesCount}+` : '363+'}
             label="Active Transit Routes"
             accent="border-t-[#F5B700]"
           />
@@ -147,30 +147,54 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
           </p>
         </div>
 
-        <div className="grid sm:grid-cols-2 gap-5">
+        <div className="grid sm:grid-cols-2 gap-6">
           <FeatureCard
             index="01"
-            accent="text-[#004B8D] border-t-[#004B8D]"
+            image="/feature-multimodal.jpg"
+            imageAlt="Kolkata train, Metro, bus, taxi, auto-rickshaw, and hand-pulled rickshaw connecting on one smartphone transit map"
+            badgeClass="bg-[#004B8D] text-white"
+            accentClass="text-[#004B8D] group-hover:text-[#003a6e]"
+            borderAccent="border-t-[#004B8D]"
             title="Every Mode, One Seamless Trip"
             description="Type any shop, street, landmark, or use live GPS. We match nearby stops across Metro, Suburban Rail, Bus, Minibus, and Auto — then compare fastest, cheapest, shortest, and AC options side by side."
+            cta="Open Trip Planner"
+            onClick={() => onNavigate('planner')}
           />
           <FeatureCard
             index="02"
-            accent="text-[#009B5D] border-t-[#009B5D]"
+            image="/feature-directory.jpg"
+            imageAlt="Search bus routes and explore all 5 operational Kolkata Metro lines with stop lists and interchanges"
+            badgeClass="bg-[#009B5D] text-white"
+            accentClass="text-[#009B5D] group-hover:text-[#007f4c]"
+            borderAccent="border-t-[#009B5D]"
             title="Instant Bus & Metro Directory"
             description="Look up any bus route by number, name, or source-to-destination stop pair with street-matched maps and full stop lists — plus explore all 5 operational Kolkata Metro lines and interchanges."
+            cta="Browse Routes & Metro"
+            onClick={() => onNavigate('routes')}
           />
           <FeatureCard
             index="03"
-            accent="text-[#B45309] border-t-[#F5B700]"
+            image="/feature-conditions.jpg"
+            imageAlt="Live Kolkata conditions showing Open-Meteo rainfall tracking, waterlogging, traffic jams, roadblocks, and verified commuter reports"
+            badgeClass="bg-[#D97706] text-white"
+            accentClass="text-[#B45309] group-hover:text-[#92400E]"
+            borderAccent="border-t-[#F5B700]"
             title="Verified Real-World Conditions"
             description="Report waterlogging, jams, or roadblocks by typing the shop outside your window, using GPS, or dropping a pin. Reports merge duplicates, check live Kolkata rainfall via Open-Meteo, and reward on-scene confirmations."
+            cta="Check Live Conditions"
+            onClick={() => onNavigate('planner')}
           />
           <FeatureCard
             index="04"
-            accent="text-rose-600 border-t-rose-500"
+            image="/feature-community.jpg"
+            imageAlt="Community transit map workflow showing adding missing stops, OpenStreetMap and Wikipedia auto-fill, and 3 peer confirmations"
+            badgeClass="bg-rose-600 text-white"
+            accentClass="text-rose-600 group-hover:text-rose-700"
+            borderAccent="border-t-rose-500"
             title="Community-Powered & Peer-Reviewed"
             description="Missing your neighborhood bus, railway station, or auto stand? Share whatever partial stops you know — we auto-fill missing details from OpenStreetMap & Wikipedia, let you verify first, and push it live once 3 peers confirm."
+            cta="Add or Review a Route"
+            onClick={() => onNavigate('contribute')}
           />
         </div>
       </section>
@@ -277,22 +301,58 @@ function StatCard({
 
 function FeatureCard({
   index,
-  accent,
+  image,
+  imageAlt,
+  badgeClass,
+  accentClass,
+  borderAccent,
   title,
   description,
+  cta,
+  onClick,
 }: {
   index: string;
-  accent: string;
+  image: string;
+  imageAlt: string;
+  badgeClass: string;
+  accentClass: string;
+  borderAccent: string;
   title: string;
   description: string;
+  cta: string;
+  onClick: () => void;
 }) {
   return (
-    <div className={`rounded-2xl bg-white border border-slate-200/90 border-t-4 ${accent} shadow-card p-6 space-y-2.5`}>
-      <span className="block text-xs font-extrabold tracking-widest uppercase">
-        {index}
-      </span>
-      <h3 className="text-base font-bold text-[#0B2D4D]">{title}</h3>
-      <p className="text-sm text-slate-600 leading-relaxed">{description}</p>
-    </div>
+    <button
+      type="button"
+      onClick={onClick}
+      className={`group text-left flex flex-col overflow-hidden rounded-3xl bg-white border border-slate-200/90 border-t-4 ${borderAccent} shadow-card hover:shadow-float hover:-translate-y-0.5 transition-all duration-200`}
+    >
+      <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100 border-b border-slate-100">
+        <img
+          src={image}
+          alt={imageAlt}
+          loading="lazy"
+          className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-300"
+        />
+        <span
+          className={`absolute top-3 left-3 rounded-full ${badgeClass} px-2.5 py-1 text-[11px] font-extrabold tracking-widest shadow-sm`}
+        >
+          {index}
+        </span>
+      </div>
+      <div className="flex-1 flex flex-col p-5 sm:p-6 space-y-2.5">
+        <h3 className="text-base sm:text-lg font-extrabold tracking-tight text-[#0B2D4D]">
+          {title}
+        </h3>
+        <p className="text-sm text-slate-600 leading-relaxed flex-1">{description}</p>
+        <div
+          className={`pt-2 inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold ${accentClass} transition-colors`}
+        >
+          {cta}
+          <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+        </div>
+      </div>
+    </button>
   );
 }

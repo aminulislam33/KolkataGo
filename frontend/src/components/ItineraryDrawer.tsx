@@ -5,22 +5,60 @@ import {
   ChevronDown,
   ChevronUp,
   Flag,
+  Loader2,
   Luggage,
   ShieldCheck,
   Snowflake,
+  TrainFront,
 } from 'lucide-react';
-import type { RouteLeg, RouteOption } from '../types/transit';
+import type { RailTrainSummary, RouteLeg, RouteOption } from '../types/transit';
+import { api } from '../lib/api';
 import { formatDistance, formatDuration, formatFare, MODE_META } from '../lib/format';
 import type { ReportDraft } from './ReportModal';
 
 interface ItineraryDrawerProps {
   route: RouteOption;
+  departAtIst?: string;
+  dayOfWeek?: number;
   onBack: () => void;
   onReportLeg: (draft: ReportDraft) => void;
 }
 
-export function ItineraryDrawer({ route, onBack, onReportLeg }: ItineraryDrawerProps) {
+export function ItineraryDrawer({
+  route,
+  departAtIst,
+  dayOfWeek,
+  onBack,
+  onReportLeg,
+}: ItineraryDrawerProps) {
   const [expandedLegs, setExpandedLegs] = useState<Record<number, boolean>>({});
+  const [openTrainsLeg, setOpenTrainsLeg] = useState<Record<number, boolean>>({});
+  const [legTrains, setLegTrains] = useState<Record<number, RailTrainSummary[]>>({});
+  const [loadingTrains, setLoadingTrains] = useState<Record<number, boolean>>({});
+  const [trainErrors, setTrainErrors] = useState<Record<number, string>>({});
+
+  async function toggleNextTrains(idx: number, leg: RouteLeg) {
+    const nextOpen = !openTrainsLeg[idx];
+    setOpenTrainsLeg((prev) => ({ ...prev, [idx]: nextOpen }));
+    if (!nextOpen || legTrains[idx]) return;
+
+    setLoadingTrains((prev) => ({ ...prev, [idx]: true }));
+    setTrainErrors((prev) => ({ ...prev, [idx]: '' }));
+    try {
+      const res = await api.getRailTrains({
+        from: leg.from.id,
+        to: leg.to.id,
+        day: dayOfWeek,
+        after: leg.nextDeparture || departAtIst,
+        limit: 5,
+      });
+      setLegTrains((prev) => ({ ...prev, [idx]: res.trains }));
+    } catch {
+      setTrainErrors((prev) => ({ ...prev, [idx]: 'Could not load upcoming trains.' }));
+    } finally {
+      setLoadingTrains((prev) => ({ ...prev, [idx]: false }));
+    }
+  }
 
   function toggleStops(idx: number) {
     setExpandedLegs((prev) => ({ ...prev, [idx]: !prev[idx] }));
@@ -201,6 +239,76 @@ export function ItineraryDrawer({ route, onBack, onReportLeg }: ItineraryDrawerP
                         </span>
                       )}
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => toggleNextTrains(idx, leg)}
+                      className="mt-1 inline-flex items-center gap-1 rounded-md bg-white border border-indigo-200 hover:border-indigo-400 px-2 py-1 text-[10px] font-bold text-indigo-700 transition"
+                    >
+                      <TrainFront className="w-3 h-3" />
+                      {openTrainsLeg[idx] ? 'Hide upcoming trains' : 'Next 5 trains'}
+                      {openTrainsLeg[idx] ? (
+                        <ChevronUp className="w-3 h-3" />
+                      ) : (
+                        <ChevronDown className="w-3 h-3" />
+                      )}
+                    </button>
+                    {openTrainsLeg[idx] && (
+                      <div className="mt-1.5 rounded-md bg-white border border-indigo-100 divide-y divide-indigo-50 overflow-hidden">
+                        {loadingTrains[idx] && (
+                          <div className="px-2.5 py-2 flex items-center gap-1.5 text-[10px] text-indigo-600">
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                            Loading schedule...
+                          </div>
+                        )}
+                        {!loadingTrains[idx] && trainErrors[idx] && (
+                          <div className="px-2.5 py-2 text-[10px] text-rose-600">
+                            {trainErrors[idx]}
+                          </div>
+                        )}
+                        {!loadingTrains[idx] && !trainErrors[idx] && (legTrains[idx]?.length ?? 0) === 0 && (
+                          <div className="px-2.5 py-2 text-[10px] text-slate-500">
+                            No more scheduled trains listed for this segment today.
+                          </div>
+                        )}
+                        {!loadingTrains[idx] &&
+                          (legTrains[idx] ?? []).map((t) => (
+                            <div
+                              key={`${t.trainNo}-${t.depTime}`}
+                              className="px-2.5 py-1.5 flex items-center justify-between gap-2 text-[10px]"
+                            >
+                              <div className="min-w-0">
+                                <div className="font-bold text-slate-900 truncate">
+                                  #{t.trainNo}{' '}
+                                  <span className="font-semibold text-indigo-700">
+                                    {t.depTime} → {t.arrTime}
+                                  </span>
+                                </div>
+                                <div className="text-slate-500 truncate">{t.name}</div>
+                              </div>
+                              <div className="shrink-0 flex items-center gap-1">
+                                {t.isGalloping && (
+                                  <span className="rounded bg-indigo-100 text-indigo-700 px-1 py-0.5 font-semibold">
+                                    Fast
+                                  </span>
+                                )}
+                                {t.ladiesSpecial && (
+                                  <span className="rounded bg-pink-100 text-pink-700 px-1 py-0.5 font-semibold">
+                                    Ladies
+                                  </span>
+                                )}
+                                {t.ac && (
+                                  <span className="rounded bg-sky-100 text-sky-700 px-1 py-0.5 font-semibold">
+                                    AC
+                                  </span>
+                                )}
+                                <span className="text-slate-400 font-semibold">
+                                  {t.durationMin}m
+                                </span>
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                    )}
                   </div>
                 )}
 

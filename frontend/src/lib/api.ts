@@ -7,6 +7,7 @@ import type {
   EnrichContributionRequest,
   EnrichContributionResponse,
   NetworkResponse,
+  RailTrainsResponse,
   RouteRequest,
   RouteResponse,
   SiteStats,
@@ -62,6 +63,13 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  getRailTrains: (params: { from: string; to: string; day?: number; after?: string; limit?: number }) => {
+    const qs = new URLSearchParams({ from: params.from, to: params.to });
+    if (params.day !== undefined) qs.set('day', String(params.day));
+    if (params.after) qs.set('after', params.after);
+    if (params.limit !== undefined) qs.set('limit', String(params.limit));
+    return requestJson<RailTrainsResponse>(`/rail/trains?${qs.toString()}`);
+  },
   getConditions: () => requestJson<ConditionsResponse>('/conditions'),
   setScenario: (scenario: TrafficScenario) =>
     requestJson<ConditionsResponse>('/conditions/scenario', {

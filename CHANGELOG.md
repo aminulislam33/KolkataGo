@@ -5,6 +5,24 @@ This project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PA
 
 ---
 
+## [1.4.0] — 2026-12-21
+
+### Added
+- **Illustrated Home Feature Cards:** Redesigned all 4 Home page capability cards with custom `16:9` Kolkata transit illustrations (`feature-multimodal.jpg`, `feature-directory.jpg`, `feature-conditions.jpg`, `feature-community.jpg`), hover elevation, and direct navigation links.
+- **`Leave now` Departure Time & Day Picker:** Added IST time & `Sun–Sat` day selector inside the Trip Planner (`departAt` / `dayOfWeek`), unlocking live filtering for the `1,488`-train suburban rail timetable and Metro operating hours.
+- **`Next 5 trains` Panel:** Added expandable upcoming train departures on rail legs inside `ItineraryDrawer`, powered by `GET /api/rail/trains` (now accepts graph node IDs like `r_sealdah` directly).
+- **East, North-East & South-East Kolkata Expansion (already merged in `39d0561`):** `+53` verified routes and `+34` stops (`597` nodes, `9,613` directed edges, `363` active routes, `100%` reachable).
+
+### Fixed
+- **Mobile Top-Bar Overlap:** Floating `Layers` / `Alerts` / `Report` pills now smoothly fade out and disable clicks whenever the mobile bottom sheet enters `Full` mode or is dragged above `72%` of the viewport.
+- **Bus Route Label Parsing:** Expanded `shortLegLabel()` to format `RT-`, `ACT-`, `AC-`, `VS-`, `ST-`, `DN-`, `KB-`, `EB-`, `AS-`, `SD-`, `C-`, `M-`, `S-`, `E-`, `T-`, `5-N`, `6-N`, and slash variants accurately.
+
+### Changed
+- **Home Stats Fallbacks:** Updated fallback numbers to `597` nodes, `9,613` directed edges, and `363+` routes.
+- **Android Build:** Bumped `versionCode` to `3` and `versionName` to `1.4.0`.
+
+---
+
 ## [1.3.0] — 2026-12-21
 
 ### Added

@@ -279,12 +279,24 @@ pub async fn get_rail_trains(
     let (now_min, now_dow) = current_ist_clock();
     let day = q.day.filter(|&d| d < 7).unwrap_or(now_dow);
     let after_min = q.after.as_deref().and_then(parse_hhmm).unwrap_or(now_min);
+    let from_code = state
+        .timetable
+        .node_to_code
+        .get(&q.from)
+        .map(|s| s.as_str())
+        .unwrap_or(q.from.as_str());
+    let to_code = state
+        .timetable
+        .node_to_code
+        .get(&q.to)
+        .map(|s| s.as_str())
+        .unwrap_or(q.to.as_str());
     let trains = state
         .timetable
-        .query_trains(&q.from, &q.to, day, after_min, q.limit.min(80));
+        .query_trains(from_code, to_code, day, after_min, q.limit.min(80));
     Json(serde_json::json!({
-        "from": q.from.to_uppercase(),
-        "to": q.to.to_uppercase(),
+        "from": from_code.to_uppercase(),
+        "to": to_code.to_uppercase(),
         "day": day,
         "after": format_hhmm(after_min),
         "count": trains.len(),

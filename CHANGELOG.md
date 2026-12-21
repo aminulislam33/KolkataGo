@@ -5,6 +5,22 @@ This project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PA
 
 ---
 
+## [1.5.0] — 2026-12-21
+
+### Added
+- **Saved Places & Recent Trips:** Local `Home` / `College` quick slots and last 5 recent trips (`frontend/src/lib/storage.ts`), plus one-tap save from active destinations.
+- **Quick Route Comparison Strip:** Pinned 3-tile selector above route cards comparing **Fastest**, **Cheapest**, and **Fewest hops / Direct**.
+- **Interactive Leg Highlight & Zoom:** Tapping any step in `ItineraryDrawer` dims the rest of the route and zooms smoothly onto that leg (`Full route` button to reset).
+- **Floating GPS Recenter & Accuracy Ring:** Added a translucent accuracy circle around live GPS fixes and a floating recenter button that tracks dynamically above the mobile sheet.
+- **Keyboard Autocomplete Navigation:** Full `↑` / `↓` / `Enter` / `Esc` navigation with ARIA listbox/option semantics and auto-scroll-into-view in `SearchPanel`.
+- **Route Card Skeletons:** Replaced the plain loading spinner with shimmer skeleton cards matching the comparison strip and route layout.
+
+### Changed
+- **Cleaner Route Cards & Mobile Sheet:** Compact leg chips with walk icons (`<Footprints />`), explicit `Direct` / `N transfers` badges, clean 2-line trade-off summaries (no mid-word truncation), right-sized `44dvh` empty mobile `Split` sheet, and smooth `fitBounds` re-centering when toggling or dragging the mobile sheet.
+- **Android Build:** Bumped `versionCode` to `4` and `versionName` to `1.5.0`.
+
+---
+
 ## [1.4.0] — 2026-12-21
 
 ### Added

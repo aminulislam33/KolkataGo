@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Activity, AlertTriangle, Layers, MapPin, X } from 'lucide-react';
+import { Activity, AlertTriangle, Layers, LocateFixed, MapPin, X } from 'lucide-react';
 import type {
   AppPage,
   ConditionsResponse,
@@ -22,6 +22,7 @@ import { SearchPanel } from './components/SearchPanel';
 import { ConditionsDrawer } from './components/ConditionsDrawer';
 import { ReportModal, type ReportDraft } from './components/ReportModal';
 import { SiteHeader } from './components/SiteHeader';
+import { addRecentTrip } from './lib/storage';
 import { HomePage } from './components/HomePage';
 import { AboutPage, ContactPage, DataCredibilityPage } from './components/InfoPages';
 import { RoutesDirectoryPage } from './components/RoutesDirectoryPage';
@@ -65,6 +66,7 @@ export default function App() {
   const [origin, setOrigin] = useState<PlacePoint | null>(DEFAULT_ORIGIN);
   const [destination, setDestination] = useState<PlacePoint | null>(null);
   const [gpsStatus, setGpsStatus] = useState<'locating' | 'ready' | 'fallback'>('locating');
+  const [gpsAccuracyMeters, setGpsAccuracyMeters] = useState<number | null>(null);
 
   const [objective, setObjective] = useState<RouteObjective>('fastest');
   const [luggage, setLuggage] = useState(false);
@@ -73,6 +75,11 @@ export default function App() {
   const [dayOfWeek, setDayOfWeek] = useState<number | null>(null);
   const [lastDepartInfo, setLastDepartInfo] = useState<{ departAtIst: string; dayOfWeek: number } | null>(null);
   const [sheetObstructsTop, setSheetObstructsTop] = useState(false);
+  const [highlightedLegIndex, setHighlightedLegIndex] = useState<number | null>(null);
+  const [mobileSheetBottomRatio, setMobileSheetBottomRatio] = useState(0.54);
+  const [sheetFitKey, setSheetFitKey] = useState(0);
+  const [recenterSignal, setRecenterSignal] = useState(0);
+  const [recentTripsVersion, setRecentTripsVersion] = useState(0);
 
   const [routes, setRoutes] = useState<RouteOption[]>([]);
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
@@ -162,7 +169,7 @@ export default function App() {
     setGpsStatus('locating');
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        const { latitude, longitude } = pos.coords;
+        const { latitude, longitude, accuracy } = pos.coords;
         const inKolkata =
           latitude >= 22.3 && latitude <= 22.8 && longitude >= 88.15 && longitude <= 88.6;
         if (inKolkata) {
@@ -172,8 +179,11 @@ export default function App() {
             lng: longitude,
             source: 'gps',
           });
+          setGpsAccuracyMeters(Number.isFinite(accuracy) ? accuracy : null);
           setGpsStatus('ready');
+          setRecenterSignal((n) => n + 1);
         } else {
+          setGpsAccuracyMeters(null);
           setGpsStatus('fallback');
           showToast('Outside Kolkata coverage — defaulted start to Esplanade');
         }
@@ -213,6 +223,11 @@ export default function App() {
         ...(dayOfWeek !== null ? { dayOfWeek } : {}),
       });
       setRoutes(res.routes);
+      setHighlightedLegIndex(null);
+      if (res.routes.length > 0) {
+        addRecentTrip(origin, destination);
+        setRecentTripsVersion((v) => v + 1);
+      }
       if (res.departAtIst && res.dayOfWeek !== undefined) {
         setLastDepartInfo({ departAtIst: res.departAtIst, dayOfWeek: res.dayOfWeek });
       }
@@ -374,9 +389,14 @@ export default function App() {
       <MapCanvas
         network={network}
         origin={origin}
+        gpsAccuracyMeters={gpsAccuracyMeters}
         destination={destination}
         routes={routes}
         selectedRouteId={selectedRouteId}
+        highlightedLegIndex={highlightedLegIndex}
+        mobileSheetBottomRatio={mobileSheetBottomRatio}
+        sheetFitKey={sheetFitKey}
+        recenterSignal={recenterSignal}
         reports={conditions?.activeReports ?? []}
         visibleModes={visibleModes}
         showIncidents={showIncidents}
@@ -398,6 +418,8 @@ export default function App() {
         lastDepartInfo={lastDepartInfo}
         routes={routes}
         selectedRouteId={selectedRouteId}
+        highlightedLegIndex={highlightedLegIndex}
+        recentTripsVersion={recentTripsVersion}
         snappedInfo={snappedInfo}
         loadingRoutes={loadingRoutes}
         routeError={routeError}
@@ -405,6 +427,10 @@ export default function App() {
         onUseGps={requestGps}
         onSetOrigin={setOrigin}
         onSetDestination={setDestination}
+        onSelectTrip={(orig, dest) => {
+          setOrigin(orig);
+          setDestination(dest);
+        }}
         onSwap={handleSwap}
         onObjectiveChange={setObjective}
         onToggleLuggage={() => setLuggage((v) => !v)}
@@ -417,6 +443,11 @@ export default function App() {
           setSheetObstructsTop(obstructed);
           if (obstructed) setLayersOpen(false);
         }}
+        onSheetLayoutChange={(ratio, refit) => {
+          setMobileSheetBottomRatio(ratio);
+          if (refit) setSheetFitKey((k) => k + 1);
+        }}
+        onHighlightLeg={setHighlightedLegIndex}
         onSelectRoute={setSelectedRouteId}
         onStartPickMode={(mode) => setPickMode((cur) => (cur === mode ? null : mode))}
         onReportLeg={(draft) => {
@@ -532,6 +563,26 @@ export default function App() {
           Report
         </button>
       </div>
+
+      {/* Floating GPS Recenter button (bottom-right above zoom controls on desktop, above sheet on mobile) */}
+      <button
+        type="button"
+        onClick={() => {
+          if (origin?.source === 'gps') {
+            setRecenterSignal((n) => n + 1);
+          } else {
+            requestGps();
+          }
+        }}
+        title={origin?.source === 'gps' ? 'Center on your live location' : 'Locate me with GPS'}
+        aria-label="Center on live GPS location"
+        className={`fixed right-4 md:bottom-[112px] z-20 w-10 h-10 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-card flex items-center justify-center text-slate-700 hover:text-[#004B8D] hover:bg-white transition-all max-md:bottom-[var(--gps-btn-bottom)] ${
+          sheetObstructsTop ? 'opacity-0 pointer-events-none md:opacity-100 md:pointer-events-auto' : 'opacity-100'
+        }`}
+        style={{ ['--gps-btn-bottom' as string]: `calc(${Math.round(mobileSheetBottomRatio * 100)}dvh + 12px)` }}
+      >
+        <LocateFixed className={`w-4 h-4 ${origin?.source === 'gps' ? 'text-blue-600' : 'text-slate-600'}`} />
+      </button>
 
       {pickMode && (
         <div className="fixed top-16 md:top-20 left-1/2 -translate-x-1/2 z-40 w-[calc(100vw-2rem)] max-w-sm flex items-center justify-between md:justify-center gap-2 rounded-full bg-slate-900 text-white px-4 py-2 text-xs font-semibold shadow-float">

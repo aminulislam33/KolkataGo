@@ -4,13 +4,20 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpDown,
+  Bookmark,
   Clock,
   Crosshair,
+  Footprints,
+  GraduationCap,
+  History,
+  Home,
   Loader2,
   Luggage,
   MapPin,
+  Plus,
   Search,
   Snowflake,
+  Trash2,
   X,
 } from 'lucide-react';
 import type {
@@ -21,6 +28,15 @@ import type {
 } from '../types/transit';
 import { api } from '../lib/api';
 import { searchKolkataPlaces, type GeocodedPlace } from '../lib/geocode';
+import {
+  clearRecentTrips,
+  loadRecentTrips,
+  loadSavedPlaces,
+  savePlaceSlot,
+  type RecentTrip,
+  type SavedPlacesMap,
+  type SavedSlot,
+} from '../lib/storage';
 import { formatDistance, formatDuration, formatFare, MODE_META, NODE_TYPE_LABEL } from '../lib/format';
 import { ItineraryDrawer } from './ItineraryDrawer';
 import type { ReportDraft } from './ReportModal';
@@ -37,6 +53,8 @@ interface SearchPanelProps {
   lastDepartInfo: { departAtIst: string; dayOfWeek: number } | null;
   routes: RouteOption[];
   selectedRouteId: string | null;
+  highlightedLegIndex: number | null;
+  recentTripsVersion?: number;
   snappedInfo: { origin: number; destination: number } | null;
   loadingRoutes: boolean;
   routeError: string | null;
@@ -44,12 +62,15 @@ interface SearchPanelProps {
   onUseGps: () => void;
   onSetOrigin: (place: PlacePoint | null) => void;
   onSetDestination: (place: PlacePoint | null) => void;
+  onSelectTrip?: (origin: PlacePoint, destination: PlacePoint) => void;
   onSwap: () => void;
   onObjectiveChange: (obj: RouteObjective) => void;
   onToggleLuggage: () => void;
   onTogglePreferAc: () => void;
   onDepartChange: (departAt: string | null, dayOfWeek: number | null) => void;
   onSheetObstructTop?: (obstructed: boolean) => void;
+  onSheetLayoutChange?: (ratio: number, refit: boolean) => void;
+  onHighlightLeg: (index: number | null) => void;
   onSelectRoute: (id: string | null) => void;
   onStartPickMode: (mode: 'origin' | 'destination') => void;
   onReportLeg: (draft: ReportDraft) => void;
@@ -85,6 +106,8 @@ export function SearchPanel({
   lastDepartInfo,
   routes,
   selectedRouteId,
+  highlightedLegIndex,
+  recentTripsVersion = 0,
   snappedInfo,
   loadingRoutes,
   routeError,
@@ -92,12 +115,15 @@ export function SearchPanel({
   onUseGps,
   onSetOrigin,
   onSetDestination,
+  onSelectTrip,
   onSwap,
   onObjectiveChange,
   onToggleLuggage,
   onTogglePreferAc,
   onDepartChange,
   onSheetObstructTop,
+  onSheetLayoutChange,
+  onHighlightLeg,
   onSelectRoute,
   onStartPickMode,
   onReportLeg,
@@ -109,10 +135,14 @@ export function SearchPanel({
   const [destText, setDestText] = useState('');
   const [suggestions, setSuggestions] = useState<TransitNode[]>([]);
   const [placeSuggestions, setPlaceSuggestions] = useState<GeocodedPlace[]>([]);
+  const [highlightIdx, setHighlightIdx] = useState<number>(-1);
   const [geocoding, setGeocoding] = useState(false);
   const [geocodeMsg, setGeocodeMsg] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'list' | 'detail'>('list');
   const [timePickerOpen, setTimePickerOpen] = useState(false);
+  const [savedPlaces, setSavedPlaces] = useState<SavedPlacesMap>(() => loadSavedPlaces());
+  const [recentTrips, setRecentTrips] = useState<RecentTrip[]>(() => loadRecentTrips());
+  const [savingSlotMsg, setSavingSlotMsg] = useState<string | null>(null);
   const [sheetState, setSheetState] = useState<'peek' | 'half' | 'full'>('half');
   const [sheetHeightPx, setSheetHeightPx] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -120,10 +150,35 @@ export function SearchPanel({
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
   const sheetRef = useRef<HTMLElement | null>(null);
+  const autocompleteRef = useRef<HTMLDivElement | null>(null);
   const dragStartRef = useRef<{ y: number; height: number } | null>(null);
   const sheetExpanded = sheetState !== 'peek';
   const searchTimerRef = useRef<number | null>(null);
   const geocodeAbortRef = useRef<AbortController | null>(null);
+
+  const isIdleEmpty = !destination && !loadingRoutes && routes.length === 0;
+
+  useEffect(() => {
+    setRecentTrips(loadRecentTrips());
+  }, [recentTripsVersion]);
+
+  // Reset leg highlight whenever route changes or returning to list view.
+  useEffect(() => {
+    if (viewMode === 'list') {
+      onHighlightLeg(null);
+    }
+  }, [viewMode, selectedRouteId, onHighlightLeg]);
+
+  // Reset keyboard highlight whenever autocomplete options change.
+  useEffect(() => {
+    setHighlightIdx(-1);
+  }, [activeField, placeSuggestions.length, suggestions.length]);
+
+  useEffect(() => {
+    if (highlightIdx < 0 || !autocompleteRef.current) return;
+    const el = autocompleteRef.current.querySelector(`[data-ac-idx="${highlightIdx}"]`);
+    el?.scrollIntoView({ block: 'nearest' });
+  }, [highlightIdx]);
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
@@ -149,6 +204,10 @@ export function SearchPanel({
   function applySheetPreset(preset: 'peek' | 'half' | 'full') {
     setSheetHeightPx(null);
     setSheetState(preset);
+    if (onSheetLayoutChange && isMobile) {
+      const ratio = preset === 'peek' ? 0.22 : preset === 'full' ? 0.85 : isIdleEmpty ? 0.44 : 0.54;
+      onSheetLayoutChange(ratio, true);
+    }
   }
 
   function handleSheetPointerDown(e: React.PointerEvent<HTMLDivElement>) {
@@ -182,8 +241,12 @@ export function SearchPanel({
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
+    const finalHeight = sheetHeightPx;
     dragStartRef.current = null;
     setIsDragging(false);
+    if (onSheetLayoutChange && isMobile && finalHeight !== null) {
+      onSheetLayoutChange(finalHeight / window.innerHeight, true);
+    }
   }
 
   // Auto-collapse mobile sheet when picking a pin on the map so the map is unobstructed.
@@ -198,8 +261,11 @@ export function SearchPanel({
     if (loadingRoutes || routes.length > 0) {
       setSheetHeightPx(null);
       setSheetState((cur) => (cur === 'peek' ? 'half' : cur === 'full' ? 'half' : cur));
+      if (onSheetLayoutChange && isMobile) onSheetLayoutChange(0.54, false);
+    } else if (isMobile && sheetState === 'half' && sheetHeightPx === null) {
+      onSheetLayoutChange?.(0.44, false);
     }
-  }, [loadingRoutes, routes.length]);
+  }, [loadingRoutes, routes.length, isMobile]);
 
   useEffect(() => {
     if (activeField !== 'origin') {
@@ -290,6 +356,61 @@ export function SearchPanel({
     });
   }
 
+  function handleSaveSlot(slot: SavedSlot) {
+    const target = destination || origin;
+    if (!target) return;
+    const next = savePlaceSlot(slot, target);
+    setSavedPlaces(next);
+    const label = slot === 'home' ? 'Home' : slot === 'college' ? 'College' : 'Work';
+    setSavingSlotMsg(`Saved "${target.name}" as ${label}`);
+    window.setTimeout(() => setSavingSlotMsg(null), 2200);
+  }
+
+  function handleClearSlot(slot: SavedSlot) {
+    setSavedPlaces(savePlaceSlot(slot, null));
+  }
+
+  type AcItem =
+    | { kind: 'place'; place: GeocodedPlace }
+    | { kind: 'node'; node: TransitNode };
+
+  const acItems: AcItem[] = [
+    ...placeSuggestions.map((place): AcItem => ({ kind: 'place', place })),
+    ...suggestions.map((node): AcItem => ({ kind: 'node', node })),
+  ];
+
+  function handleInputKeyDown(field: 'origin' | 'destination', e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      setActiveField(null);
+      setHighlightIdx(-1);
+      (e.target as HTMLInputElement).blur();
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      if (acItems.length === 0) return;
+      e.preventDefault();
+      setHighlightIdx((prev) => (prev + 1) % acItems.length);
+      return;
+    }
+    if (e.key === 'ArrowUp') {
+      if (acItems.length === 0) return;
+      e.preventDefault();
+      setHighlightIdx((prev) => (prev <= 0 ? acItems.length - 1 : prev - 1));
+      return;
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (highlightIdx >= 0 && highlightIdx < acItems.length) {
+        const picked = acItems[highlightIdx];
+        if (picked.kind === 'place') chooseGeocodedPlace(picked.place);
+        else chooseSuggestion(picked.node);
+        return;
+      }
+      resolveFreeText(field, field === 'origin' ? originText : destText);
+    }
+  }
+
   async function resolveFreeText(field: 'origin' | 'destination', raw: string) {
     const q = raw.trim();
     if (!q) return;
@@ -342,6 +463,8 @@ export function SearchPanel({
           ? 'h-[172px] md:h-auto max-h-[172px] md:max-h-none'
           : sheetState === 'full'
           ? 'h-[85dvh] md:h-auto max-h-[85dvh] md:max-h-none'
+          : isIdleEmpty
+          ? 'h-[44dvh] md:h-auto max-h-[44dvh] md:max-h-none'
           : 'h-[54dvh] md:h-auto max-h-[54dvh] md:max-h-none'
       }`}
     >
@@ -456,12 +579,7 @@ export function SearchPanel({
                   applySheetPreset('full');
                 }}
                 onChange={(e) => setOriginText(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    resolveFreeText('origin', originText);
-                  }
-                }}
+                onKeyDown={(e) => handleInputKeyDown('origin', e)}
                 placeholder="Any address, place or GPS start..."
                 className="w-full rounded-xl bg-slate-50 border border-slate-200 pl-8 pr-16 py-2 text-[15px] md:text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500 transition"
               />
@@ -497,12 +615,7 @@ export function SearchPanel({
                   applySheetPreset('full');
                 }}
                 onChange={(e) => setDestText(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    resolveFreeText('destination', destText);
-                  }
-                }}
+                onKeyDown={(e) => handleInputKeyDown('destination', e)}
                 placeholder="Type any place, street or landmark..."
                 className="w-full rounded-xl bg-slate-50 border border-slate-200 pl-8 pr-20 py-2.5 text-[15px] md:text-xs font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:bg-white focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition"
               />
@@ -556,10 +669,15 @@ export function SearchPanel({
 
         {/* Hybrid Autocomplete: Exact Places & Addresses + Transit Hubs */}
         {activeField && (placeSuggestions.length > 0 || suggestions.length > 0 || geocoding) && (
-          <div className="absolute left-4 right-4 top-[114px] md:top-[102px] z-50 rounded-xl bg-white border border-slate-200 shadow-float max-h-[48dvh] md:max-h-72 overflow-y-auto slim-scroll">
+          <div
+            ref={autocompleteRef}
+            role="listbox"
+            aria-label="Location suggestions"
+            className="absolute left-4 right-4 top-[114px] md:top-[102px] z-50 rounded-xl bg-white border border-slate-200 shadow-float max-h-[48dvh] md:max-h-72 overflow-y-auto slim-scroll"
+          >
             <div className="flex items-center justify-between px-3 py-1.5 border-b border-slate-100 bg-slate-50">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                {activeField === 'origin' ? 'Choose start or press Enter' : 'Choose place or press Enter'}
+                Use ↑↓ · Enter · Esc
               </span>
               <button
                 onMouseDown={(e) => {
@@ -584,22 +702,31 @@ export function SearchPanel({
                 <div className="px-3 py-1 bg-blue-50/60 text-[10px] font-bold uppercase tracking-wider text-[#004B8D]">
                   Places & Addresses (auto-finds nearest stops)
                 </div>
-                {placeSuggestions.map((p) => (
-                  <button
-                    key={p.id}
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      chooseGeocodedPlace(p);
-                    }}
-                    className="w-full px-3 py-2 flex items-center gap-2.5 text-left hover:bg-blue-50/40 border-b border-slate-50 transition"
-                  >
-                    <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-                    <div className="min-w-0 flex-1">
-                      <div className="text-xs font-semibold text-slate-900 truncate">{p.name}</div>
-                      <div className="text-[10px] text-slate-500 truncate">{p.subtitle}</div>
-                    </div>
-                  </button>
-                ))}
+                {placeSuggestions.map((p, idx) => {
+                  const active = highlightIdx === idx;
+                  return (
+                    <button
+                      key={p.id}
+                      role="option"
+                      aria-selected={active}
+                      data-ac-idx={idx}
+                      onMouseEnter={() => setHighlightIdx(idx)}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        chooseGeocodedPlace(p);
+                      }}
+                      className={`w-full px-3 py-2 flex items-center gap-2.5 text-left border-b border-slate-50 transition ${
+                        active ? 'bg-blue-50 ring-1 ring-inset ring-blue-200' : 'hover:bg-blue-50/40'
+                      }`}
+                    >
+                      <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-xs font-semibold text-slate-900 truncate">{p.name}</div>
+                        <div className="text-[10px] text-slate-500 truncate">{p.subtitle}</div>
+                      </div>
+                    </button>
+                  );
+                })}
               </>
             )}
 
@@ -608,7 +735,9 @@ export function SearchPanel({
                 <div className="px-3 py-1 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   Transit Hubs & Stops
                 </div>
-                {suggestions.map((node) => {
+                {suggestions.map((node, sIdx) => {
+                  const globalIdx = placeSuggestions.length + sIdx;
+                  const active = highlightIdx === globalIdx;
                   const modeKey =
                     node.type === 'metro'
                       ? 'metro'
@@ -623,11 +752,17 @@ export function SearchPanel({
                   return (
                     <button
                       key={node.id}
+                      role="option"
+                      aria-selected={active}
+                      data-ac-idx={globalIdx}
+                      onMouseEnter={() => setHighlightIdx(globalIdx)}
                       onMouseDown={(e) => {
                         e.preventDefault();
                         chooseSuggestion(node);
                       }}
-                      className="w-full px-3 py-2 flex items-center gap-2.5 text-left hover:bg-slate-50 border-b border-slate-50 last:border-b-0 transition"
+                      className={`w-full px-3 py-2 flex items-center gap-2.5 text-left border-b border-slate-50 last:border-b-0 transition ${
+                        active ? 'bg-blue-50 ring-1 ring-inset ring-blue-200' : 'hover:bg-slate-50'
+                      }`}
                     >
                       <span
                         className="w-2.5 h-2.5 rounded-full shrink-0"
@@ -790,15 +925,45 @@ export function SearchPanel({
             route={selectedRoute}
             departAtIst={departAt ?? lastDepartInfo?.departAtIst}
             dayOfWeek={dayOfWeek ?? lastDepartInfo?.dayOfWeek}
+            highlightedLegIndex={highlightedLegIndex}
+            onHighlightLeg={onHighlightLeg}
             onBack={() => setViewMode('list')}
             onReportLeg={onReportLeg}
           />
         ) : (
           <div className="flex-1 overflow-y-auto slim-scroll p-3.5 space-y-2.5">
             {loadingRoutes && (
-              <div className="py-10 flex flex-col items-center gap-2 text-slate-500">
-                <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
-                <span className="text-xs font-medium">Comparing multi-modal routes...</span>
+              <div className="space-y-2.5" aria-busy="true" aria-label="Loading route options">
+                <div className="grid grid-cols-3 gap-1.5">
+                  {[0, 1, 2].map((i) => (
+                    <div
+                      key={i}
+                      className="h-12 rounded-xl bg-slate-100 animate-pulse border border-slate-200/70"
+                    />
+                  ))}
+                </div>
+                {[0, 1, 2].map((i) => (
+                  <div
+                    key={i}
+                    className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2.5 animate-pulse"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="h-5 w-20 rounded-md bg-slate-200" />
+                      <div className="h-4 w-24 rounded-md bg-slate-100" />
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <div className="h-5 w-12 rounded-md bg-slate-200" />
+                      <div className="h-5 w-16 rounded-md bg-blue-100" />
+                      <div className="h-5 w-14 rounded-md bg-emerald-100" />
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <div className="h-4 w-14 rounded-full bg-slate-100" />
+                      <div className="h-4 w-16 rounded-full bg-slate-100" />
+                      <div className="h-4 w-20 rounded-full bg-slate-100" />
+                    </div>
+                    <div className="h-3.5 w-3/4 rounded bg-slate-100" />
+                  </div>
+                ))}
               </div>
             )}
 
@@ -809,46 +974,236 @@ export function SearchPanel({
             )}
 
             {!destination && !loadingRoutes && (
-              <div className="space-y-3 pt-1">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  <Search className="w-3 h-3" />
-                  Popular Destinations
+              <div className="space-y-4 pt-0.5">
+                {/* Saved Places (Home / College) stored locally */}
+                <div className="space-y-2">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <Bookmark className="w-3 h-3" />
+                    Saved Places
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {(['home', 'college'] as const).map((slot) => {
+                      const saved = savedPlaces[slot];
+                      const Icon = slot === 'home' ? Home : GraduationCap;
+                      const label = slot === 'home' ? 'Home' : 'College';
+                      return (
+                        <div
+                          key={slot}
+                          className="group relative rounded-xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-[#004B8D]/40 transition overflow-hidden"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (saved) onSetDestination(saved);
+                              else handleSaveSlot(slot);
+                            }}
+                            className="w-full px-3 py-2.5 flex items-center gap-2 text-left"
+                          >
+                            <span
+                              className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                                saved
+                                  ? 'bg-[#004B8D] text-white'
+                                  : 'bg-white border border-slate-200 text-slate-400'
+                              }`}
+                            >
+                              {saved ? <Icon className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <div className="text-xs font-bold text-slate-900 leading-tight">
+                                {label}
+                              </div>
+                              <div className="text-[10px] text-slate-500 truncate">
+                                {saved ? saved.name : 'Tap to save start'}
+                              </div>
+                            </div>
+                          </button>
+                          {saved && (
+                            <button
+                              type="button"
+                              title={`Remove saved ${label}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleClearSlot(slot);
+                              }}
+                              className="absolute top-1.5 right-1.5 p-1 rounded-md text-slate-300 hover:text-rose-600 hover:bg-rose-50 opacity-0 group-hover:opacity-100 transition"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {savingSlotMsg && (
+                    <div className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1">
+                      {savingSlotMsg}
+                    </div>
+                  )}
                 </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {QUICK_DESTS.map((d) => (
-                    <button
-                      key={d.nodeId}
-                      onClick={() => onSetDestination(d)}
-                      className="rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 px-3 py-1.5 text-xs font-medium text-slate-700 transition"
-                    >
-                      {d.name.replace(' Metro', '').replace(' Bus Stand', '').replace(' Crossing', '')}
-                    </button>
-                  ))}
+
+                {/* Recent Trips */}
+                {recentTrips.length > 0 && (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                        <History className="w-3 h-3" />
+                        Recent Trips
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          clearRecentTrips();
+                          setRecentTrips([]);
+                        }}
+                        className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-400 hover:text-rose-600 transition"
+                      >
+                        <Trash2 className="w-2.5 h-2.5" />
+                        Clear
+                      </button>
+                    </div>
+                    <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white overflow-hidden">
+                      {recentTrips.map((trip) => (
+                        <button
+                          key={trip.id}
+                          type="button"
+                          onClick={() => {
+                            if (onSelectTrip) {
+                              onSelectTrip(trip.origin, trip.destination);
+                            } else {
+                              onSetOrigin(trip.origin);
+                              onSetDestination(trip.destination);
+                            }
+                          }}
+                          className="w-full px-3 py-2 flex items-center gap-2.5 text-left hover:bg-blue-50/50 transition"
+                        >
+                          <History className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <div className="min-w-0 flex-1">
+                            <div className="text-xs font-semibold text-slate-900 truncate">
+                              {trip.destination.name}
+                            </div>
+                            <div className="text-[10px] text-slate-500 truncate">
+                              From {trip.origin.name}
+                            </div>
+                          </div>
+                          <ArrowRight className="w-3 h-3 text-slate-300 shrink-0" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <Search className="w-3 h-3" />
+                    Popular Destinations
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {QUICK_DESTS.map((d) => (
+                      <button
+                        key={d.nodeId}
+                        onClick={() => onSetDestination(d)}
+                        className="rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 px-3 py-1.5 text-xs font-medium text-slate-700 transition"
+                      >
+                        {d.name.replace(' Metro', '').replace(' Bus Stand', '').replace(' Crossing', '')}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                <p className="text-[11px] text-slate-400 leading-relaxed pt-1">
-                  Search any Kolkata hub or tap the pin icon to drop a start or destination right on
-                  the map. We combine Metro, Suburban Rail, Bus, and Auto routes automatically.
-                </p>
               </div>
             )}
 
             {!loadingRoutes && destination && routes.length > 0 && (
               <>
-                <div className="space-y-1 px-0.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      {routes.length} Route Option{routes.length === 1 ? '' : 's'}
-                    </span>
-                    <span className="text-[10px] text-slate-400">Tap a card for steps</span>
+                {/* Quick Save Destination as Home / College */}
+                <div className="flex items-center justify-between gap-2 px-0.5">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    {routes.length} Route Option{routes.length === 1 ? '' : 's'}
+                  </span>
+                  <div className="flex items-center gap-1">
+                    {(['home', 'college'] as const).map((slot) => {
+                      const isSavedHere = savedPlaces[slot]?.name === destination.name;
+                      const Icon = slot === 'home' ? Home : GraduationCap;
+                      return (
+                        <button
+                          key={slot}
+                          type="button"
+                          onClick={() => handleSaveSlot(slot)}
+                          title={`Save destination as ${slot === 'home' ? 'Home' : 'College'}`}
+                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold transition ${
+                            isSavedHere
+                              ? 'bg-[#004B8D] text-white border-[#004B8D]'
+                              : 'bg-white text-slate-500 border-slate-200 hover:border-[#004B8D]/40 hover:text-[#004B8D]'
+                          }`}
+                        >
+                          <Icon className="w-2.5 h-2.5" />
+                          {slot === 'home' ? 'Home' : 'College'}
+                        </button>
+                      );
+                    })}
                   </div>
-                  {snappedInfo && (
-                    <div className="text-[10px] text-slate-500 bg-slate-50 border border-slate-200/80 rounded-lg px-2.5 py-1 flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#009B5D] shrink-0" />
-                      Nearest stops matched: <strong className="text-slate-700">{snappedInfo.origin}</strong> near start ·{' '}
-                      <strong className="text-slate-700">{snappedInfo.destination}</strong> near destination
-                    </div>
-                  )}
                 </div>
+                {savingSlotMsg && (
+                  <div className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1">
+                    {savingSlotMsg}
+                  </div>
+                )}
+
+                {/* Quick Side-by-Side Comparison Strip */}
+                {routes.length >= 2 && (() => {
+                  const fastest = routes.reduce((a, b) => (a.totalTimeMin <= b.totalTimeMin ? a : b));
+                  const cheapest = routes.reduce((a, b) => (a.totalFareInr <= b.totalFareInr ? a : b));
+                  const fewest = routes.reduce((a, b) =>
+                    a.transfers < b.transfers || (a.transfers === b.transfers && a.totalTimeMin < b.totalTimeMin)
+                      ? a
+                      : b
+                  );
+                  const items = [
+                    { key: 'fast', title: 'Fastest', opt: fastest, primary: formatDuration(fastest.totalTimeMin), secondary: formatFare(fastest.totalFareInr) },
+                    { key: 'cheap', title: 'Cheapest', opt: cheapest, primary: formatFare(cheapest.totalFareInr), secondary: formatDuration(cheapest.totalTimeMin) },
+                    {
+                      key: 'fewest',
+                      title: fewest.transfers === 0 ? 'Direct' : 'Fewest hops',
+                      opt: fewest,
+                      primary: fewest.transfers === 0 ? '0 hops' : `${fewest.transfers} hop${fewest.transfers === 1 ? '' : 's'}`,
+                      secondary: formatDuration(fewest.totalTimeMin),
+                    },
+                  ];
+                  return (
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {items.map((item) => {
+                        const isSel = item.opt.id === selectedRouteId;
+                        return (
+                          <button
+                            key={item.key}
+                            type="button"
+                            onClick={() => onSelectRoute(item.opt.id)}
+                            className={`rounded-xl border px-2.5 py-1.5 text-left transition ${
+                              isSel
+                                ? 'bg-blue-50/70 border-blue-400 text-[#004B8D]'
+                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-white hover:border-slate-300'
+                            }`}
+                          >
+                            <div className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                              {item.title}
+                            </div>
+                            <div className="text-xs font-extrabold leading-tight mt-0.5 truncate">
+                              {item.primary}
+                            </div>
+                            <div className="text-[10px] text-slate-500 truncate">{item.secondary}</div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
+
+                {snappedInfo && (
+                  <div className="text-[10px] text-slate-500 bg-slate-50 border border-slate-200/80 rounded-lg px-2.5 py-1 flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#009B5D] shrink-0" />
+                    Nearest stops matched: <strong className="text-slate-700">{snappedInfo.origin}</strong> near start ·{' '}
+                    <strong className="text-slate-700">{snappedInfo.destination}</strong> near destination
+                  </div>
+                )}
 
                 {routes.map((opt) => {
                   const selected = opt.id === selectedRouteId;
@@ -859,7 +1214,7 @@ export function SearchPanel({
                         onSelectRoute(opt.id);
                         setViewMode('detail');
                       }}
-                      className={`w-full text-left rounded-xl border p-3.5 transition-all space-y-2.5 ${
+                      className={`w-full text-left rounded-xl border p-3.5 transition-all space-y-2 ${
                         selected
                           ? 'bg-blue-50/45 border-blue-500 ring-1 ring-blue-500/20 shadow-card'
                           : 'bg-white border-slate-200 hover:border-slate-300 hover:shadow-card'
@@ -887,12 +1242,12 @@ export function SearchPanel({
                         </div>
                       </div>
 
-                      {/* Multi-modal leg chip chain */}
+                      {/* Compact multi-modal leg chip chain with walk icon */}
                       <div className="flex flex-wrap items-center gap-1">
                         {opt.legs.map((leg, idx) => (
                           <div key={idx} className="flex items-center gap-1">
                             <span
-                              className="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-bold text-white"
+                              className="inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-white"
                               style={{
                                 backgroundColor:
                                   leg.mode === 'walk'
@@ -900,9 +1255,14 @@ export function SearchPanel({
                                     : leg.lineColor || MODE_META[leg.mode].color,
                               }}
                             >
-                              {leg.mode === 'walk'
-                                ? `${Math.round(leg.liveTimeMin)}m`
-                                : shortLegLabel(leg.routeName, leg.mode)}
+                              {leg.mode === 'walk' ? (
+                                <>
+                                  <Footprints className="w-2.5 h-2.5" />
+                                  {Math.round(leg.liveTimeMin)}m
+                                </>
+                              ) : (
+                                shortLegLabel(leg.routeName, leg.mode)
+                              )}
                             </span>
                             {idx < opt.legs.length - 1 && (
                               <span className="text-slate-300 text-[10px] font-bold">›</span>
@@ -911,9 +1271,9 @@ export function SearchPanel({
                         ))}
                       </div>
 
-                      {/* Badges & Trade-off note */}
+                      {/* Badges incl. explicit transfer count pill */}
                       <div className="flex flex-wrap items-center gap-1">
-                        {opt.badges.slice(0, 3).map((b) => (
+                        {opt.badges.slice(0, 2).map((b) => (
                           <span
                             key={b}
                             className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
@@ -927,6 +1287,11 @@ export function SearchPanel({
                             {b}
                           </span>
                         ))}
+                        <span className="rounded-full bg-slate-100 text-slate-700 px-2 py-0.5 text-[10px] font-semibold">
+                          {opt.transfers === 0
+                            ? 'Direct'
+                            : `${opt.transfers} transfer${opt.transfers === 1 ? '' : 's'}`}
+                        </span>
                         <span
                           className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                             opt.trafficRisk === 'High'
@@ -940,8 +1305,9 @@ export function SearchPanel({
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between text-[11px] text-slate-500 pt-0.5 border-t border-slate-100">
-                        <span className="truncate pr-2">{opt.tradeOffSummary}</span>
+                      {/* Clean 2-line summary (no ugly mid-word ellipsis) */}
+                      <div className="flex items-end justify-between gap-2 text-[11px] text-slate-500 pt-1.5 border-t border-slate-100">
+                        <span className="line-clamp-2 leading-snug">{opt.tradeOffSummary}</span>
                         <span className="shrink-0 font-semibold text-blue-600">Details →</span>
                       </div>
                     </button>
@@ -965,11 +1331,11 @@ export function SearchPanel({
 
 function shortLegLabel(routeName: string, mode: string): string {
   if (mode === 'metro') {
-    if (routeName.includes('Blue')) return 'Blue Metro';
-    if (routeName.includes('Green')) return 'Green Metro';
-    if (routeName.includes('Orange')) return 'Orange Metro';
-    if (routeName.includes('Purple')) return 'Purple Metro';
-    if (routeName.includes('Yellow')) return 'Yellow Metro';
+    if (routeName.includes('Blue')) return 'Blue';
+    if (routeName.includes('Green')) return 'Green';
+    if (routeName.includes('Orange')) return 'Orange';
+    if (routeName.includes('Purple')) return 'Purple';
+    if (routeName.includes('Yellow')) return 'Yellow';
     return 'Metro';
   }
   if (mode === 'bus') {
@@ -978,7 +1344,7 @@ function shortLegLabel(routeName: string, mode: string): string {
     );
     if (!match) return 'Bus';
     const code = match[1].toUpperCase();
-    return /^[A-Z]/.test(code) || code.endsWith('-N') ? code : `Bus ${code}`;
+    return code;
   }
   if (mode === 'rail') return 'Rail';
   if (mode === 'auto') return 'Auto';

@@ -5,6 +5,7 @@ import {
   ChevronDown,
   ChevronUp,
   Flag,
+  Footprints,
   Loader2,
   Luggage,
   ShieldCheck,
@@ -20,6 +21,8 @@ interface ItineraryDrawerProps {
   route: RouteOption;
   departAtIst?: string;
   dayOfWeek?: number;
+  highlightedLegIndex: number | null;
+  onHighlightLeg: (index: number | null) => void;
   onBack: () => void;
   onReportLeg: (draft: ReportDraft) => void;
 }
@@ -28,6 +31,8 @@ export function ItineraryDrawer({
   route,
   departAtIst,
   dayOfWeek,
+  highlightedLegIndex,
+  onHighlightLeg,
   onBack,
   onReportLeg,
 }: ItineraryDrawerProps) {
@@ -94,6 +99,15 @@ export function ItineraryDrawer({
             {formatDistance(route.totalDistanceKm)}
           </div>
         </div>
+        {highlightedLegIndex !== null && (
+          <button
+            type="button"
+            onClick={() => onHighlightLeg(null)}
+            className="shrink-0 rounded-full bg-blue-50 border border-blue-200 px-2.5 py-1 text-[10px] font-bold text-[#004B8D] hover:bg-blue-100 transition"
+          >
+            Full route
+          </button>
+        )}
       </div>
 
       {/* Summary metrics bar */}
@@ -144,17 +158,23 @@ export function ItineraryDrawer({
           const expanded = Boolean(expandedLegs[idx]);
           const hasMidStops = leg.stops.length > 2;
           const delay = Math.max(0, Math.round(leg.liveTimeMin - leg.baseTimeMin));
+          const isHighlighted = highlightedLegIndex === idx;
+          const isDimmed = highlightedLegIndex !== null && !isHighlighted;
 
           return (
             <div key={`${leg.routeId}-${idx}`} className="flex gap-3">
               {/* Vertical timeline line */}
               <div className="flex flex-col items-center w-5 shrink-0 pt-1">
                 <div
-                  className="w-3 h-3 rounded-full border-2 bg-white shrink-0"
+                  className={`w-3 h-3 rounded-full border-2 bg-white shrink-0 transition-transform ${
+                    isHighlighted ? 'scale-125 ring-2 ring-blue-200' : ''
+                  }`}
                   style={{ borderColor: color }}
                 />
                 <div
-                  className="w-[3px] flex-1 my-1 rounded-full min-h-[28px]"
+                  className={`w-[3px] flex-1 my-1 rounded-full min-h-[28px] transition-opacity ${
+                    isDimmed ? 'opacity-30' : 'opacity-100'
+                  }`}
                   style={{
                     background: isWalk
                       ? 'repeating-linear-gradient(to bottom, #94a3b8 0, #94a3b8 4px, transparent 4px, transparent 8px)'
@@ -166,8 +186,27 @@ export function ItineraryDrawer({
                 )}
               </div>
 
-              {/* Leg details card */}
-              <div className="flex-1 pb-4 min-w-0">
+              {/* Leg details card (tap to zoom & highlight on map) */}
+              <div className="flex-1 pb-3 min-w-0">
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => onHighlightLeg(isHighlighted ? null : idx)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onHighlightLeg(isHighlighted ? null : idx);
+                    }
+                  }}
+                  title={isHighlighted ? 'Tap to show full route' : 'Tap to highlight & zoom on map'}
+                  className={`rounded-xl px-2.5 py-2 -mx-2.5 cursor-pointer transition-all ${
+                    isHighlighted
+                      ? 'bg-blue-50/75 ring-1 ring-blue-400/70'
+                      : isDimmed
+                      ? 'opacity-55 hover:opacity-90 hover:bg-slate-50'
+                      : 'hover:bg-slate-50'
+                  }`}
+                >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="text-xs font-bold text-slate-900 leading-snug">
@@ -175,10 +214,17 @@ export function ItineraryDrawer({
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5 mt-1">
                       <span
-                        className="inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold text-white"
+                        className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold text-white"
                         style={{ backgroundColor: color }}
                       >
-                        {isWalk ? 'Walk' : leg.routeName}
+                        {isWalk ? (
+                          <>
+                            <Footprints className="w-3 h-3" />
+                            Walk
+                          </>
+                        ) : (
+                          leg.routeName
+                        )}
                       </span>
                       {leg.ac && (
                         <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-sky-600">
@@ -241,7 +287,10 @@ export function ItineraryDrawer({
                     </div>
                     <button
                       type="button"
-                      onClick={() => toggleNextTrains(idx, leg)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleNextTrains(idx, leg);
+                      }}
                       className="mt-1 inline-flex items-center gap-1 rounded-md bg-white border border-indigo-200 hover:border-indigo-400 px-2 py-1 text-[10px] font-bold text-indigo-700 transition"
                     >
                       <TrainFront className="w-3 h-3" />
@@ -328,7 +377,10 @@ export function ItineraryDrawer({
                   <div className="mt-2 flex items-center justify-between gap-2">
                     {hasMidStops ? (
                       <button
-                        onClick={() => toggleStops(idx)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleStops(idx);
+                        }}
                         className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-slate-800 transition"
                       >
                         {expanded ? (
@@ -343,7 +395,10 @@ export function ItineraryDrawer({
                     )}
 
                     <button
-                      onClick={() => handleReportClick(leg)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleReportClick(leg);
+                      }}
                       className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 hover:text-rose-600 transition"
                     >
                       <Flag className="w-3 h-3" />
@@ -361,6 +416,7 @@ export function ItineraryDrawer({
                     ))}
                   </div>
                 )}
+                </div>
 
                 {idx === route.legs.length - 1 && (
                   <div className="mt-2.5 text-xs font-bold text-slate-900">{leg.to.name}</div>

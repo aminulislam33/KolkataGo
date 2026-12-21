@@ -15,9 +15,14 @@ import { ISSUE_META, MODE_META, NODE_TYPE_LABEL } from '../lib/format';
 interface MapCanvasProps {
   network: NetworkResponse | null;
   origin: PlacePoint | null;
+  gpsAccuracyMeters?: number | null;
   destination: PlacePoint | null;
   routes: RouteOption[];
   selectedRouteId: string | null;
+  highlightedLegIndex?: number | null;
+  mobileSheetBottomRatio?: number;
+  sheetFitKey?: number;
+  recenterSignal?: number;
   reports: TransitReport[];
   visibleModes: Record<TransportMode, boolean>;
   showIncidents: boolean;
@@ -32,9 +37,14 @@ const KOLKATA_CENTER: [number, number] = [22.558, 88.368];
 export function MapCanvas({
   network,
   origin,
+  gpsAccuracyMeters = null,
   destination,
   routes,
   selectedRouteId,
+  highlightedLegIndex = null,
+  mobileSheetBottomRatio = 0.54,
+  sheetFitKey = 0,
+  recenterSignal = 0,
   reports,
   visibleModes,
   showIncidents,
@@ -51,6 +61,8 @@ export function MapCanvas({
   const markerLayerRef = useRef<L.LayerGroup | null>(null);
   const incidentLayerRef = useRef<L.LayerGroup | null>(null);
   const lastFitRouteRef = useRef<string | null>(null);
+  const lastSheetFitKeyRef = useRef<number>(0);
+  const lastRecenterRef = useRef<number>(0);
 
   const pickModeRef = useRef(pickMode);
   const onMapPickRef = useRef(onMapPick);
@@ -217,8 +229,13 @@ export function MapCanvas({
 
     const selected = routes.find((r) => r.id === selectedRouteId) || routes[0];
     const bounds = L.latLngBounds([]);
+    const focusBounds = L.latLngBounds([]);
+    const hasLegFocus =
+      highlightedLegIndex !== null &&
+      highlightedLegIndex >= 0 &&
+      highlightedLegIndex < selected.legs.length;
 
-    // Draw unselected routes underneath in translucent slate.
+    // Draw unselected routes underneath in translucent slate (extra faint when focused on a leg).
     for (const opt of routes) {
       if (opt.id === selected.id) continue;
       for (const leg of opt.legs) {
@@ -227,31 +244,39 @@ export function MapCanvas({
         L.polyline(coords, {
           color: '#64748B',
           weight: 4.5,
-          opacity: 0.34,
+          opacity: hasLegFocus ? 0.14 : 0.34,
           dashArray: leg.mode === 'walk' ? '4, 6' : undefined,
           lineCap: 'round',
         }).addTo(group);
       }
     }
 
-    // Draw selected route with white halo casing for high map clarity.
-    for (const leg of selected.legs) {
+    // Draw selected route with white halo casing; mute non-focused legs when a leg is tapped.
+    const drawLeg = (legIdx: number, isFocusedPass: boolean) => {
+      const leg = selected.legs[legIdx];
       const coords: [number, number][] = leg.polyline.map((p) => [p.lat, p.lng]);
-      if (coords.length < 2) continue;
-      coords.forEach((c) => bounds.extend(c));
+      if (coords.length < 2) return;
+      if (!isFocusedPass) {
+        coords.forEach((c) => bounds.extend(c));
+      } else {
+        coords.forEach((c) => focusBounds.extend(c));
+      }
+      const dimmed = hasLegFocus && legIdx !== highlightedLegIndex;
+      const haloOpacity = dimmed ? 0.35 : isFocusedPass ? 1 : 0.96;
+      const lineOpacity = dimmed ? 0.25 : 1;
 
       if (leg.mode === 'walk') {
         L.polyline(coords, {
           color: '#FFFFFF',
-          weight: 7,
-          opacity: 0.9,
+          weight: isFocusedPass ? 8.5 : 7,
+          opacity: haloOpacity * 0.94,
           lineCap: 'round',
           lineJoin: 'round',
         }).addTo(group);
         L.polyline(coords, {
-          color: '#475569',
-          weight: 3.5,
-          opacity: 0.92,
+          color: isFocusedPass ? '#1E293B' : '#475569',
+          weight: isFocusedPass ? 4.5 : 3.5,
+          opacity: lineOpacity * 0.92,
           dashArray: '3, 7',
           lineCap: 'round',
           lineJoin: 'round',
@@ -259,16 +284,16 @@ export function MapCanvas({
       } else {
         L.polyline(coords, {
           color: '#FFFFFF',
-          weight: 9,
-          opacity: 0.96,
+          weight: isFocusedPass ? 11.5 : 9,
+          opacity: haloOpacity,
           lineCap: 'round',
           lineJoin: 'round',
         }).addTo(group);
 
         const poly = L.polyline(coords, {
           color: leg.lineColor || MODE_META[leg.mode].color,
-          weight: 5.5,
-          opacity: 1,
+          weight: isFocusedPass ? 7 : 5.5,
+          opacity: lineOpacity,
           lineCap: 'round',
           lineJoin: 'round',
         }).addTo(group);
@@ -282,31 +307,66 @@ export function MapCanvas({
         // Boarding / alighting hub dots for crisp transfer visibility.
         for (const pt of [leg.from, leg.to]) {
           L.circleMarker([pt.lat, pt.lng], {
-            radius: 6,
+            radius: isFocusedPass ? 7.5 : 6,
             color: leg.lineColor || MODE_META[leg.mode].color,
             weight: 3,
             fillColor: '#FFFFFF',
-            fillOpacity: 1,
+            fillOpacity: dimmed ? 0.35 : 1,
+            opacity: lineOpacity,
           })
             .bindTooltip(escapeHtml(pt.name), { direction: 'top', offset: [0, -8] })
             .addTo(group);
         }
       }
+    };
+
+    for (let i = 0; i < selected.legs.length; i++) {
+      if (hasLegFocus && i === highlightedLegIndex) continue;
+      drawLeg(i, false);
+    }
+    if (hasLegFocus && highlightedLegIndex !== null) {
+      drawLeg(highlightedLegIndex, true);
     }
 
-    if (bounds.isValid() && lastFitRouteRef.current !== selected.id) {
-      lastFitRouteRef.current = selected.id;
+    const fitKey = `${selected.id}::${hasLegFocus ? highlightedLegIndex : 'all'}`;
+    const sheetChanged = sheetFitKey !== lastSheetFitKeyRef.current;
+    if (sheetChanged) lastSheetFitKeyRef.current = sheetFitKey;
+
+    const targetBounds = hasLegFocus && focusBounds.isValid() ? focusBounds : bounds;
+    if (targetBounds.isValid() && (lastFitRouteRef.current !== fitKey || sheetChanged)) {
+      lastFitRouteRef.current = fitKey;
       const isMobile = window.innerWidth < 768;
-      map.fitBounds(bounds, {
-        paddingTopLeft: isMobile ? [24, 68] : [420, 90],
+      const clampedRatio = Math.max(0.18, Math.min(0.75, mobileSheetBottomRatio));
+      map.fitBounds(targetBounds, {
+        paddingTopLeft: isMobile ? [28, 72] : [424, 92],
         paddingBottomRight: isMobile
-          ? [24, Math.round(window.innerHeight * 0.54)]
-          : [60, 60],
-        maxZoom: isMobile ? 14 : 15,
+          ? [28, Math.round(window.innerHeight * clampedRatio) + 18]
+          : [64, 64],
+        maxZoom: hasLegFocus ? 16 : isMobile ? 14 : 15,
         animate: true,
       });
     }
-  }, [routes, selectedRouteId]);
+  }, [routes, selectedRouteId, highlightedLegIndex, mobileSheetBottomRatio, sheetFitKey]);
+
+  // Smoothly recenter map when user taps the floating GPS recenter button.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !origin || recenterSignal === lastRecenterRef.current) return;
+    lastRecenterRef.current = recenterSignal;
+    const isMobile = window.innerWidth < 768;
+    const zoom = Math.max(map.getZoom(), 15);
+    if (isMobile) {
+      const clampedRatio = Math.max(0.18, Math.min(0.75, mobileSheetBottomRatio));
+      const offsetY = Math.round((window.innerHeight * clampedRatio) / 2) - 24;
+      const pt = map.project([origin.lat, origin.lng], zoom);
+      const shifted = map.unproject([pt.x, pt.y + offsetY], zoom);
+      map.flyTo(shifted, zoom, { duration: 0.6 });
+    } else {
+      const pt = map.project([origin.lat, origin.lng], zoom);
+      const shifted = map.unproject([pt.x - 196, pt.y], zoom);
+      map.flyTo(shifted, zoom, { duration: 0.6 });
+    }
+  }, [recenterSignal, origin, mobileSheetBottomRatio]);
 
   // Draw live crowdsourced incident markers.
   useEffect(() => {
@@ -352,6 +412,18 @@ export function MapCanvas({
     group.clearLayers();
 
     if (origin) {
+      if (origin.source === 'gps' && gpsAccuracyMeters && gpsAccuracyMeters > 0) {
+        L.circle([origin.lat, origin.lng], {
+          radius: Math.min(Math.max(gpsAccuracyMeters, 20), 1500),
+          color: '#2563EB',
+          weight: 1,
+          opacity: 0.35,
+          fillColor: '#3B82F6',
+          fillOpacity: 0.12,
+          interactive: false,
+        }).addTo(group);
+      }
+
       const originIcon =
         origin.source === 'gps'
           ? L.divIcon({
@@ -387,7 +459,7 @@ export function MapCanvas({
         })
         .addTo(group);
     }
-  }, [origin, destination]);
+  }, [origin, gpsAccuracyMeters, destination]);
 
   return <div ref={containerRef} className="w-full h-full z-0" />;
 }

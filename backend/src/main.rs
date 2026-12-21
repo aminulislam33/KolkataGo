@@ -6,6 +6,7 @@ mod handlers;
 mod models;
 mod routing;
 mod timetable;
+mod walk_router;
 
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -44,6 +45,7 @@ async fn main() {
     let mut graph = TransitGraph::load_from_file(&network_path)
         .expect("Failed to load Kolkata transit network JSON");
     let timetable = Arc::new(timetable::SuburbanTimetable::load_from_file(&timetable_path));
+    let walk_router = Arc::new(walk_router::WalkRouter::new());
     let db = Database::open(&db_path).expect("Failed to initialize SQLite database");
 
     // Re-apply all peer-approved community contributions on startup so they stay live!
@@ -73,6 +75,7 @@ async fn main() {
     let state = Arc::new(AppState {
         graph: RwLock::new(graph),
         timetable,
+        walk_router,
         db,
         live: RwLock::new(LiveState {
             scenario,

@@ -5,6 +5,26 @@ This project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PA
 
 ---
 
+## [1.3.0] — 2026-12-21
+
+### Added
+- **Street-Following Walking Routes:**
+  - Snapped all `472` walking transfer edges (`236` pairs) in `data/kolkata_network.json` to real Kolkata streets and footpaths using the free **OSRM foot router** (`routing.openstreetmap.de/routed-foot`, cached in `data/raw/osrm_walk_cache.json`, `0` fallbacks).
+  - Added cached live pedestrian routing (`backend/src/walk_router.rs`) for `access_walk`, `egress_walk`, and `direct_walk` legs with `router.project-osrm.org` fallback, bounded concurrency, and real walking distance/time recalculation.
+  - Added rounded line joins (`lineJoin: 'round'`) on dashed walking polylines in `MapCanvas`.
+- **Suburban Railway Time-Dependent Routing (`1,488` trains):**
+  - Added ER + SER suburban EMU timetable (`data/suburban_timetable.json`, `91` stations, `191` indexed segments, `185` Mon–Sat-only, `105` galloping, `14` ladies specials, `12` AC locals).
+  - Live IST (or custom `departAt` / `dayOfWeek`) schedule matching, weekday filtering, Metro operating-hour checks, and train schedule cards inside `ItineraryDrawer`.
+  - New endpoints: `GET /api/rail/stats` and `GET /api/rail/trains`.
+- **North Kolkata Bus Network Expansion (`563` nodes, `8,161` directed edges, `310` routes):**
+  - Audited all 13 North Kolkata hubs and added `51` verified routes (`53` route objects including asymmetric/circular loops) and `100` new stops.
+
+### Changed
+- **Android Build:** Bumped `versionCode` to `2` and `versionName` to `1.3.0`.
+- **Docker Deploy:** Updated `Dockerfile` to bundle `data/suburban_timetable.json` and set `TIMETABLE_PATH=/app/data/suburban_timetable.json`.
+
+---
+
 ## [1.2.0] — 2026-12-20
 
 ### Added

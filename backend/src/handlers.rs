@@ -24,6 +24,7 @@ use crate::models::{
 };
 use crate::routing::compute_routes;
 use crate::timetable::{current_ist_clock, format_hhmm, parse_hhmm, SuburbanTimetable};
+use crate::walk_router::WalkRouter;
 
 pub struct LiveState {
     pub scenario: TrafficScenario,
@@ -34,6 +35,7 @@ pub struct LiveState {
 pub struct AppState {
     pub graph: RwLock<TransitGraph>,
     pub timetable: Arc<SuburbanTimetable>,
+    pub walk_router: Arc<WalkRouter>,
     pub db: Database,
     pub live: RwLock<LiveState>,
     pub weather: RwLock<Option<WeatherSnapshot>>,
@@ -235,16 +237,21 @@ pub async fn post_route(
     State(state): State<Arc<AppState>>,
     Json(req): Json<RouteRequest>,
 ) -> impl IntoResponse {
-    let live = state.live.read().await;
-    let graph = state.graph.read().await;
-    let res = compute_routes(
-        &graph,
-        &live.overlays,
-        &state.timetable,
-        live.scenario,
-        live.active_reports_count,
-        &req,
-    );
+    let mut res = {
+        let live = state.live.read().await;
+        let graph = state.graph.read().await;
+        compute_routes(
+            &graph,
+            &live.overlays,
+            &state.timetable,
+            live.scenario,
+            live.active_reports_count,
+            &req,
+        )
+    };
+    // Upgrade straight-line access/egress/direct walking legs to street-following paths
+    // without holding read locks on graph/live state during network I/O.
+    state.walk_router.enrich_routes(&mut res.routes).await;
     Json(res)
 }
 

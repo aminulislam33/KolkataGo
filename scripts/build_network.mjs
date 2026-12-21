@@ -16,6 +16,7 @@ const R_EARTH_KM = 6371.0088;
 const RAW_DIR = path.resolve(process.cwd(), 'data', 'raw');
 const NETWORK_PATH = path.resolve(process.cwd(), 'data', 'kolkata_network.json');
 const OSRM_CACHE_PATH = path.join(RAW_DIR, 'osrm_cache.json');
+const OSRM_WALK_CACHE_PATH = path.join(RAW_DIR, 'osrm_walk_cache.json');
 
 function toRad(d) {
   return (d * Math.PI) / 180;
@@ -182,6 +183,66 @@ async function fetchOsrmRoad(a, b, cache) {
     const result = {
       distKm: round(route.distance / 1000, 2),
       polyline: simplifyPolyline(rawPts, 24),
+    };
+    cache[key] = result;
+    return result;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchOsrmWalk(a, b, cache) {
+  const key = `${round(a.lat, 5)},${round(a.lng, 5)}__${round(b.lat, 5)},${round(b.lng, 5)}`;
+  const revKey = `${round(b.lat, 5)},${round(b.lng, 5)}__${round(a.lat, 5)},${round(a.lng, 5)}`;
+  if (cache[key]) return cache[key];
+  if (cache[revKey]) {
+    const r = cache[revKey];
+    return {
+      distKm: r.distKm,
+      polyline: [...r.polyline].reverse(),
+    };
+  }
+
+  const url = `https://routing.openstreetmap.de/routed-foot/route/v1/foot/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`;
+  try {
+    const res = await fetch(url, {
+      headers: { 'User-Agent': 'KolkataGoTransitBuilder/1.0 (https://github.com/aminulislam33/KolkataGo)' },
+      signal: AbortSignal.timeout(6_000),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      const route = json.routes?.[0];
+      if (route?.geometry?.coordinates?.length) {
+        const rawPts = route.geometry.coordinates.map(([lng, lat]) => ({ lat, lng }));
+        const result = {
+          distKm: round(route.distance / 1000, 2),
+          polyline: simplifyPolyline(rawPts, 28),
+          source: 'osrm-foot',
+        };
+        cache[key] = result;
+        return result;
+      }
+    }
+  } catch {
+    // Fall through to gentle retry below
+  }
+
+  // Single polite retry after brief backoff
+  await new Promise((r) => setTimeout(r, 350));
+  try {
+    const res = await fetch(url, {
+      headers: { 'User-Agent': 'KolkataGoTransitBuilder/1.0 (https://github.com/aminulislam33/KolkataGo)' },
+      signal: AbortSignal.timeout(6_000),
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const route = json.routes?.[0];
+    if (!route?.geometry?.coordinates?.length) return null;
+    const rawPts = route.geometry.coordinates.map(([lng, lat]) => ({ lat, lng }));
+    const result = {
+      distKm: round(route.distance / 1000, 2),
+      polyline: simplifyPolyline(rawPts, 28),
+      source: 'osrm-foot',
     };
     cache[key] = result;
     return result;
@@ -443,16 +504,74 @@ async function main() {
   }
   console.log(`Applied real OSRM street polylines to ${roadCurved} Bus/Auto edges`);
 
-  // 4. Refresh pedestrian transfer edge distances after exact OSM coordinate snaps.
+  // 4. Snap pedestrian transfer edges to REAL Kolkata footpaths/streets via OSRM foot (cached!).
+  let walkCache = {};
+  if (fs.existsSync(OSRM_WALK_CACHE_PATH)) {
+    try {
+      walkCache = JSON.parse(fs.readFileSync(OSRM_WALK_CACHE_PATH, 'utf8'));
+    } catch {
+      walkCache = {};
+    }
+  }
+
+  const uniqueWalkPairs = new Map();
+  for (const edge of network.edges) {
+    if (edge.mode !== 'walk') continue;
+    const pairKey = [edge.from, edge.to].sort().join('||');
+    if (!uniqueWalkPairs.has(pairKey)) {
+      const [a, b] = pairKey.split('||');
+      uniqueWalkPairs.set(pairKey, { a, b });
+    }
+  }
+
+  console.log(`Snapping ${uniqueWalkPairs.size} unique walking transfer pairs via OSRM foot (cache size: ${Object.keys(walkCache).length})...`);
+  let walkOk = 0;
+  let walkFail = 0;
+  let walkProcessed = 0;
+  const walkList = [...uniqueWalkPairs.values()];
+  for (const { a, b } of walkList) {
+    const u = nodeById.get(a);
+    const v = nodeById.get(b);
+    walkProcessed++;
+    if (!u || !v) continue;
+    const key = `${round(u.lat, 5)},${round(u.lng, 5)}__${round(v.lat, 5)},${round(v.lng, 5)}`;
+    const revKey = `${round(v.lat, 5)},${round(v.lng, 5)}__${round(u.lat, 5)},${round(u.lng, 5)}`;
+    const alreadyCached = Boolean(walkCache[key] || walkCache[revKey]);
+    const res = await fetchOsrmWalk(u, v, walkCache);
+    if (res) walkOk++;
+    else walkFail++;
+    if (!alreadyCached) {
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    if (walkProcessed % 40 === 0 || walkProcessed === walkList.length) {
+      fs.writeFileSync(OSRM_WALK_CACHE_PATH, JSON.stringify(walkCache));
+      console.log(`  walk progress: ${walkProcessed}/${walkList.length} (ok: ${walkOk}, fallback: ${walkFail})`);
+    }
+  }
+  console.log(`OSRM foot snapping complete -> ok: ${walkOk}, fallback: ${walkFail}`);
+
+  let walkCurved = 0;
   for (const edge of network.edges) {
     if (edge.mode !== 'walk') continue;
     const u = nodeById.get(edge.from);
     const v = nodeById.get(edge.to);
     if (!u || !v) continue;
-    const dist = Math.max(0.05, haversineKm(u, v) * 1.2);
+    const straight = Math.max(0.04, haversineKm(u, v));
+    let dist = Math.max(0.05, straight * 1.2);
+    const key = `${round(u.lat, 5)},${round(u.lng, 5)}__${round(v.lat, 5)},${round(v.lng, 5)}`;
+    const revKey = `${round(v.lat, 5)},${round(v.lng, 5)}__${round(u.lat, 5)},${round(u.lng, 5)}`;
+    const hit = walkCache[key] || (walkCache[revKey] ? { distKm: walkCache[revKey].distKm, polyline: [...walkCache[revKey].polyline].reverse() } : null);
+    if (hit && hit.polyline?.length >= 2) {
+      edge.polyline = hit.polyline;
+      if (hit.distKm >= straight * 0.85 && hit.distKm <= straight * 3.5) {
+        dist = Math.max(0.05, hit.distKm);
+      }
+      walkCurved++;
+    }
     edge.distanceKm = round(dist, 2);
     edge.baseTimeMin = round(Math.max(1.0, (dist / 4.2) * 60), 1);
   }
+  console.log(`Applied real OSRM foot polylines to ${walkCurved} walking transfer edges`);
 
   // 5. Connectivity validation
   const adj = new Map(network.nodes.map((n) => [n.id, []]));

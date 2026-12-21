@@ -246,6 +246,7 @@ export function MapCanvas({
           weight: 7,
           opacity: 0.9,
           lineCap: 'round',
+          lineJoin: 'round',
         }).addTo(group);
         L.polyline(coords, {
           color: '#475569',
@@ -253,6 +254,7 @@ export function MapCanvas({
           opacity: 0.92,
           dashArray: '3, 7',
           lineCap: 'round',
+          lineJoin: 'round',
         }).addTo(group);
       } else {
         L.polyline(coords, {

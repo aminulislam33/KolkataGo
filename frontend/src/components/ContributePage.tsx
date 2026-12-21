@@ -30,7 +30,7 @@ const SOURCE_BADGE: Record<DraftStop['source'], { label: string; cls: string }> 
 const KIND_LABELS: Record<ContributionKind, string> = {
   add_route: 'Add Missing Route',
   correct_route: 'Correct Existing Route',
-  add_stop: 'Add Stop / Station / Auto Stand',
+  add_stop: 'Add Bus Stop / Auto Stand',
 };
 
 const ZONE_OPTIONS = [
@@ -394,7 +394,7 @@ export function ContributePage({ network, onRefreshNetwork, onOpenRoutes }: Cont
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                      {draft.kind === 'add_stop' ? 'Station / Stop Name' : 'Route Name'}
+                      {draft.kind === 'add_stop' ? 'Stop / Auto Stand Name' : 'Route Name'}
                     </label>
                     <input
                       value={draft.routeName}
@@ -583,11 +583,11 @@ export function ContributePage({ network, onRefreshNetwork, onOpenRoutes }: Cont
                 ))}
               </div>
 
-              {/* Transport Mode */}
+              {/* Transport Mode (Bus & Auto only — Metro and Suburban Rail are static & verified) */}
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-700">Transport Mode</label>
                 <div className="flex flex-wrap gap-2">
-                  {(['bus', 'metro', 'rail', 'auto'] as TransportMode[]).map((m) => (
+                  {(['bus', 'auto'] as TransportMode[]).map((m) => (
                     <button
                       key={m}
                       type="button"
@@ -605,6 +605,9 @@ export function ContributePage({ network, onRefreshNetwork, onOpenRoutes }: Cont
                     </button>
                   ))}
                 </div>
+                <p className="text-[11px] text-slate-500">
+                  Metro and Suburban Rail are static and already verified — only Bus and Auto accept community updates.
+                </p>
               </div>
 
               {/* Existing Route Picker for Corrections */}
@@ -658,7 +661,7 @@ export function ContributePage({ network, onRefreshNetwork, onOpenRoutes }: Cont
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold text-slate-700">
                   {kind === 'add_stop'
-                    ? 'Missing Stop / Railway Station / Auto Stand Name'
+                    ? 'Missing Bus Stop / Auto Stand Name'
                     : 'Stops You Know (comma-separated — partial list is OK!)'}
                 </label>
                 <textarea
@@ -667,7 +670,7 @@ export function ContributePage({ network, onRefreshNetwork, onOpenRoutes }: Cont
                   rows={kind === 'add_stop' ? 1 : 3}
                   placeholder={
                     kind === 'add_stop'
-                      ? 'e.g., Kona Expressway Crossing or Dum Dum Cantt Station'
+                      ? 'e.g., Kona Expressway Crossing or Ballygunge Auto Stand'
                       : 'e.g., Howrah, Esplanade, Gariahat, Garia — we’ll search OSM & fill missing details!'
                   }
                   className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-[15px] sm:text-sm font-medium focus:bg-white focus:outline-none focus:border-[#004B8D] resize-none"
@@ -752,7 +755,7 @@ export function ContributePage({ network, onRefreshNetwork, onOpenRoutes }: Cont
               <div className="rounded-2xl bg-white border border-dashed border-slate-300 p-8 text-center space-y-1.5">
                 <div className="text-sm font-bold text-slate-800">No submissions waiting review</div>
                 <p className="text-xs text-slate-500">
-                  Be the first to suggest a missing bus route, railway station, or auto stand!
+                  Be the first to suggest a missing bus route, stop, or auto stand!
                 </p>
               </div>
             ) : (

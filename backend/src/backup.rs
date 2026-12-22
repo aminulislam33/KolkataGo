@@ -5,6 +5,7 @@
 //! replaces the previous backup completely or not at all.
 
 use std::path::Path;
+use std::sync::Arc;
 use std::time::Duration;
 
 use reqwest::StatusCode;
@@ -12,7 +13,7 @@ use rusty_s3::actions::S3Action;
 use rusty_s3::{Bucket, Credentials, UrlStyle};
 use tokio::sync::Mutex;
 
-use crate::db::Database;
+use crate::db::{on_blocking_thread, Database};
 
 const OBJECT_KEY: &str = "transit.db";
 /// Start time of the instance that wrote the backup, in Unix milliseconds.
@@ -109,15 +110,17 @@ impl Backup {
 
     /// Records the current state as already saved, so an instance that never receives a
     /// write (such as a failed deploy) never touches the backup.
-    pub async fn mark_current(&self, db: &Database) -> Result<(), String> {
-        self.progress.lock().await.saved_changes = db.change_count()?;
+    pub async fn mark_current(&self, db: &Arc<Database>) -> Result<(), String> {
+        self.progress.lock().await.saved_changes =
+            on_blocking_thread(db, |db| db.change_count()).await?;
         Ok(())
     }
 
     /// Uploads the database if it changed since the last upload.
-    pub async fn save(&self, db: &Database) -> Result<(), String> {
+    pub async fn save(&self, db: &Arc<Database>) -> Result<(), String> {
         let mut progress = self.progress.lock().await;
-        if progress.superseded || db.change_count()? == progress.saved_changes {
+        let changes = on_blocking_thread(db, |db| db.change_count()).await?;
+        if progress.superseded || changes == progress.saved_changes {
             return Ok(());
         }
         // During a deploy the old and new instance overlap; the newer one wins.
@@ -126,7 +129,7 @@ impl Backup {
             progress.superseded = true;
             return Ok(());
         }
-        let (bytes, changes) = db.snapshot()?;
+        let (bytes, changes) = on_blocking_thread(db, |db| db.snapshot()).await?;
         let started = self.started.to_string();
         let mut action = self.bucket.put_object(Some(&self.credentials), OBJECT_KEY);
         action.headers_mut().insert(STARTED_HEADER, started.clone());

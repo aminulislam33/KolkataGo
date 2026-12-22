@@ -1,4 +1,5 @@
-use std::collections::{HashSet, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::sync::Mutex;
 use std::time::Duration;
 
 use serde_json::Value;
@@ -8,6 +9,12 @@ use crate::models::{
     CreateContributionRequest, DraftStop, EnrichContributionRequest, EnrichContributionResponse, NodeType, TransportMode,
     VerificationSource,
 };
+use crate::throttle::Throttle;
+
+/// Nominatim allows at most one request per second.
+const NOMINATIM_INTERVAL: Duration = Duration::from_millis(1100);
+const NOMINATIM_MAX_WAIT: Duration = Duration::from_secs(10);
+const MAX_CACHED_PLACES: usize = 1000;
 
 const CONFIRM_THRESHOLD_DEFAULT: i64 = 3;
 
@@ -34,7 +41,7 @@ pub fn validate_contribution_text(req: &CreateContributionRequest) -> Result<(),
     }
     if req.sources.len() > 10
         || req.sources.iter().any(|s| {
-            too_long(&s.title, 300) || too_long(&s.snippet, 2000) || too_long(&s.url, 1000)
+            too_long(&s.title, 300) || too_long(&s.snippet, 600) || too_long(&s.url, 1000)
         })
     {
         return Err("Too many or too long source references.".to_string());
@@ -110,31 +117,80 @@ fn sanitize_slug(s: &str) -> String {
     out.trim_matches('_').chars().take(28).collect()
 }
 
-/// Free OpenStreetMap Nominatim lookup bounded strictly to Greater Kolkata & Howrah.
-async fn nominatim_lookup(
-    client: &reqwest::Client,
-    query: &str,
-    area_hint: Option<&str>,
-) -> Option<(String, f64, f64)> {
-    let q = match area_hint {
-        Some(hint) if !hint.trim().is_empty() => format!("{}, {}, Kolkata", query.trim(), hint.trim()),
-        _ => format!("{}, Kolkata, West Bengal", query.trim()),
-    };
-    let resp = client
-        .get("https://nominatim.openstreetmap.org/search")
-        .query(&[
-            ("q", q.as_str()),
-            ("format", "jsonv2"),
-            ("limit", "1"),
-            ("bounded", "1"),
-            ("viewbox", "87.85,22.90,88.70,22.20"),
-        ])
-        .header("User-Agent", "KolkataGo/1.0 (community transit verification)")
-        .send()
-        .await
-        .ok()?;
-    let json: Value = resp.json().await.ok()?;
-    let first = json.as_array()?.first()?;
+type Place = (String, f64, f64);
+
+/// Shared client for the free lookup services, so their limits hold across all visitors.
+pub struct PlaceLookup {
+    client: reqwest::Client,
+    nominatim: Throttle,
+    /// Answers by query, including "no such place".
+    places: Mutex<HashMap<String, Option<Place>>>,
+}
+
+impl PlaceLookup {
+    pub fn new() -> Self {
+        Self {
+            client: reqwest::Client::builder()
+                .timeout(Duration::from_secs(6))
+                .user_agent(concat!(
+                    "KolkataGo/",
+                    env!("CARGO_PKG_VERSION"),
+                    " (community transit verification)"
+                ))
+                .build()
+                .unwrap_or_default(),
+            nominatim: Throttle::new(NOMINATIM_INTERVAL),
+            places: Mutex::default(),
+        }
+    }
+
+    /// Free OpenStreetMap Nominatim lookup bounded strictly to Greater Kolkata & Howrah.
+    async fn find_place(&self, query: &str, area_hint: Option<&str>) -> Option<Place> {
+        let q = match area_hint {
+            Some(hint) if !hint.trim().is_empty() => {
+                format!("{}, {}, Kolkata", query.trim(), hint.trim())
+            }
+            _ => format!("{}, Kolkata, West Bengal", query.trim()),
+        };
+        let key = q.to_lowercase();
+        if let Some(known) = self.places.lock().ok()?.get(&key) {
+            return known.clone();
+        }
+        if !self.nominatim.turn(NOMINATIM_MAX_WAIT).await {
+            return None;
+        }
+        let result = self
+            .client
+            .get("https://nominatim.openstreetmap.org/search")
+            .query(&[
+                ("q", q.as_str()),
+                ("format", "jsonv2"),
+                ("limit", "1"),
+                ("bounded", "1"),
+                ("viewbox", "87.85,22.90,88.70,22.20"),
+            ])
+            .send()
+            .await;
+        self.nominatim.observe(&result);
+        let resp = result.ok()?;
+        if !resp.status().is_success() {
+            return None;
+        }
+        let json: Value = resp.json().await.ok()?;
+        let place = json
+            .as_array()?
+            .first()
+            .and_then(|first| parse_place(first, query));
+        let mut places = self.places.lock().ok()?;
+        if places.len() >= MAX_CACHED_PLACES {
+            places.clear();
+        }
+        places.insert(key, place.clone());
+        place
+    }
+}
+
+fn parse_place(first: &Value, query: &str) -> Option<Place> {
     let lat: f64 = first["lat"].as_str()?.parse().ok()?;
     let lng: f64 = first["lon"].as_str()?.parse().ok()?;
     let name = first["name"]
@@ -159,7 +215,6 @@ async fn wikipedia_verify(
             ("srlimit", "3"),
             ("format", "json"),
         ])
-        .header("User-Agent", "KolkataGo/1.0 (community transit verification)")
         .send()
         .await
     {
@@ -297,13 +352,9 @@ fn match_graph_stop(graph: &TransitGraph, query: &str) -> Option<(usize, f64)> {
 
 pub async fn enrich_contribution(
     graph_snapshot: &TransitGraph,
+    lookup: &PlaceLookup,
     req: &EnrichContributionRequest,
 ) -> EnrichContributionResponse {
-    let client = reqwest::Client::builder()
-        .timeout(Duration::from_secs(6))
-        .build()
-        .ok();
-
     let mut warnings: Vec<String> = Vec::new();
     let mut resolved_stops: Vec<DraftStop> = Vec::new();
     let mut seen_names: HashSet<String> = HashSet::new();
@@ -361,10 +412,8 @@ pub async fn enrich_contribution(
         // Fall back to OpenStreetMap Nominatim (cap lookups at 8 per enrich call to be polite).
         let mut found_osm = None;
         if osm_lookups < 8 {
-            if let Some(ref c) = client {
-                osm_lookups += 1;
-                found_osm = nominatim_lookup(c, raw_name, area_hint).await;
-            }
+            osm_lookups += 1;
+            found_osm = lookup.find_place(raw_name, area_hint).await;
         }
 
         if let Some((osm_name, lat, lng)) = found_osm {
@@ -445,21 +494,18 @@ pub async fn enrich_contribution(
     }
 
     // Internet verification search (Wikipedia API, free & fast).
-    let mut sources: Vec<VerificationSource> = Vec::new();
-    if let Some(ref c) = client {
-        let term = if req.kind == crate::models::ContributionKind::AddStop {
-            format!("{} Kolkata {}", cleaned_names.first().map(|s| s.as_str()).unwrap_or(""), match req.mode {
-                TransportMode::Rail => "railway station",
-                TransportMode::Metro => "metro station",
-                _ => "bus stop",
-            })
-        } else {
-            let code = req.route_code.as_deref().unwrap_or("");
-            let first = final_stops.first().map(|s| s.name.as_str()).unwrap_or("");
-            format!("Kolkata {} {} bus route {}", code, first, req.route_name.as_deref().unwrap_or(""))
-        };
-        sources = wikipedia_verify(c, &term).await;
-    }
+    let term = if req.kind == crate::models::ContributionKind::AddStop {
+        format!("{} Kolkata {}", cleaned_names.first().map(|s| s.as_str()).unwrap_or(""), match req.mode {
+            TransportMode::Rail => "railway station",
+            TransportMode::Metro => "metro station",
+            _ => "bus stop",
+        })
+    } else {
+        let code = req.route_code.as_deref().unwrap_or("");
+        let first = final_stops.first().map(|s| s.name.as_str()).unwrap_or("");
+        format!("Kolkata {} {} bus route {}", code, first, req.route_name.as_deref().unwrap_or(""))
+    };
+    let mut sources = wikipedia_verify(&lookup.client, &term).await;
 
     // Always attach an OpenStreetMap verification link for the origin/stop.
     if let Some(s) = final_stops.first() {

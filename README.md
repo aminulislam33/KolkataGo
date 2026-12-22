@@ -36,6 +36,7 @@ A high-performance, full-stack multi-modal transit routing web application for *
 | :--- | :--- |
 | `ADMIN_TOKEN` | Secret (16+ characters) for approving contributions. If unset, nothing can be approved. |
 | `CLIENT_IP_HEADER` | Header in which your proxy puts the visitor's IP (`cf-connecting-ip` on Render). Set it only behind a proxy that overwrites this header; if unset, the socket address is used. |
+| `ALLOWED_ORIGINS` | Websites allowed to call the API from a browser, comma-separated. Replaces the default, `https://kolkata-go.vercel.app`, so include every address the site is served from (custom domains, preview deployments). `localhost` and the Android app are always allowed. |
 
 Community votes are advisory. To publish contributions, open `/#admin` in the app and enter the `ADMIN_TOKEN`. The page is deliberately not in the menu; the server refuses anyone without the token.
 

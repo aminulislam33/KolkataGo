@@ -192,10 +192,20 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
             accentClass="text-rose-600 group-hover:text-rose-700"
             borderAccent="border-t-rose-500"
             title="Community-Powered & Peer-Reviewed"
-            description="Missing your neighborhood bus, railway station, or auto stand? Share whatever partial stops you know — we auto-fill missing details from OpenStreetMap & Wikipedia, let you verify first, and push it live once 3 peers confirm."
+            description="Missing your neighborhood bus or auto stand? Share whatever partial stops you know — we auto-fill missing details from OpenStreetMap & Wikipedia, let you verify first, and publish it after commuters review it and a moderator approves."
             cta="Add or Review a Route"
             onClick={() => onNavigate('contribute')}
           />
+        </div>
+
+        <div className="text-center">
+          <button
+            onClick={() => onNavigate('features')}
+            className="inline-flex items-center gap-1.5 py-2 text-sm font-bold text-[#004B8D] hover:underline"
+          >
+            See all features
+            <ArrowRight className="w-4 h-4" />
+          </button>
         </div>
       </section>
 
@@ -232,48 +242,6 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
           </div>
         </div>
       </section>
-
-      {/* Clean Footer */}
-      <footer className="mt-auto border-t border-slate-200/80 bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <div className="flex items-center gap-2 text-center sm:text-left">
-            <img
-              src="/logo.png"
-              alt={SITE_CONFIG.appName}
-              className="w-6 h-6 object-contain mix-blend-multiply shrink-0"
-            />
-            <span className="font-semibold text-[#004B8D]">{SITE_CONFIG.appName}</span>
-            <span className="rounded-full bg-slate-100 border border-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600">
-              v{stats?.appVersion ?? SITE_CONFIG.appVersion}
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <button onClick={() => onNavigate('routes')} className="hover:text-[#004B8D]">
-              Bus Routes
-            </button>
-            <button onClick={() => onNavigate('metro')} className="hover:text-[#004B8D]">
-              Metro
-            </button>
-            <button onClick={() => onNavigate('contribute')} className="hover:text-[#009B5D]">
-              Contribute
-            </button>
-            <button onClick={() => onNavigate('about')} className="hover:text-[#004B8D]">
-              About
-            </button>
-            <button onClick={() => onNavigate('data')} className="hover:text-[#004B8D]">
-              Data
-            </button>
-            <button onClick={() => onNavigate('contact')} className="hover:text-[#004B8D]">
-              Contact
-            </button>
-            {stats && (
-              <span className="inline-flex items-center rounded-full bg-[#F6F9FC] border border-slate-200 px-2.5 py-1 font-semibold text-slate-700">
-                {stats.visitorCount.toLocaleString()} visits
-              </span>
-            )}
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

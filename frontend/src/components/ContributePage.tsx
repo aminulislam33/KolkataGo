@@ -11,6 +11,7 @@ import type {
 } from '../types/transit';
 import { api } from '../lib/api';
 import { buildRouteCatalog } from '../lib/routeCatalog';
+import { SubmissionNotice } from './SiteFooter';
 import { MODE_META, escapeHtml, safeWebUrl } from '../lib/format';
 
 interface ContributePageProps {
@@ -530,6 +531,8 @@ export function ContributePage({ network, onOpenRoutes }: ContributePageProps) {
                     </div>
                   </div>
                 )}
+
+                <SubmissionNotice>Your submission will be public.</SubmissionNotice>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
                   <button

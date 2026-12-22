@@ -3,6 +3,7 @@ import { AlertTriangle, Crosshair, Loader2, MapPin, Search, X } from 'lucide-rea
 import type { CreateReportRequest, LatLng, ReportIssueType, TransitNode } from '../types/transit';
 import { api } from '../lib/api';
 import { searchKolkataPlaces, type GeocodedPlace } from '../lib/geocode';
+import { SubmissionNotice } from './SiteFooter';
 import { ISSUE_META, NODE_TYPE_LABEL } from '../lib/format';
 
 export interface ReportDraft {
@@ -486,6 +487,10 @@ export function ReportModal({
               {error}
             </div>
           )}
+
+          <SubmissionNotice>
+            Reports are public. If location is allowed, your position is sent to check that you are near the problem, and is not saved.
+          </SubmissionNotice>
 
           <div className="flex items-center justify-end gap-2 pt-1">
             <button

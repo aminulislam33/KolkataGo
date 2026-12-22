@@ -5,6 +5,19 @@ This project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PA
 
 ---
 
+## [1.7.0] — 2026-12-22
+
+### Added
+- Features, Community Rules, Privacy Policy, and Terms of Use pages (`#features`, `#rules`, `#privacy`, `#terms`), linked from a footer now shown on every page except the planner.
+- Notices on the report and contribution forms about what is public and how location is used.
+
+### Changed
+- **Android Build:** Bumped `versionCode` to `7` and `versionName` to `1.7.0`.
+- Home and About now say that a moderator approves routes before they go live.
+- The app no longer creates or sends a random device ID, which the server had stopped using.
+
+---
+
 ## [1.6.1] — 2026-12-22
 
 ### Security

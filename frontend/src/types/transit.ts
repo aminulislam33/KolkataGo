@@ -272,7 +272,7 @@ export interface SiteStats {
   version: string;
 }
 
-export type AppPage = 'home' | 'planner' | 'routes' | 'metro' | 'contribute' | 'about' | 'data' | 'contact' | 'admin';
+export type AppPage = 'home' | 'planner' | 'routes' | 'metro' | 'contribute' | 'about' | 'data' | 'contact' | 'features' | 'rules' | 'privacy' | 'terms' | 'admin';
 
 export type ContributionKind = 'add_route' | 'correct_route' | 'add_stop';
 

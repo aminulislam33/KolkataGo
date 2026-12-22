@@ -10,3 +10,9 @@ scripts
 .git
 .gitignore
 *.log
+
+# Secrets
+.env
+.env.*
+*.env
+!.env.example

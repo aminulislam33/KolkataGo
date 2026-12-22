@@ -66,7 +66,7 @@ export function ConditionsDrawer({
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              City Conditions
+              Plan For
             </span>
             {conditions && (
               <span className="text-[11px] font-medium text-slate-500">
@@ -75,6 +75,8 @@ export function ConditionsDrawer({
               </span>
             )}
           </div>
+
+          <p className="text-[11px] text-slate-500">Changes only your own map and routes.</p>
 
           <div className="grid grid-cols-1 gap-2">
             {(conditions?.scenarios || []).map((s) => {

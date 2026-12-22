@@ -6,6 +6,7 @@ import type {
   CreateReportResponse,
   EnrichContributionRequest,
   EnrichContributionResponse,
+  NetworkLiveResponse,
   NetworkResponse,
   RailTrainsResponse,
   RouteRequest,
@@ -36,6 +37,16 @@ function getDeviceId(): string {
   }
 }
 
+/** Keeps the HTTP status, so callers can tell a rejected token from other failures. */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number
+  ) {
+    super(message);
+  }
+}
+
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${url}`, {
     ...init,
@@ -47,15 +58,25 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   });
   if (!res.ok) {
     const text = await res.text().catch(() => '');
-    throw new Error(text || `Request failed (${res.status})`);
+    throw new ApiError(text || `Request failed (${res.status})`, res.status);
   }
   return res.json() as Promise<T>;
+}
+
+function scenarioQuery(scenario?: TrafficScenario): string {
+  return scenario ? `?scenario=${scenario}` : '';
+}
+
+function adminHeaders(token: string) {
+  return { Authorization: `Bearer ${token}` };
 }
 
 export const api = {
   getStats: () => requestJson<SiteStats>('/stats'),
   recordVisit: () => requestJson<SiteStats>('/stats/visit', { method: 'POST' }),
   getNetwork: () => requestJson<NetworkResponse>('/network'),
+  getNetworkLive: (scenario?: TrafficScenario) =>
+    requestJson<NetworkLiveResponse>(`/network/live${scenarioQuery(scenario)}`),
   searchNodes: (q: string, limit = 10) =>
     requestJson<TransitNode[]>(`/nodes/search?q=${encodeURIComponent(q)}&limit=${limit}`),
   computeRoutes: (payload: RouteRequest) =>
@@ -70,12 +91,8 @@ export const api = {
     if (params.limit !== undefined) qs.set('limit', String(params.limit));
     return requestJson<RailTrainsResponse>(`/rail/trains?${qs.toString()}`);
   },
-  getConditions: () => requestJson<ConditionsResponse>('/conditions'),
-  setScenario: (scenario: TrafficScenario) =>
-    requestJson<ConditionsResponse>('/conditions/scenario', {
-      method: 'POST',
-      body: JSON.stringify({ scenario }),
-    }),
+  getConditions: (scenario?: TrafficScenario) =>
+    requestJson<ConditionsResponse>(`/conditions${scenarioQuery(scenario)}`),
   getReports: () => requestJson<TransitReport[]>('/reports'),
   createReport: (payload: CreateReportRequest) =>
     requestJson<CreateReportResponse>('/reports', {
@@ -109,13 +126,32 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ vote }),
     }),
-  subscribeEvents: (onEvent: (evt: { eventType: string; scenario: TrafficScenario; activeReportsCount: number }) => void) => {
+  checkAdminToken: (token: string) =>
+    requestJson<{ ok: boolean }>('/admin/session', { headers: adminHeaders(token) }),
+  decideContribution: (token: string, id: string, decision: 'approve' | 'reject') =>
+    requestJson<ContributionRecord>(`/admin/contributions/${encodeURIComponent(id)}/decision`, {
+      method: 'POST',
+      headers: adminHeaders(token),
+      body: JSON.stringify({ decision }),
+    }),
+  setDefaultScenario: (token: string, scenario: TrafficScenario) =>
+    requestJson<ConditionsResponse>('/conditions/scenario', {
+      method: 'POST',
+      headers: adminHeaders(token),
+      body: JSON.stringify({ scenario }),
+    }),
+  /** Reports `reconnected` after a dropped connection, since events may have been missed. */
+  subscribeEvents: (onEvent: (eventType: string) => void) => {
     const es = new EventSource(`${API_BASE}/events`);
+    let opened = false;
+    es.onopen = () => {
+      if (opened) onEvent('reconnected');
+      opened = true;
+    };
     es.onmessage = (msg) => {
       if (!msg.data || msg.data === 'ping') return;
       try {
-        const parsed = JSON.parse(msg.data);
-        onEvent(parsed);
+        onEvent(JSON.parse(msg.data).eventType);
       } catch {
         // ignore keep-alive frames
       }

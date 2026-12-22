@@ -3,9 +3,9 @@ use std::time::Duration;
 
 use serde_json::Value;
 
-use crate::graph::TransitGraph;
+use crate::graph::{TransitGraph, MAX_CONTRIBUTION_STOPS};
 use crate::models::{
-    DraftStop, EnrichContributionRequest, EnrichContributionResponse, NodeType, TransportMode,
+    CreateContributionRequest, DraftStop, EnrichContributionRequest, EnrichContributionResponse, NodeType, TransportMode,
     VerificationSource,
 };
 
@@ -13,6 +13,57 @@ const CONFIRM_THRESHOLD_DEFAULT: i64 = 3;
 
 pub fn confirm_threshold() -> i64 {
     CONFIRM_THRESHOLD_DEFAULT
+}
+
+/// Only web links may be stored; `javascript:` and similar would run when clicked.
+pub fn is_web_url(url: &str) -> bool {
+    let lower = url.trim_start().to_ascii_lowercase();
+    lower.starts_with("https://") || lower.starts_with("http://")
+}
+
+/// Bounds the free-text parts of a submission. Stops are checked against the graph separately.
+pub fn validate_contribution_text(req: &CreateContributionRequest) -> Result<(), String> {
+    let too_long = |s: &str, max: usize| s.chars().count() > max;
+    if too_long(&req.route_name, 160)
+        || too_long(&req.corridor, 160)
+        || too_long(&req.zone, 80)
+        || req.route_code.as_deref().is_some_and(|s| too_long(s, 40))
+        || req.route_id.as_deref().is_some_and(|s| too_long(s, 100))
+    {
+        return Err("Route details are too long.".to_string());
+    }
+    if req.sources.len() > 10
+        || req.sources.iter().any(|s| {
+            too_long(&s.title, 300) || too_long(&s.snippet, 2000) || too_long(&s.url, 1000)
+        })
+    {
+        return Err("Too many or too long source references.".to_string());
+    }
+    if req.sources.iter().any(|s| !is_web_url(&s.url)) {
+        return Err("Source links must start with http:// or https://.".to_string());
+    }
+    Ok(())
+}
+
+/// Each stop name is matched against the whole network, so the list must stay bounded.
+pub fn validate_enrich_request(req: &EnrichContributionRequest) -> Result<(), String> {
+    let too_long = |s: &Option<String>, max: usize| {
+        s.as_deref().is_some_and(|s| s.chars().count() > max)
+    };
+    if req.stop_names.len() > MAX_CONTRIBUTION_STOPS {
+        return Err(format!("At most {MAX_CONTRIBUTION_STOPS} stops are allowed."));
+    }
+    if req.stop_names.iter().any(|s| s.chars().count() > 120)
+        || too_long(&req.route_id, 100)
+        || too_long(&req.route_code, 40)
+        || too_long(&req.route_name, 160)
+        || too_long(&req.corridor, 160)
+        || too_long(&req.area_hint, 80)
+        || req.notes.chars().count() > 2000
+    {
+        return Err("One of the details is too long.".to_string());
+    }
+    Ok(())
 }
 
 /// Infers a Kolkata transit zone purely from verified geographic coordinates.

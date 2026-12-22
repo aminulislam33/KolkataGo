@@ -1,9 +1,12 @@
+mod auth;
+mod backup;
 mod contributions;
 mod db;
 mod dynamic;
 mod graph;
 mod handlers;
 mod models;
+mod network_cache;
 mod routing;
 mod timetable;
 mod walk_router;
@@ -12,16 +15,19 @@ use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use axum::http::HeaderName;
 use axum::routing::{get, post};
 use axum::Router;
-use tokio::sync::{broadcast, RwLock};
-use tower_http::cors::{Any, CorsLayer};
+use tokio::sync::{broadcast, Mutex, RwLock, Semaphore};
+use tower_http::compression::CompressionLayer;
+use tower_http::cors::{AllowHeaders, Any, CorsLayer};
 use tracing_subscriber::EnvFilter;
 
 use crate::db::Database;
-use crate::dynamic::compute_overlays;
+use crate::dynamic::OverlaySet;
 use crate::graph::TransitGraph;
-use crate::handlers::{AppState, LiveState};
+use crate::handlers::{AppState, LiveState, ENRICH_CONCURRENCY};
+use crate::network_cache::NetworkSnapshot;
 
 #[tokio::main]
 async fn main() {
@@ -46,13 +52,25 @@ async fn main() {
         .expect("Failed to load Kolkata transit network JSON");
     let timetable = Arc::new(timetable::SuburbanTimetable::load_from_file(&timetable_path));
     let walk_router = Arc::new(walk_router::WalkRouter::new());
+    let backup = backup::Backup::from_env().expect("Invalid backup configuration");
+    if let Some(backup) = &backup {
+        backup
+            .restore(&db_path)
+            .await
+            .expect("Refusing to start without the existing database backup");
+    } else {
+        tracing::warn!("Database backups are off: data is lost if this machine's disk is wiped");
+    }
     let db = Database::open(&db_path).expect("Failed to initialize SQLite database");
 
-    // Re-apply all peer-approved community contributions on startup so they stay live!
-    if let Ok(approved) = db.list_contributions(Some("approved")) {
-        let count = approved.len();
+    // Re-apply all approved community contributions on startup so they stay live!
+    if let Ok(approved) = db.list_approved_contributions() {
+        let mut count = 0;
         for rec in &approved {
-            graph.apply_approved_contribution(rec);
+            match graph.apply_approved_contribution(rec) {
+                Ok(()) => count += 1,
+                Err(err) => tracing::warn!("Skipped approved contribution {}: {err}", rec.id),
+            }
         }
         if count > 0 {
             tracing::info!("Applied {count} approved community contributions to live graph");
@@ -68,12 +86,30 @@ async fn main() {
 
     let scenario = db.get_scenario().expect("Failed to read scenario");
     let initial_reports = db.list_active_reports().expect("Failed to load active reports");
-    let overlays = compute_overlays(&graph, scenario, &initial_reports);
+    let overlays = OverlaySet::compute(&graph, &initial_reports);
     let active_reports_count = initial_reports.len();
+    let network = NetworkSnapshot::build(&graph).expect("Failed to serialize the network");
+
+    // Header set by the trusted proxy in front of us (e.g. cf-connecting-ip). Leave unset when
+    // clients connect directly, otherwise they could forge it.
+    let client_ip_header = std::env::var("CLIENT_IP_HEADER")
+        .ok()
+        .filter(|s| !s.trim().is_empty())
+        .map(|s| {
+            s.trim()
+                .parse::<HeaderName>()
+                .expect("CLIENT_IP_HEADER is not a valid header name")
+        });
+    let admin_token = auth::admin_token_from_env();
+    if admin_token.is_none() {
+        tracing::warn!("No usable ADMIN_TOKEN: community contributions cannot be approved");
+    }
 
     let (events_tx, _) = broadcast::channel(64);
     let state = Arc::new(AppState {
-        graph: RwLock::new(graph),
+        graph: RwLock::new(Arc::new(graph)),
+        network: RwLock::new(Arc::new(network)),
+        enrich_slots: Semaphore::new(ENRICH_CONCURRENCY),
         timetable,
         walk_router,
         db,
@@ -84,7 +120,45 @@ async fn main() {
         }),
         weather: RwLock::new(None),
         events: events_tx,
+        refresh_lock: Mutex::new(()),
+        client_ip_header,
+        admin_token,
     });
+
+    let backup = backup.map(Arc::new);
+    if let Some(backup) = &backup {
+        backup
+            .mark_current(&state.db)
+            .await
+            .expect("Failed to read database state");
+        let interval = std::env::var("BACKUP_INTERVAL_SECS")
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(30)
+            .max(1);
+        let (backup, backup_state) = (Arc::clone(backup), Arc::clone(&state));
+        tokio::spawn(async move {
+            loop {
+                tokio::time::sleep(std::time::Duration::from_secs(interval)).await;
+                if let Err(err) = backup.save(&backup_state.db).await {
+                    tracing::warn!("Database backup failed, will retry: {err}");
+                }
+            }
+        });
+    }
+
+    // Drop expired reports from routing even when nobody submits anything new.
+    {
+        let expiry_state = Arc::clone(&state);
+        tokio::spawn(async move {
+            loop {
+                tokio::time::sleep(std::time::Duration::from_secs(60)).await;
+                if let Err(err) = expiry_state.expire_reports().await {
+                    tracing::warn!("Could not refresh expired reports: {err}");
+                }
+            }
+        });
+    }
 
     // Background Open-Meteo live weather check for Kolkata (free, no API key).
     // Runs on boot and refreshes every 15 minutes to sanity-check waterlogging reports.
@@ -136,13 +210,15 @@ async fn main() {
     let cors = CorsLayer::new()
         .allow_origin(Any)
         .allow_methods(Any)
-        .allow_headers(Any);
+        // Not `Any`: browsers exclude Authorization from the `*` wildcard.
+        .allow_headers(AllowHeaders::mirror_request());
 
     let app = Router::new()
         .route("/api/health", get(handlers::health))
         .route("/api/stats", get(handlers::get_stats))
         .route("/api/stats/visit", post(handlers::record_visit))
         .route("/api/network", get(handlers::get_network))
+        .route("/api/network/live", get(handlers::get_network_live))
         .route("/api/nodes/search", get(handlers::search_nodes))
         .route("/api/route", post(handlers::post_route))
         .route("/api/rail/stats", get(handlers::get_rail_stats))
@@ -171,9 +247,15 @@ async fn main() {
             "/api/contributions/{id}/vote",
             post(handlers::vote_contribution_handler),
         )
+        .route("/api/admin/session", get(handlers::admin_session))
+        .route(
+            "/api/admin/contributions/{id}/decision",
+            post(handlers::decide_contribution_handler),
+        )
         .route("/api/events", get(handlers::sse_events))
         .layer(cors)
-        .with_state(state);
+        .layer(CompressionLayer::new())
+        .with_state(Arc::clone(&state));
 
     let port: u16 = std::env::var("PORT")
         .ok()
@@ -190,5 +272,34 @@ async fn main() {
     let listener = tokio::net::TcpListener::bind(addr)
         .await
         .expect("Failed to bind port");
-    axum::serve(listener, app).await.expect("Server error");
+    let server = axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<SocketAddr>(),
+    );
+    // Event streams never end, so stop right away instead of draining connections.
+    tokio::select! {
+        result = server => result.expect("Server error"),
+        () = shutdown_signal() => tracing::info!("Shutting down"),
+    }
+    if let Some(backup) = backup {
+        if let Err(err) = backup.save(&state.db).await {
+            tracing::error!("Final database backup failed: {err}");
+        }
+    }
+}
+
+/// Resolves on Ctrl+C, or on the SIGTERM a host sends before stopping the container.
+async fn shutdown_signal() {
+    let interrupt = tokio::signal::ctrl_c();
+    #[cfg(unix)]
+    {
+        use tokio::signal::unix::{signal, SignalKind};
+        let mut terminate = signal(SignalKind::terminate()).expect("Failed to listen for SIGTERM");
+        tokio::select! {
+            _ = interrupt => {}
+            _ = terminate.recv() => {}
+        }
+    }
+    #[cfg(not(unix))]
+    let _ = interrupt.await;
 }

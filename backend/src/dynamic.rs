@@ -5,6 +5,22 @@ use crate::models::{
     EdgeOverlay, EdgeStatus, ReportIssueType, TrafficScenario, TransitReport, TransportMode,
 };
 
+/// Overlays for every scenario, so each viewer can plan with their own.
+pub struct OverlaySet([Vec<EdgeOverlay>; 4]);
+
+impl OverlaySet {
+    pub fn compute(graph: &TransitGraph, reports: &[TransitReport]) -> Self {
+        Self(TrafficScenario::ALL.map(|s| compute_overlays(graph, s, reports)))
+    }
+
+    pub fn get(&self, scenario: TrafficScenario) -> &[EdgeOverlay] {
+        &self.0[scenario as usize]
+    }
+}
+
+/// Reporter plus two independent confirmations.
+const SUSPEND_QUORUM: i64 = 3;
+
 /// Recomputes the dynamic edge-weight overlay vector (indexed by edge.idx)
 /// from the active traffic scenario plus all active, non-expired crowdsourced reports.
 /// Keeping overlays as a dense `Vec<EdgeOverlay>` gives O(1) cache-friendly lookup
@@ -75,6 +91,9 @@ pub fn compute_overlays(
             };
         let eff_quorum = (base_quorum as f64) + near_bonus + weather_bonus;
         let quorum = eff_quorum.floor() as i64;
+        // Closing a road removes it from routing, so it needs real people. The bonuses do not
+        // count here: "near scene" is only the reporter's own claim.
+        let can_suspend = base_quorum >= SUSPEND_QUORUM;
 
         // Freshness decay factor between 0.55 and 1.0
         let age_factor = DateTime::parse_from_rfc3339(&report.created_at)
@@ -85,26 +104,12 @@ pub fn compute_overlays(
             })
             .unwrap_or(1.0);
 
-        let target_indices: Vec<usize> = if !report.edge_ids.is_empty() {
-            report
-                .edge_ids
-                .iter()
-                .filter_map(|id| graph.edge_index.get(id).copied())
-                .collect()
-        } else if let Some(ref rid) = report.route_id {
-            graph
-                .edges
-                .iter()
-                .filter(|e| &e.data.route_id == rid)
-                .map(|e| e.idx)
-                .collect()
-        } else {
-            graph
-                .edges_near(report.lat, report.lng, 0.9, 10)
-                .into_iter()
-                .filter_map(|id| graph.edge_index.get(&id).copied())
-                .collect()
-        };
+        let target_indices = graph.report_targets(
+            &report.edge_ids,
+            report.route_id.as_deref(),
+            report.lat,
+            report.lng,
+        );
 
         for idx in target_indices {
             let edge = &graph.edges[idx];
@@ -156,7 +161,7 @@ pub fn compute_overlays(
                     ov.confidence = (ov.confidence * 0.82).max(0.2);
                 }
                 ReportIssueType::Waterlogging | ReportIssueType::Roadblock => {
-                    if quorum >= 2 && edge.data.mode.is_road() {
+                    if can_suspend && edge.data.mode.is_road() {
                         ov.status = EdgeStatus::Suspended;
                         ov.time_multiplier = ov.time_multiplier.max(5.0);
                         ov.confidence = 0.2;
@@ -170,7 +175,7 @@ pub fn compute_overlays(
                     }
                 }
                 ReportIssueType::ServiceSuspended => {
-                    if quorum >= 2 {
+                    if can_suspend {
                         ov.status = EdgeStatus::Suspended;
                         ov.confidence = 0.15;
                     } else {
@@ -333,5 +338,157 @@ fn scenario_baseline(
         (TrafficScenario::NightSparse, TransportMode::Walk) => {
             (1.0, 1.0, EdgeStatus::Active, 0.99, Vec::new())
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::graph::haversine_km;
+    use crate::models::{ContributionKind, ContributionRecord, DraftStop, NodeType};
+    use std::path::Path;
+
+    fn graph() -> TransitGraph {
+        TransitGraph::load_from_file(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/kolkata_network.json"),
+        )
+        .unwrap()
+    }
+
+    fn report(edge_ids: Vec<String>, lat: f64, lng: f64, upvotes: i64) -> TransitReport {
+        let now = Utc::now();
+        TransitReport {
+            id: "r".into(),
+            edge_ids,
+            route_id: None,
+            route_name: "r".into(),
+            corridor: "c".into(),
+            lat,
+            lng,
+            issue_type: ReportIssueType::ServiceSuspended,
+            comment: String::new(),
+            upvotes,
+            resolved_votes: 0,
+            near_scene: true,
+            weather_confirmed: true,
+            confirm_count: 1,
+            status: "active".into(),
+            created_at: now.to_rfc3339(),
+            expires_at: (now + chrono::Duration::minutes(30)).to_rfc3339(),
+        }
+    }
+
+    fn suspended(g: &TransitGraph, r: TransitReport) -> Vec<usize> {
+        compute_overlays(g, TrafficScenario::Normal, &[r])
+            .iter()
+            .enumerate()
+            .filter(|(_, o)| o.status == EdgeStatus::Suspended)
+            .map(|(i, _)| i)
+            .collect()
+    }
+
+    fn contribution(kind: ContributionKind, mode: TransportMode, route: &str) -> ContributionRecord {
+        let stop = |name: &str, lat: f64| DraftStop {
+            id: None,
+            name: name.into(),
+            lat,
+            lng: 88.36,
+            zone: "z".into(),
+            node_type: NodeType::BusStop,
+            source: "user".into(),
+            confidence: 1.0,
+        };
+        ContributionRecord {
+            id: "ctb_test".into(),
+            kind,
+            mode,
+            route_id: Some(route.into()),
+            route_code: "T".into(),
+            route_name: "T".into(),
+            corridor: "T".into(),
+            zone: "T".into(),
+            ac: false,
+            bidirectional: true,
+            stops: vec![stop("Test Stop One", 22.55), stop("Test Stop Two", 22.58)],
+            sources: vec![],
+            notes: String::new(),
+            status: "approved".into(),
+            approvals: 3,
+            rejections: 0,
+            confirm_threshold: 3,
+            created_at: String::new(),
+            approved_at: None,
+        }
+    }
+
+    #[test]
+    fn one_report_cannot_touch_more_than_one_nearby_route() {
+        let g = graph();
+        let all: Vec<String> = g.edges.iter().map(|e| e.data.id.clone()).collect();
+        let first = &g.edges[0];
+        let at = &g.nodes[first.from];
+        let hit = suspended(&g, report(all.clone(), at.lat, at.lng, 5));
+        assert!(!hit.is_empty());
+        assert!(hit.iter().all(|&i| g.edges[i].data.route_id == first.data.route_id));
+
+        // Same edges claimed from a corner of the map the route never visits.
+        let far = g
+            .nodes
+            .iter()
+            .find(|n| {
+                g.edges
+                    .iter()
+                    .filter(|e| e.data.route_id == first.data.route_id)
+                    .all(|e| {
+                        let p = &g.nodes[e.from];
+                        haversine_km(p.lat, p.lng, n.lat, n.lng) > 15.0
+                    })
+            })
+            .unwrap();
+        assert!(suspended(&g, report(all, far.lat, far.lng, 5)).is_empty());
+    }
+
+    #[test]
+    fn suspension_needs_three_people_regardless_of_bonuses() {
+        let g = graph();
+        let e = g.edges.iter().find(|e| e.data.mode.is_road()).unwrap();
+        let at = &g.nodes[e.from];
+        let ids = vec![e.data.id.clone()];
+        assert!(suspended(&g, report(ids.clone(), at.lat, at.lng, 1)).is_empty());
+        assert_eq!(suspended(&g, report(ids, at.lat, at.lng, 2)), vec![e.idx]);
+    }
+
+    #[test]
+    fn contributions_cannot_replace_protected_routes() {
+        let mut g = graph();
+        let before = g.edges.len();
+        let bus = g
+            .edges
+            .iter()
+            .find(|e| e.data.mode == TransportMode::Bus)
+            .unwrap()
+            .data
+            .route_id
+            .clone();
+        use ContributionKind::{AddRoute, CorrectRoute};
+        for (kind, mode, route) in [
+            (CorrectRoute, TransportMode::Bus, "metro_blue"),
+            (CorrectRoute, TransportMode::Metro, "metro_blue"),
+            (CorrectRoute, TransportMode::Bus, "walk_transfer"),
+            (CorrectRoute, TransportMode::Bus, "does_not_exist"),
+            (AddRoute, TransportMode::Bus, "metro_blue"),
+            (AddRoute, TransportMode::Bus, bus.as_str()),
+        ] {
+            assert!(g.apply_approved_contribution(&contribution(kind, mode, route)).is_err());
+        }
+        let mut html = contribution(AddRoute, TransportMode::Bus, "new");
+        html.stops[0].name = "<img src=x onerror=alert(1)>".into();
+        assert!(g.apply_approved_contribution(&html).is_err());
+        assert_eq!(g.edges.len(), before);
+
+        g.apply_approved_contribution(&contribution(CorrectRoute, TransportMode::Bus, &bus))
+            .unwrap();
+        assert_eq!(g.edges.iter().filter(|e| e.data.route_id == bus).count(), 2);
+        assert!(g.edges.iter().enumerate().all(|(i, e)| e.idx == i));
     }
 }

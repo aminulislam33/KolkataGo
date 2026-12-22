@@ -5,6 +5,21 @@ This project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PA
 
 ---
 
+## [1.7.1] — 2026-12-22
+
+### Changed
+- **Navbar:** "Try App" is now "Plan a Trip" and also shows on phones. Features replaces Data in the top bar; Data stays in the menu and footer.
+- The menu opens over the page, and closes with Escape or a tap outside it.
+- The bus directory has shorter labels and search hints, so results start higher on phones.
+- **Android Build:** Bumped `versionCode` to `8` and `versionName` to `1.7.1`.
+
+### Fixed
+- The navbar no longer overflows on tablets, which made the whole page scroll sideways.
+- Leaving the bus directory or Contribute page right after its map opens no longer causes an error.
+- The Contact page shows the full address.
+
+---
+
 ## [1.7.0] — 2026-12-22
 
 ### Added

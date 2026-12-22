@@ -929,11 +929,13 @@ export function DraftPreviewMap({ stops, mode }: { stops: DraftStop[]; mode: Tra
         .addTo(group);
     });
     if (pts.length === 1) {
-      map.setView(pts[0], 15);
+      map.setView(pts[0], 15, { animate: false });
     } else if (pts.length > 1) {
-      map.fitBounds(L.latLngBounds(pts), { padding: [26, 26], maxZoom: 15 });
+      map.fitBounds(L.latLngBounds(pts), { padding: [26, 26], maxZoom: 15, animate: false });
     }
-    window.setTimeout(() => map.invalidateSize(), 60);
+    const resize = window.setTimeout(() => map.invalidateSize(), 60);
+    // The map may be gone by then if the visitor leaves right away.
+    return () => window.clearTimeout(resize);
   }, [stops, mode]);
 
   return (

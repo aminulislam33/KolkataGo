@@ -5,6 +5,25 @@ This project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PA
 
 ---
 
+## [1.8.0] — 2026-12-23
+
+### Added
+- Logo screen while the app starts.
+- Skeletons in the bus and Metro directory and the review queue, and a loading sign on the planner map.
+- A "server is waking up" notice when loading takes longer than five seconds.
+
+### Changed
+- The logo file is 59 KB instead of 1.8 MB. The full-size original is in `frontend/design`.
+- The font no longer delays the first paint.
+- **Android Build:** Bumped `versionCode` to `9` and `versionName` to `1.8.0`.
+
+### Fixed
+- The app keeps retrying while the server wakes up, instead of loading forever after a failed first request.
+- Live updates reconnect after the server returns an error page.
+- The review queue offers "Try again" when it cannot load, instead of saying it is empty.
+
+---
+
 ## [1.7.1] — 2026-12-22
 
 ### Changed

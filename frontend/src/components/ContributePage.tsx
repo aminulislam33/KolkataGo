@@ -11,6 +11,7 @@ import type {
 } from '../types/transit';
 import { api } from '../lib/api';
 import { buildRouteCatalog } from '../lib/routeCatalog';
+import { ReviewListSkeleton, WakingNotice, useSlowLoading } from './Loading';
 import { SubmissionNotice } from './SiteFooter';
 import { MODE_META, escapeHtml, safeWebUrl } from '../lib/format';
 
@@ -67,7 +68,9 @@ export function ContributePage({ network, onOpenRoutes }: ContributePageProps) {
 
   // Peer review list state
   const [items, setItems] = useState<ContributionRecord[]>([]);
-  const [loadingList, setLoadingList] = useState(false);
+  const [loadingList, setLoadingList] = useState(true);
+  const [listFailed, setListFailed] = useState(false);
+  const slowList = useSlowLoading(loadingList);
   const [votingId, setVotingId] = useState<string | null>(null);
 
   const catalog = useMemo(() => buildRouteCatalog(network), [network]);
@@ -81,8 +84,9 @@ export function ContributePage({ network, onOpenRoutes }: ContributePageProps) {
     try {
       const list = await api.listContributions();
       setItems(list);
+      setListFailed(false);
     } catch {
-      // ignore initial offline state
+      setListFailed(true);
     } finally {
       setLoadingList(false);
     }
@@ -741,9 +745,20 @@ export function ContributePage({ network, onOpenRoutes }: ContributePageProps) {
         ) : (
           /* PEER REVIEW QUEUE */
           <div className="space-y-6">
-            {loadingList ? (
-              <div className="rounded-2xl bg-white border border-slate-200 p-8 text-center text-sm text-slate-500">
-                Loading peer review queue...
+            {loadingList && items.length === 0 ? (
+              <>
+                {slowList && <WakingNotice />}
+                <ReviewListSkeleton />
+              </>
+            ) : listFailed && items.length === 0 ? (
+              <div className="rounded-2xl bg-white border border-slate-200 p-8 text-center space-y-3">
+                <p className="text-sm font-bold text-slate-800">Could not load the submissions</p>
+                <button
+                  onClick={loadContributions}
+                  className="rounded-full bg-[#004B8D] hover:bg-[#003a6e] text-white px-5 py-2.5 text-xs font-bold transition"
+                >
+                  Try again
+                </button>
               </div>
             ) : pendingItems.length === 0 ? (
               <div className="rounded-2xl bg-white border border-dashed border-slate-300 p-8 text-center space-y-1.5">

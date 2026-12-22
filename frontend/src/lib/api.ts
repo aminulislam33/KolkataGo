@@ -124,20 +124,32 @@ export const api = {
     }),
   /** Reports `reconnected` after a dropped connection, since events may have been missed. */
   subscribeEvents: (onEvent: (eventType: string) => void) => {
-    const es = new EventSource(`${API_BASE}/events`);
+    let es: EventSource;
+    let retry: number | undefined;
     let opened = false;
-    es.onopen = () => {
-      if (opened) onEvent('reconnected');
-      opened = true;
+    const connect = () => {
+      es = new EventSource(`${API_BASE}/events`);
+      es.onopen = () => {
+        if (opened) onEvent('reconnected');
+        opened = true;
+      };
+      es.onmessage = (msg) => {
+        if (!msg.data || msg.data === 'ping') return;
+        try {
+          onEvent(JSON.parse(msg.data).eventType);
+        } catch {
+          // ignore keep-alive frames
+        }
+      };
+      es.onerror = () => {
+        // The browser reconnects after a dropped connection, but gives up on an error page.
+        if (es.readyState === EventSource.CLOSED) retry = window.setTimeout(connect, 5000);
+      };
     };
-    es.onmessage = (msg) => {
-      if (!msg.data || msg.data === 'ping') return;
-      try {
-        onEvent(JSON.parse(msg.data).eventType);
-      } catch {
-        // ignore keep-alive frames
-      }
+    connect();
+    return () => {
+      window.clearTimeout(retry);
+      es.close();
     };
-    return () => es.close();
   },
 };

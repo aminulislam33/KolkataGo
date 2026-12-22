@@ -15,13 +15,73 @@
     <title>Kolkata Go — Multi-Modal Transit Planner</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Loaded as a print stylesheet first, so that a slow font never delays the first paint. -->
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media = 'all'"
     />
+    <link rel="preload" as="image" href="/logo.png" />
+    <style>
+      .splash {
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #f6f9fc;
+        color: #004b8d;
+        font: 800 22px Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+      .splash img {
+        width: 112px;
+        height: 112px;
+        margin-bottom: 12px;
+      }
+      .splash-bar {
+        width: 120px;
+        height: 4px;
+        margin-top: 20px;
+        border-radius: 4px;
+        background: #dbe5ee;
+        overflow: hidden;
+      }
+      .splash-bar::after {
+        content: '';
+        display: block;
+        width: 40%;
+        height: 100%;
+        border-radius: 4px;
+        background: #004b8d;
+        animation: splash-slide 1.2s ease-in-out infinite;
+      }
+      @keyframes splash-slide {
+        from {
+          transform: translateX(-100%);
+        }
+        to {
+          transform: translateX(250%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .splash-bar::after {
+          width: 100%;
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased">
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown until the app starts and replaces it. -->
+      <div class="splash" role="status" aria-label="Loading Kolkata Go">
+        <img src="/logo.png" alt="" width="112" height="112" />
+        Kolkata Go
+        <div class="splash-bar"></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

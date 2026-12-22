@@ -23,6 +23,7 @@ import { MapCanvas } from './components/MapCanvas';
 import { SearchPanel } from './components/SearchPanel';
 import { ConditionsDrawer } from './components/ConditionsDrawer';
 import { ReportModal, type ReportDraft } from './components/ReportModal';
+import { MapLoadingPill, useSlowLoading } from './components/Loading';
 import { SiteHeader } from './components/SiteHeader';
 import { addRecentTrip } from './lib/storage';
 import { HomePage } from './components/HomePage';
@@ -77,6 +78,7 @@ export default function App() {
     () => baseNetwork && applyLiveNetwork(baseNetwork, liveNetwork),
     [baseNetwork, liveNetwork]
   );
+  const slowNetwork = useSlowLoading(!network);
   // The viewer's own pick; undefined follows the city-wide default.
   const chosenScenarioRef = useRef<TrafficScenario | undefined>(undefined);
   const [conditions, setConditions] = useState<ConditionsResponse | null>(null);
@@ -156,8 +158,9 @@ export default function App() {
   const refreshNetwork = useCallback(async () => {
     try {
       setBaseNetwork(await api.getNetwork());
+      return true;
     } catch {
-      // Backend might still be booting up.
+      return false;
     }
   }, []);
 
@@ -186,13 +189,23 @@ export default function App() {
   // Load initial graph + conditions + subscribe to real-time SSE updates.
   // The full network is large, so it is only fetched again when routes themselves change.
   useEffect(() => {
-    refreshNetwork();
-    refreshData();
+    // A sleeping server can refuse the first requests, so keep asking until it answers.
+    let retry: number | undefined;
+    let stopped = false;
+    const loadAll = async () => {
+      refreshData();
+      if (!(await refreshNetwork()) && !stopped) retry = window.setTimeout(loadAll, 4000);
+    };
+    loadAll();
     const unsub = api.subscribeEvents((eventType) => {
       if (eventType === 'network_updated' || eventType === 'reconnected') refreshNetwork();
       refreshData();
     });
-    return unsub;
+    return () => {
+      stopped = true;
+      window.clearTimeout(retry);
+      unsub();
+    };
   }, [refreshNetwork, refreshData]);
 
   // Request live GPS only when user enters the planner.
@@ -394,6 +407,7 @@ export default function App() {
           {(page === 'routes' || page === 'metro') && (
             <RoutesDirectoryPage
               network={network}
+              slowNetwork={slowNetwork}
               initialMode={page === 'metro' ? 'metro' : 'bus'}
               onPlanRoute={(from, to) => {
                 setOrigin(from);
@@ -626,6 +640,16 @@ export default function App() {
       >
         <LocateFixed className={`w-4 h-4 ${origin?.source === 'gps' ? 'text-blue-600' : 'text-slate-600'}`} />
       </button>
+
+      {!network && !pickMode && (
+        <div
+          className={`fixed top-16 md:top-20 left-1/2 md:left-[calc(50%+210px)] -translate-x-1/2 z-20 pointer-events-none ${
+            sheetObstructsTop ? 'max-md:hidden' : ''
+          }`}
+        >
+          <MapLoadingPill slow={slowNetwork} />
+        </div>
+      )}
 
       {pickMode && (
         <div className="fixed top-16 md:top-20 left-1/2 -translate-x-1/2 z-40 w-[calc(100vw-2rem)] max-w-sm flex items-center justify-between md:justify-center gap-2 rounded-full bg-slate-900 text-white px-4 py-2 text-xs font-semibold shadow-float">

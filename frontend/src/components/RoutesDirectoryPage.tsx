@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import { ArrowRight, ArrowUpDown, Search, X } from 'lucide-react';
+import { DirectorySkeleton, WakingNotice } from './Loading';
 import type { NetworkResponse, PlacePoint, TransitNode, TransportMode } from '../types/transit';
 import {
   buildRouteCatalog,
@@ -13,6 +14,8 @@ import { escapeHtml, formatDistance, formatDuration, MODE_META } from '../lib/fo
 
 interface RoutesDirectoryPageProps {
   network: NetworkResponse | null;
+  /** The network has been loading for unusually long. */
+  slowNetwork: boolean;
   initialMode: 'bus' | 'metro';
   onPlanRoute: (origin: PlacePoint, destination: PlacePoint) => void;
   onOpenPlanner: () => void;
@@ -30,6 +33,7 @@ const METRO_ORDER = ['Blue', 'Green', 'Orange', 'Purple', 'Yellow'];
 
 export function RoutesDirectoryPage({
   network,
+  slowNetwork,
   initialMode,
   onPlanRoute,
   onOpenPlanner,
@@ -197,13 +201,15 @@ export function RoutesDirectoryPage({
                 }`}
               >
                 {tab.label}
-                <span
-                  className={`ml-2 text-[11px] font-semibold ${
-                    active ? 'text-slate-300' : 'text-slate-400'
-                  }`}
-                >
-                  {modeCounts[tab.id]}
-                </span>
+                {network && (
+                  <span
+                    className={`ml-2 text-[11px] font-semibold ${
+                      active ? 'text-slate-300' : 'text-slate-400'
+                    }`}
+                  >
+                    {modeCounts[tab.id]}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -381,8 +387,9 @@ export function RoutesDirectoryPage({
 
         {/* Master-Detail Split Layout */}
         {!network ? (
-          <div className="rounded-2xl bg-white border border-slate-200 p-10 text-center text-sm text-slate-500">
-            Loading Kolkata transit network...
+          <div className="space-y-4">
+            {slowNetwork && <WakingNotice />}
+            <DirectorySkeleton withLineTiles={activeMode === 'metro'} />
           </div>
         ) : filteredRoutes.length === 0 ? (
           <div className="rounded-2xl bg-white border border-dashed border-slate-300 p-10 text-center space-y-2">
@@ -390,7 +397,7 @@ export function RoutesDirectoryPage({
             <p className="text-sm text-slate-500">
               Try a shorter route number (like <code className="bg-slate-100 px-1.5 py-0.5 rounded">45</code> or{' '}
               <code className="bg-slate-100 px-1.5 py-0.5 rounded">AC-9</code>), switch to{' '}
-              <strong>By Source & Destination</strong>, or plan a multi-modal transfer in the Trip Planner.
+              <strong>From – To</strong>, or plan a multi-modal transfer in the Trip Planner.
             </p>
             <button
               onClick={onOpenPlanner}

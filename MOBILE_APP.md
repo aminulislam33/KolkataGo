@@ -54,5 +54,5 @@ From Android Studio, connect your phone (or launch an emulator) and press **Run*
 | Capacitor config | `frontend/capacitor.config.ts` (`in.kolkatago.app`) |
 | Android project | `frontend/android/` |
 | Location & internet permissions | `frontend/android/app/src/main/AndroidManifest.xml` |
-| Launcher icons & splash screens | `frontend/android/app/src/main/res/` (26 generated PNGs from `logo.png`) |
+| Launcher icons & splash screens | `frontend/android/app/src/main/res/` (26 generated PNGs from `frontend/design/logo-original.png`) |
 | Cloud APK workflow | `.github/workflows/android-apk.yml` |

@@ -1,6 +1,6 @@
 # Kolkata Go — Multi-Modal Public Transit Planner
 
-A high-performance, full-stack multi-modal transit routing web application for **Kolkata** powered by a **Rust (`axum` + `tokio` + SQLite)** routing engine and a **React + TypeScript + Tailwind + Leaflet** clean light commuter map UI.
+A high-performance, full-stack multi-modal transit routing web application for **Kolkata** powered by a **Rust (`axum` + `tokio` + SQLite)** routing engine and a **Next.js + TypeScript + Tailwind + Leaflet** clean light commuter map UI.
 
 ## Architecture
 
@@ -11,7 +11,7 @@ A high-performance, full-stack multi-modal transit routing web application for *
   - **Auto-Rickshaw Stands:** Shared last-mile and cross-corridor auto stands
   - **Pedestrian Transfer Links:** Co-located inter-modal hub links
 - **`backend/` (Rust)** — In-memory dense multi-graph + uniform spatial grid nearest-node search + state-expanded A* routing + multi-objective trade-off comparison + live edge-weight overlay engine + SQLite (`rusqlite` bundled, WAL mode) persistence + Server-Sent Events (`/api/events`).
-- **`frontend/` (React + Vite + Leaflet)** — Minimal-input live-GPS commuter UI, CartoDB Voyager light map, side-by-side route trade-off cards, step-by-step itineraries, live traffic scenario switcher (`Normal`, `Office Peak`, `Heavy Monsoon`, `Late Night`), and crowdsourced reporting loop.
+- **`frontend/` (Next.js + Leaflet, exported as static files)** — Minimal-input live-GPS commuter UI, CartoDB Voyager light map, side-by-side route trade-off cards, step-by-step itineraries, live traffic scenario switcher (`Normal`, `Office Peak`, `Heavy Monsoon`, `Late Night`), and crowdsourced reporting loop.
 
 ## API Endpoints
 
@@ -38,7 +38,7 @@ A high-performance, full-stack multi-modal transit routing web application for *
 | `CLIENT_IP_HEADER` | Header in which your proxy puts the visitor's IP (`cf-connecting-ip` on Render). Set it only behind a proxy that overwrites this header; if unset, the socket address is used. |
 | `ALLOWED_ORIGINS` | Websites allowed to call the API from a browser, comma-separated. Replaces the default, `https://kolkata-go.vercel.app`, so include every address the site is served from (custom domains, preview deployments). `localhost` and the Android app are always allowed. |
 
-Community votes are advisory. To publish contributions, open `/#admin` in the app and enter the `ADMIN_TOKEN`. The page is deliberately not in the menu; the server refuses anyone without the token.
+Community votes are advisory. To publish contributions, open `/admin` in the app and enter the `ADMIN_TOKEN`. The page is deliberately not in the menu; the server refuses anyone without the token.
 
 The same can be done from a terminal: list pending contributions at `/api/contributions?status=pending_review`, then:
 
@@ -82,7 +82,9 @@ cd frontend
 pnpm install
 pnpm dev
 ```
-Runs on `http://localhost:5173` and proxies `/api` to the Rust server.
+Runs on `http://localhost:5173` and uses the Rust server at `http://127.0.0.1:8080`.
+
+`pnpm build` writes the finished website to `frontend/out`. Set `NEXT_PUBLIC_API_BASE` (or the older `VITE_API_BASE`) to the backend URL ending in `/api` when the website and server have different addresses. On Vercel, `frontend/vercel.json` holds the build settings. If the domain changes, update `url` in `frontend/src/config/site.ts` and the backend's `ALLOWED_ORIGINS`.
 
 ### 3. Regenerate the Kolkata Graph (Optional)
 ```bash

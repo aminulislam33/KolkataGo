@@ -5,6 +5,22 @@ This project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PA
 
 ---
 
+## [1.10.0] — 2026-12-23
+
+### Added
+- Every page has its own address (`/routes`, `/metro`, `/privacy`), title, and description, and search engines can read its text. Old `/#...` links still open the right page.
+- Sitemap, `robots.txt`, structured data, and a preview image for shared links.
+- "Page not found" page.
+- Pages opened before also open offline.
+
+### Changed
+- The website is built with Next.js 16 and React 19 instead of Vite and React 18. It is still served as static files, and the Android app uses the same build.
+- Pages appear at once, without waiting for the app to start. The logo screen remains on the planner.
+- The font comes from our own website instead of Google Fonts. The Privacy Policy says so.
+- **Android Build:** Bumped `versionCode` to `11` and `versionName` to `1.10.0`.
+
+---
+
 ## [1.9.0] — 2026-12-23
 
 ### Added

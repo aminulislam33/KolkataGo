@@ -1,6 +1,6 @@
 packages:
   - .
-overrides:
-  rollup: npm:@rollup/wasm-node@4.35.0
+# Images are served as they are, so the image optimizer is not needed.
 allowBuilds:
-  esbuild: true
+  esbuild: set this to true or false
+  sharp: false

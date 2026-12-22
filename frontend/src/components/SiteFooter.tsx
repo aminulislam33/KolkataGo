@@ -1,5 +1,7 @@
+import Link from 'next/link';
 import type { AppPage, SiteStats } from '../types/transit';
 import { SITE_CONFIG } from '../config/site';
+import { pathFor } from '../lib/pages';
 
 const LINK_GROUPS: { title: string; links: { id: AppPage; label: string }[] }[] = [
   {
@@ -37,15 +39,15 @@ export function SubmissionNotice({ children }: { children?: string }) {
   return (
     <p className="text-[11px] text-slate-500 leading-relaxed">
       {children} By submitting you agree to the{' '}
-      <a href="#rules" target="_blank" className={link}>
+      <a href="/rules" target="_blank" className={link}>
         Community Rules
       </a>{' '}
       and{' '}
-      <a href="#terms" target="_blank" className={link}>
+      <a href="/terms" target="_blank" className={link}>
         Terms
       </a>
       . See the{' '}
-      <a href="#privacy" target="_blank" className={link}>
+      <a href="/privacy" target="_blank" className={link}>
         Privacy Policy
       </a>
       .
@@ -55,10 +57,9 @@ export function SubmissionNotice({ children }: { children?: string }) {
 
 interface SiteFooterProps {
   stats: SiteStats | null;
-  onNavigate: (page: AppPage) => void;
 }
 
-export function SiteFooter({ stats, onNavigate }: SiteFooterProps) {
+export function SiteFooter({ stats }: SiteFooterProps) {
   return (
     <footer className="border-t border-slate-200/80 bg-white">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 text-xs text-slate-500">
@@ -88,16 +89,12 @@ export function SiteFooter({ stats, onNavigate }: SiteFooterProps) {
                 <ul>
                   {group.links.map((link) => (
                     <li key={link.id}>
-                      <a
-                        href={`#${link.id}`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          onNavigate(link.id);
-                        }}
+                      <Link
+                        href={pathFor(link.id)}
                         className="inline-block py-1.5 hover:text-[#004B8D] hover:underline"
                       >
                         {link.label}
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 </ul>

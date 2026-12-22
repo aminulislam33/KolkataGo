@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import type { AppPage } from '../types/transit';
 import { SITE_CONFIG } from '../config/site';
+import { pathFor } from '../lib/pages';
 
 interface SiteHeaderProps {
-  activePage: AppPage;
-  onNavigate: (page: AppPage) => void;
+  activePage: AppPage | undefined;
 }
 
 type NavItem = { id: AppPage; label: string };
@@ -29,7 +30,7 @@ const MORE_ITEMS: NavItem[] = [
   { id: 'terms', label: 'Terms of Use' },
 ];
 
-export function SiteHeader({ activePage, onNavigate }: SiteHeaderProps) {
+export function SiteHeader({ activePage }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
@@ -44,24 +45,18 @@ export function SiteHeader({ activePage, onNavigate }: SiteHeaderProps) {
     return () => document.removeEventListener('keydown', onKey);
   }, [menuOpen]);
 
-  /** Real links, so they can also be opened in a new tab. */
   function linkTo(page: AppPage) {
     return {
-      href: page === 'home' ? '#' : `#${page}`,
+      href: pathFor(page),
       'aria-current': activePage === page ? ('page' as const) : undefined,
-      onClick: (e: React.MouseEvent) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-        e.preventDefault();
-        setMenuOpen(false);
-        onNavigate(page);
-      },
+      onClick: () => setMenuOpen(false),
     };
   }
 
   return (
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        <a {...linkTo('home')} className="flex items-center gap-2.5 group shrink-0">
+        <Link {...linkTo('home')} className="flex items-center gap-2.5 group shrink-0">
           <img
             src="/logo.png"
             alt=""
@@ -75,12 +70,12 @@ export function SiteHeader({ activePage, onNavigate }: SiteHeaderProps) {
               Kolkata Transit Planner
             </div>
           </div>
-        </a>
+        </Link>
 
         {/* Desktop nav: narrower screens use the menu, as the links would not fit. */}
         <nav aria-label="Main" className="hidden lg:flex items-center gap-1">
           {NAV_ITEMS.map((item) => (
-            <a
+            <Link
               key={item.id}
               {...linkTo(item.id)}
               className={`whitespace-nowrap px-3 py-2 rounded-xl text-sm font-semibold transition ${
@@ -90,18 +85,18 @@ export function SiteHeader({ activePage, onNavigate }: SiteHeaderProps) {
               }`}
             >
               {item.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
         <div className="flex items-center gap-2 shrink-0">
-          <a
+          <Link
             {...linkTo('planner')}
             className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#004B8D] hover:bg-[#003a6e] text-white px-4 py-2.5 text-xs font-bold shadow-sm transition"
           >
             Plan a Trip
             <ArrowRight className="hidden min-[360px]:block w-3.5 h-3.5" />
-          </a>
+          </Link>
           <button
             ref={toggleRef}
             onClick={() => setMenuOpen((v) => !v)}
@@ -144,7 +139,7 @@ export function SiteHeader({ activePage, onNavigate }: SiteHeaderProps) {
           <ul className="sm:grid sm:grid-cols-2 sm:gap-x-4">
             {NAV_ITEMS.map((item) => (
               <li key={item.id}>
-                <a
+                <Link
                   {...linkTo(item.id)}
                   className={`block px-3 py-3 rounded-xl text-sm font-semibold transition ${
                     activePage === item.id
@@ -153,14 +148,14 @@ export function SiteHeader({ activePage, onNavigate }: SiteHeaderProps) {
                   }`}
                 >
                   {item.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
           <ul className="mt-2 pt-2 border-t border-slate-100 grid grid-cols-2 gap-x-4">
             {MORE_ITEMS.map((item) => (
               <li key={item.id}>
-                <a
+                <Link
                   {...linkTo(item.id)}
                   className={`block px-3 py-2.5 rounded-xl text-[13px] transition ${
                     activePage === item.id
@@ -169,7 +164,7 @@ export function SiteHeader({ activePage, onNavigate }: SiteHeaderProps) {
                   }`}
                 >
                   {item.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

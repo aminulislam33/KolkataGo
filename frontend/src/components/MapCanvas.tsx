@@ -82,7 +82,7 @@ export function MapCanvas({
       attributionControl: true,
     });
 
-    const cartoKey = import.meta.env.VITE_CARTO_API_KEY?.trim();
+    const cartoKey = process.env.NEXT_PUBLIC_CARTO_API_KEY;
     if (cartoKey) {
       L.tileLayer(
         `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(cartoKey)}`,

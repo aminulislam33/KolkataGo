@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react';
-
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
-}
+import type { BeforeInstallPromptEvent } from '../lib/installPrompt';
+import { isNativeApp } from '../lib/native';
 
 /**
  * Exposes native browser "Install App" prompt on Android Chrome / Edge / desktop,
@@ -14,8 +11,7 @@ export function usePwaInstall() {
   const [installed, setInstalled] = useState(false);
 
   useEffect(() => {
-    const cap = (window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
-    if (cap?.isNativePlatform?.()) {
+    if (isNativeApp()) {
       setInstalled(true);
       return;
     }
@@ -27,25 +23,25 @@ export function usePwaInstall() {
       return;
     }
 
-    const onBeforeInstall = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-    };
+    const onPromptReady = () => setDeferredPrompt(window.installPrompt ?? null);
+    onPromptReady();
     const onInstalled = () => {
       setInstalled(true);
       setDeferredPrompt(null);
     };
 
-    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('installpromptready', onPromptReady);
     window.addEventListener('appinstalled', onInstalled);
     return () => {
-      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('installpromptready', onPromptReady);
       window.removeEventListener('appinstalled', onInstalled);
     };
   }, []);
 
   async function triggerInstall() {
     if (!deferredPrompt) return;
+    // A prompt can only be shown once.
+    window.installPrompt = null;
     await deferredPrompt.prompt();
     const choice = await deferredPrompt.userChoice;
     if (choice.outcome === 'accepted') {

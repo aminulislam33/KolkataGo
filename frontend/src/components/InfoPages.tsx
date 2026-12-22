@@ -138,38 +138,41 @@ export function DataCredibilityPage({ stats, onNavigate }: PageProps) {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
       <div>
         <span className="text-xs font-bold uppercase tracking-wider text-[#009B5D]">
-          Transparency & Provenance
+          Data sources
         </span>
         <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 mt-1">
-          Data Collection & Credibility
+          Where our data comes from
         </h1>
         <p className="text-sm sm:text-base text-slate-600 mt-2 leading-relaxed">
           Kolkata does not currently publish a single unified official GTFS feed covering private
-          buses, minibuses, autos, metro, and suburban rail. We combine multiple open and verified
-          sources — and clearly disclose what is verified versus estimated.
+          buses, minibuses, autos, metro, and suburban rail. So we put one together from open map
+          data, web searches done with AI tools, a train timetable website, and corrections from
+          commuters. It is not official
+          data, and some of it will be wrong.
         </p>
       </div>
 
       {/* Source Breakdown */}
       <div className="grid sm:grid-cols-2 gap-4">
         <SourceCard
-          badge="High Accuracy"
+          badge="Open map data"
           badgeClass="bg-emerald-50 text-emerald-700 border-emerald-200"
           title="OpenStreetMap & OSRM Streets"
           points={[
-            'Exact station coordinates for Kolkata Metro (51 snapped) and Suburban Rail (14 snapped).',
+            'Station coordinates for Kolkata Metro (51 snapped) and Suburban Rail (14 snapped).',
             'Real curved track geometry for all 5 operational Metro lines (Blue, Green, Orange, Purple, Yellow).',
             'Every bus, minibus, and auto branch is snapped to real Kolkata & Howrah street polylines (765+ unique road pairs).',
           ]}
         />
         <SourceCard
-          badge="Zone-by-Zone"
+          badge="AI-assisted"
           badgeClass="bg-amber-50 text-amber-800 border-amber-200"
-          title="Curated & Cross-Checked Routes"
+          title="Bus & Auto Routes"
           points={[
-            'All Howrah Zone and all 8 Central Kolkata hubs imported with stop-by-stop granularity.',
-            'Outbound and return directions checked individually to capture one-way loops (e.g., RT-6, C-23A, 24A/1).',
-            'Automatic deduplication prevents overlapping routes across zones.',
+            'Bus stops: we asked Google’s AI Mode to list them, one zone at a time.',
+            'Bus routes: we gave each route to Google Gemini, which searched the web for its stops.',
+            'Shared auto routes: also found by Gemini.',
+            'AI tools make mistakes. A stop may be missing, misplaced or out of date, so please correct what you know.',
           ]}
         />
         <SourceCard
@@ -183,7 +186,7 @@ export function DataCredibilityPage({ stats, onNavigate }: PageProps) {
           ]}
         />
         <SourceCard
-          badge="Verified Live"
+          badge="Live reports"
           badgeClass="bg-rose-50 text-rose-700 border-rose-200"
           title="Smart Disruption Checks"
           points={[
@@ -192,6 +195,17 @@ export function DataCredibilityPage({ stats, onNavigate }: PageProps) {
             'On-scene GPS bonus (≤ 500 m) and live Open-Meteo rainfall verification boost trustworthy waterlogging alerts.',
           ]}
         />
+        <div className="sm:col-span-2">
+          <SourceCard
+            badge="Stored timetable"
+            badgeClass="bg-slate-50 text-slate-700 border-slate-200"
+            title="Suburban Trains"
+            points={[
+              'EMU and MEMU train timings in the Eastern and South Eastern Railway zones come from India Rail Info (indiarailinfo.com), an independent website.',
+              'This is a saved copy, not a live feed. Check important trains with Indian Railways.',
+            ]}
+          />
+        </div>
       </div>
 
       {/* Zone Progress */}
@@ -383,7 +397,14 @@ export function ContactPage({ stats, onNavigate }: PageProps) {
           </div>
         </div>
 
-        <div className="text-center">
+        <div className="flex flex-wrap justify-center gap-x-8 gap-y-3">
+          <button
+            onClick={() => onNavigate('support')}
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#004B8D] hover:underline"
+          >
+            Buy me a coffee
+            <ArrowRight className="w-4 h-4" />
+          </button>
           <button
             onClick={() => onNavigate('planner')}
             className="inline-flex items-center gap-2 text-sm font-semibold text-[#004B8D] hover:underline"

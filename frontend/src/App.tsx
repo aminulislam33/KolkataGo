@@ -29,6 +29,7 @@ import { addRecentTrip } from './lib/storage';
 import { HomePage } from './components/HomePage';
 import { AboutPage, ContactPage, DataCredibilityPage } from './components/InfoPages';
 import { FeaturesPage, PrivacyPage, RulesPage, TermsPage } from './components/LegalPages';
+import { SupportPage } from './components/SupportPage';
 import { SiteFooter } from './components/SiteFooter';
 import { RoutesDirectoryPage } from './components/RoutesDirectoryPage';
 import { ContributePage } from './components/ContributePage';
@@ -64,6 +65,7 @@ function parseHashPage(): AppPage {
   if (h === 'rules') return 'rules';
   if (h === 'privacy') return 'privacy';
   if (h === 'terms' || h === 'legal') return 'terms';
+  if (h === 'support') return 'support';
   if (h === 'admin') return 'admin';
   return 'home';
 }
@@ -432,6 +434,7 @@ export default function App() {
           {page === 'rules' && <RulesPage onNavigate={navigate} />}
           {page === 'privacy' && <PrivacyPage onNavigate={navigate} />}
           {page === 'terms' && <TermsPage onNavigate={navigate} />}
+          {page === 'support' && <SupportPage onNavigate={navigate} />}
         </div>
         <SiteFooter stats={stats} onNavigate={navigate} />
       </div>

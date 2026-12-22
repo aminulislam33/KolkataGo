@@ -604,7 +604,7 @@ export function ContributePage({ network, onOpenRoutes }: ContributePageProps) {
                   ))}
                 </div>
                 <p className="text-[11px] text-slate-500">
-                  Metro and Suburban Rail are static and already verified — only Bus and Auto accept community updates.
+                  Only bus and auto routes accept community updates. For a Metro or rail mistake, contact us.
                 </p>
               </div>
 

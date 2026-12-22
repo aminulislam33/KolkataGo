@@ -5,6 +5,18 @@ This project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PA
 
 ---
 
+## [1.9.0] — 2026-12-23
+
+### Added
+- "Buy me a coffee" page (`#support`) with a UPI QR code, linked from the navbar ("Support Me"), footer, and Contact page.
+
+### Changed
+- The Data page, Privacy Policy, and Terms say that bus and auto data was collected with Google's AI Mode and Gemini. Claims that this data is verified are gone. India Rail Info is named as the source of suburban train timings.
+- The Privacy Policy says where data is stored (Vercel, Render, and Cloudflare R2 in Asia-Pacific) and what a UPI payment shows.
+- **Android Build:** Bumped `versionCode` to `10` and `versionName` to `1.9.0`.
+
+---
+
 ## [1.8.0] — 2026-12-23
 
 ### Added

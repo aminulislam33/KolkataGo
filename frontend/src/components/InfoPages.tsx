@@ -65,7 +65,7 @@ export function AboutPage({ stats, onNavigate }: PageProps) {
           index="04"
           accent="border-t-rose-500 text-rose-600"
           title="Grows With Every Commuter"
-          body="Daily riders keep the map alive — reporting delays with GPS and live Open-Meteo rain checks, and adding missing routes, railway stations, or auto stands through 3-peer community review."
+          body="Daily riders keep the map alive — reporting delays with GPS and live Open-Meteo rain checks, and adding missing bus and auto routes that commuters review and a moderator approves."
         />
       </div>
 
@@ -105,9 +105,9 @@ export function AboutPage({ stats, onNavigate }: PageProps) {
             Your local knowledge belongs on the map
           </h2>
           <p className="text-xs sm:text-sm text-emerald-900/80 leading-relaxed">
-            Submit even partial info about a missing bus, railway station, or auto stand. We check
-            OpenStreetMap &amp; Wikipedia to fill the gaps, let you review the preview first, and
-            promote it live once 3 independent commuters confirm it.
+            Submit even partial info about a missing bus or auto stand. We check OpenStreetMap &amp;
+            Wikipedia to fill the gaps and let you review the preview first. It goes live after
+            commuters review it and a moderator approves.
           </p>
         </div>
         <button
@@ -177,7 +177,7 @@ export function DataCredibilityPage({ stats, onNavigate }: PageProps) {
           badgeClass="bg-blue-50 text-blue-700 border-blue-200"
           title="Peer-Reviewed Route Additions"
           points={[
-            'Any commuter can submit a missing route, railway station, auto stand, or route correction.',
+            'Any commuter can submit a missing bus or auto route, stop, auto stand, or route correction.',
             'Missing zones, coordinates, and intermediate stops are enriched from OpenStreetMap & Wikipedia for user confirmation first.',
             'Commuters review each submission (no self-approvals), and a moderator approves it before it goes live.',
           ]}

@@ -20,23 +20,6 @@ import type {
 
 const API_BASE = import.meta.env.VITE_API_BASE || '/api';
 
-function getDeviceId(): string {
-  const key = 'kolkata_go_device_id';
-  try {
-    let id = localStorage.getItem(key);
-    if (!id || id.length < 8) {
-      id =
-        typeof crypto !== 'undefined' && crypto.randomUUID
-          ? crypto.randomUUID()
-          : `kg_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
-      localStorage.setItem(key, id);
-    }
-    return id;
-  } catch {
-    return 'anon_browser';
-  }
-}
-
 /** Keeps the HTTP status, so callers can tell a rejected token from other failures. */
 export class ApiError extends Error {
   constructor(
@@ -52,7 +35,6 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
     ...init,
     headers: {
       'Content-Type': 'application/json',
-      'X-Device-Id': getDeviceId(),
       ...(init?.headers || {}),
     },
   });

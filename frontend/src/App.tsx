@@ -27,6 +27,8 @@ import { SiteHeader } from './components/SiteHeader';
 import { addRecentTrip } from './lib/storage';
 import { HomePage } from './components/HomePage';
 import { AboutPage, ContactPage, DataCredibilityPage } from './components/InfoPages';
+import { FeaturesPage, PrivacyPage, RulesPage, TermsPage } from './components/LegalPages';
+import { SiteFooter } from './components/SiteFooter';
 import { RoutesDirectoryPage } from './components/RoutesDirectoryPage';
 import { ContributePage } from './components/ContributePage';
 import { AdminPage } from './components/AdminPage';
@@ -57,6 +59,10 @@ function parseHashPage(): AppPage {
   if (h === 'about') return 'about';
   if (h === 'data') return 'data';
   if (h === 'contact') return 'contact';
+  if (h === 'features') return 'features';
+  if (h === 'rules') return 'rules';
+  if (h === 'privacy') return 'privacy';
+  if (h === 'terms' || h === 'legal') return 'terms';
   if (h === 'admin') return 'admin';
   return 'home';
 }
@@ -381,32 +387,39 @@ export default function App() {
   // Informational & landing pages (clean scrollable layout)
   if (page !== 'planner') {
     return (
-      <div className="min-h-screen bg-slate-50 text-slate-900">
+      <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
         <SiteHeader activePage={page} onNavigate={navigate} />
-        {page === 'home' && <HomePage stats={stats} onNavigate={navigate} />}
-        {(page === 'routes' || page === 'metro') && (
-          <RoutesDirectoryPage
-            network={network}
-            initialMode={page === 'metro' ? 'metro' : 'bus'}
-            onPlanRoute={(from, to) => {
-              setOrigin(from);
-              setDestination(to);
-              navigate('planner');
-            }}
-            onOpenPlanner={() => navigate('planner')}
-            onOpenContribute={() => navigate('contribute')}
-          />
-        )}
-        {page === 'contribute' && (
-          <ContributePage
-            network={network}
-            onOpenRoutes={() => navigate('routes')}
-          />
-        )}
-        {page === 'admin' && <AdminPage network={network} />}
-        {page === 'about' && <AboutPage stats={stats} onNavigate={navigate} />}
-        {page === 'data' && <DataCredibilityPage stats={stats} onNavigate={navigate} />}
-        {page === 'contact' && <ContactPage stats={stats} onNavigate={navigate} />}
+        <div className="flex-1">
+          {page === 'home' && <HomePage stats={stats} onNavigate={navigate} />}
+          {(page === 'routes' || page === 'metro') && (
+            <RoutesDirectoryPage
+              network={network}
+              initialMode={page === 'metro' ? 'metro' : 'bus'}
+              onPlanRoute={(from, to) => {
+                setOrigin(from);
+                setDestination(to);
+                navigate('planner');
+              }}
+              onOpenPlanner={() => navigate('planner')}
+              onOpenContribute={() => navigate('contribute')}
+            />
+          )}
+          {page === 'contribute' && (
+            <ContributePage
+              network={network}
+              onOpenRoutes={() => navigate('routes')}
+            />
+          )}
+          {page === 'admin' && <AdminPage network={network} />}
+          {page === 'about' && <AboutPage stats={stats} onNavigate={navigate} />}
+          {page === 'data' && <DataCredibilityPage stats={stats} onNavigate={navigate} />}
+          {page === 'contact' && <ContactPage stats={stats} onNavigate={navigate} />}
+          {page === 'features' && <FeaturesPage onNavigate={navigate} />}
+          {page === 'rules' && <RulesPage onNavigate={navigate} />}
+          {page === 'privacy' && <PrivacyPage onNavigate={navigate} />}
+          {page === 'terms' && <TermsPage onNavigate={navigate} />}
+        </div>
+        <SiteFooter stats={stats} onNavigate={navigate} />
       </div>
     );
   }

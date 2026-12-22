@@ -18,6 +18,15 @@ const NAV_ITEMS: { id: AppPage; label: string }[] = [
   { id: 'contact', label: 'Contact' },
 ];
 
+/** On wider screens these are in the footer only, as the header has no room for them. */
+const MOBILE_NAV_ITEMS: typeof NAV_ITEMS = [
+  ...NAV_ITEMS,
+  { id: 'features', label: 'Features' },
+  { id: 'rules', label: 'Community Rules' },
+  { id: 'privacy', label: 'Privacy Policy' },
+  { id: 'terms', label: 'Terms of Use' },
+];
+
 export function SiteHeader({ activePage, onNavigate }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -107,11 +116,11 @@ export function SiteHeader({ activePage, onNavigate }: SiteHeaderProps) {
       >
         <div className="overflow-hidden">
           <div
-            className={`border-t border-slate-100 bg-white px-4 py-3 space-y-1 shadow-lg transition-transform duration-300 ease-out ${
+            className={`border-t border-slate-100 bg-white px-4 py-3 space-y-1 shadow-lg max-h-[calc(100dvh-4rem)] overflow-y-auto transition-transform duration-300 ease-out ${
               menuOpen ? 'translate-y-0' : '-translate-y-2'
             }`}
           >
-            {NAV_ITEMS.map((item) => (
+            {MOBILE_NAV_ITEMS.map((item) => (
               <button
                 key={item.id}
                 onClick={() => go(item.id)}

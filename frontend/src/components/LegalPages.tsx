@@ -1,21 +1,21 @@
+'use client';
+
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import type { AppPage } from '../types/transit';
 import { SITE_CONFIG } from '../config/site';
+import { pathFor } from '../lib/pages';
 
 /** Change this whenever the rules, privacy policy or terms change. */
 const LAST_UPDATED = '23 December 2026';
-
-interface PageProps {
-  onNavigate: (page: AppPage) => void;
-}
 
 interface Section {
   title: string;
   body: ReactNode;
 }
 
-export function FeaturesPage({ onNavigate }: PageProps) {
+export function FeaturesPage() {
   const sections: Section[] = [
     {
       title: 'Plan a trip',
@@ -32,7 +32,7 @@ export function FeaturesPage({ onNavigate }: PageProps) {
               'Save places such as Home and College, and reopen your last five trips.',
             ]}
           />
-          <PageButton to="planner" label="Open the planner" onNavigate={onNavigate} />
+          <PageButton to="planner" label="Open the planner" />
         </>
       ),
     },
@@ -60,8 +60,8 @@ export function FeaturesPage({ onNavigate }: PageProps) {
             ]}
           />
           <div className="flex flex-wrap gap-x-6">
-            <PageButton to="routes" label="Browse bus routes" onNavigate={onNavigate} />
-            <PageButton to="metro" label="Browse Metro lines" onNavigate={onNavigate} />
+            <PageButton to="routes" label="Browse bus routes" />
+            <PageButton to="metro" label="Browse Metro lines" />
           </div>
         </>
       ),
@@ -91,7 +91,7 @@ export function FeaturesPage({ onNavigate }: PageProps) {
               'Other commuters review it, and a moderator decides whether it goes live.',
             ]}
           />
-          <PageButton to="contribute" label="Add or correct a route" onNavigate={onNavigate} />
+          <PageButton to="contribute" label="Add or correct a route" />
         </>
       ),
     },
@@ -130,7 +130,7 @@ export function FeaturesPage({ onNavigate }: PageProps) {
   );
 }
 
-export function RulesPage({ onNavigate }: PageProps) {
+export function RulesPage() {
   const sections: Section[] = [
     {
       title: 'Reporting a problem',
@@ -230,12 +230,12 @@ export function RulesPage({ onNavigate }: PageProps) {
         { to: 'terms', label: 'Terms of Use' },
         { to: 'privacy', label: 'Privacy Policy' },
       ]}
-      onNavigate={onNavigate}
+     
     />
   );
 }
 
-export function PrivacyPage({ onNavigate }: PageProps) {
+export function PrivacyPage() {
   const sections: Section[] = [
     {
       title: 'In short',
@@ -297,7 +297,7 @@ export function PrivacyPage({ onNavigate }: PageProps) {
             and Gemini. Suburban train timings came from India Rail Info. This is information about public transport, not about you. We do not send
             your trips, location, reports or submissions to these AI tools.
           </p>
-          <PageButton to="data" label="See all data sources" onNavigate={onNavigate} />
+          <PageButton to="data" label="See all data sources" />
         </>
       ),
     },
@@ -336,7 +336,7 @@ export function PrivacyPage({ onNavigate }: PageProps) {
           </p>
           <List
             items={[
-              'Contacted by your browser: Vercel (website), Render (our server), OpenStreetMap or CARTO (map images), Komoot Photon (place names you search for) and Google Fonts (lettering).',
+              'Contacted by your browser: Vercel (website), Render (our server), OpenStreetMap or CARTO (map images) and Komoot Photon (place names you search for).',
               'Contacted by our server: OpenStreetMap routing services (rounded walking points), Nominatim and Wikipedia (route and stop names you look up when contributing) and Open-Meteo (city weather, nothing about you).',
               'Used for storage: Cloudflare R2 (private copy of our database).',
             ]}
@@ -393,12 +393,12 @@ export function PrivacyPage({ onNavigate }: PageProps) {
         { to: 'terms', label: 'Terms of Use' },
         { to: 'rules', label: 'Community Rules' },
       ]}
-      onNavigate={onNavigate}
+     
     />
   );
 }
 
-export function TermsPage({ onNavigate }: PageProps) {
+export function TermsPage() {
   const sections: Section[] = [
     {
       title: 'Using the app',
@@ -406,7 +406,7 @@ export function TermsPage({ onNavigate }: PageProps) {
         <p>
           {SITE_CONFIG.appName} is free to use for planning your travel. By using it you agree to
           these terms and, when you post anything, to the{' '}
-          <PageLink to="rules" label="Community Rules" onNavigate={onNavigate} />. If you do not
+          <PageLink to="rules" label="Community Rules" />. If you do not
           agree, please do not use it.
         </p>
       ),
@@ -482,7 +482,7 @@ export function TermsPage({ onNavigate }: PageProps) {
       body: (
         <p>
           You can choose to send a small amount through the{' '}
-          <PageLink to="support" label="Buy me a coffee" onNavigate={onNavigate} /> page. It is a
+          <PageLink to="support" label="Buy me a coffee" /> page. It is a
           personal gift to the developer, not a purchase or a charity donation, and gives no extra
           features or influence over routes and reviews. If you paid by mistake,{' '}
           <MailLink subject="Payment" />.
@@ -548,26 +548,23 @@ export function TermsPage({ onNavigate }: PageProps) {
         { to: 'privacy', label: 'Privacy Policy' },
         { to: 'rules', label: 'Community Rules' },
       ]}
-      onNavigate={onNavigate}
+     
     />
   );
 }
 
 const LINK = 'font-semibold text-[#004B8D] underline underline-offset-2 hover:text-[#003a6e]';
 
-type DocumentPageProps = {
+interface DocumentPageProps {
   eyebrow: string;
   title: string;
   intro: string;
   sections: Section[];
   dated?: boolean;
-} & (
-  | { related: { to: AppPage; label: string }[]; onNavigate: (page: AppPage) => void }
-  | { related?: undefined; onNavigate?: undefined }
-);
+  related?: { to: AppPage; label: string }[];
+}
 
-function DocumentPage(props: DocumentPageProps) {
-  const { eyebrow, title, intro, sections, dated } = props;
+function DocumentPage({ eyebrow, title, intro, sections, dated, related }: DocumentPageProps) {
   // The URL hash selects the page, so the contents list scrolls instead of linking.
   const jumpTo = (index: number) => {
     const heading = document.getElementById(`section-${index}`);
@@ -613,11 +610,11 @@ function DocumentPage(props: DocumentPageProps) {
               </div>
             </section>
           ))}
-          {props.related && (
+          {related && (
             <div className="p-5 sm:p-6 text-sm text-slate-600 flex flex-wrap gap-x-5 gap-y-2">
               <span>See also:</span>
-              {props.related.map((link) => (
-                <PageLink key={link.to} {...link} onNavigate={props.onNavigate} />
+              {related.map((link) => (
+                <PageLink key={link.to} {...link} />
               ))}
             </div>
           )}
@@ -637,30 +634,23 @@ function List({ items }: { items: string[] }) {
   );
 }
 
-function PageLink({ to, label, onNavigate }: { to: AppPage; label: string } & PageProps) {
+function PageLink({ to, label }: { to: AppPage; label: string }) {
   return (
-    <a
-      href={`#${to}`}
-      onClick={(e) => {
-        e.preventDefault();
-        onNavigate(to);
-      }}
-      className={LINK}
-    >
+    <Link href={pathFor(to)} className={LINK}>
       {label}
-    </a>
+    </Link>
   );
 }
 
-function PageButton({ to, label, onNavigate }: { to: AppPage; label: string } & PageProps) {
+function PageButton({ to, label }: { to: AppPage; label: string }) {
   return (
-    <button
-      onClick={() => onNavigate(to)}
+    <Link
+      href={pathFor(to)}
       className="inline-flex items-center gap-1.5 py-1 text-sm font-bold text-[#004B8D] hover:underline"
     >
       {label}
       <ArrowRight className="w-4 h-4" />
-    </button>
+    </Link>
   );
 }
 

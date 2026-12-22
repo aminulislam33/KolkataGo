@@ -1,6 +1,8 @@
+'use client';
+
 import { useState } from 'react';
+import Link from 'next/link';
 import { ArrowRight, Check, Copy, Download, Smartphone } from 'lucide-react';
-import type { AppPage } from '../types/transit';
 import { SITE_CONFIG } from '../config/site';
 
 const { upiId, payee, qrImage } = SITE_CONFIG.support;
@@ -9,7 +11,7 @@ const UPI_LINK = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURICompon
 const SECONDARY =
   'inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 px-4 py-3 text-sm font-bold transition';
 
-export function SupportPage({ onNavigate }: { onNavigate: (page: AppPage) => void }) {
+export function SupportPage() {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
 
   async function copyId() {
@@ -41,13 +43,13 @@ export function SupportPage({ onNavigate }: { onNavigate: (page: AppPage) => voi
           <p className="mt-6 text-sm text-slate-600">
             No money to spare? Correcting a route helps just as much.
           </p>
-          <button
-            onClick={() => onNavigate('contribute')}
+          <Link
+            href="/contribute"
             className="inline-flex items-center gap-1.5 py-1.5 text-sm font-bold text-[#004B8D] hover:underline"
           >
             Add or correct a route
             <ArrowRight className="w-4 h-4" />
-          </button>
+          </Link>
         </div>
 
         <section
@@ -91,16 +93,9 @@ export function SupportPage({ onNavigate }: { onNavigate: (page: AppPage) => voi
           <p className="mt-3 text-xs text-slate-500 leading-relaxed">
             Before you pay, check that your app shows the name {payee}. Payment happens in your UPI
             app; this website never asks for your PIN or bank details. See the{' '}
-            <a
-              href="#privacy"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate('privacy');
-              }}
-              className="underline underline-offset-2 hover:text-[#004B8D]"
-            >
+            <Link href="/privacy" className="underline underline-offset-2 hover:text-[#004B8D]">
               Privacy Policy
-            </a>
+            </Link>
             .
           </p>
         </section>

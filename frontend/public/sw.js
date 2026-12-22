@@ -1,7 +1,7 @@
-const CACHE_NAME = 'kolkata-go-v1.2.0';
+const CACHE_NAME = 'kolkata-go-v2';
 const APP_SHELL = [
   '/',
-  '/index.html',
+  '/planner',
   '/manifest.webmanifest',
   '/icon-192.png',
   '/icon-512.png',
@@ -32,6 +32,13 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/** Saves a good answer under the address without its query, which only defeats caching. */
+function save(url, res) {
+  if (res.status !== 200 || res.type !== 'basic' || res.redirected) return;
+  const copy = res.clone();
+  caches.open(CACHE_NAME).then((cache) => cache.put(url.pathname, copy)).catch(() => {});
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -43,33 +50,36 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML navigations so users get fresh deployments right away.
-  if (request.mode === 'navigate') {
+  // Network-first for pages, and for the .txt data Next.js loads when moving between them, so
+  // users get fresh deployments right away.
+  if (request.mode === 'navigate' || url.pathname.endsWith('.txt')) {
     event.respondWith(
       fetch(request)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy)).catch(() => {});
+          save(url, res);
           return res;
         })
-        .catch(() => caches.match('/index.html').then((r) => r || caches.match('/')))
+        .catch(async (error) => {
+          const cached = await caches.match(url.pathname);
+          if (cached) return cached;
+          // A page that was never opened is missing offline; the home page always works.
+          if (request.mode === 'navigate' && url.pathname !== '/') return Response.redirect('/');
+          throw error;
+        })
     );
     return;
   }
 
   // Stale-while-revalidate for same-origin static assets (JS, CSS, images, icons).
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
-        .then((res) => {
-          if (res && res.status === 200 && res.type === 'basic') {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
+    caches.match(url.pathname).then((cached) => {
+      const networkFetch = fetch(request).then((res) => {
+        save(url, res);
+        return res;
+      });
+      if (!cached) return networkFetch;
+      networkFetch.catch(() => {});
+      return cached;
     })
   );
 });

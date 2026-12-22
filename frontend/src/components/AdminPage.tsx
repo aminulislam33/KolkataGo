@@ -9,7 +9,8 @@ import type {
 import { api, ApiError } from '../lib/api';
 import { MODE_META, safeWebUrl, timeAgo } from '../lib/format';
 import { buildRouteCatalog, type CatalogRoute } from '../lib/routeCatalog';
-import { DraftPreviewMap, KIND_LABELS } from './ContributePage';
+import { KIND_LABELS } from './ContributePage';
+import DraftPreviewMap from './DraftPreviewMap';
 
 type Decision = 'approve' | 'reject';
 
@@ -33,7 +34,7 @@ function storeToken(token: string) {
   }
 }
 
-export function AdminPage({ network }: { network: NetworkResponse | null }) {
+export default function AdminPage({ network }: { network: NetworkResponse | null }) {
   const [token, setToken] = useState(readToken);
   const [notice, setNotice] = useState<string | null>(null);
 

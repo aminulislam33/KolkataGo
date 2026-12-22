@@ -18,7 +18,7 @@ import type {
   VoteContributionResponse,
 } from '../types/transit';
 
-const API_BASE = import.meta.env.VITE_API_BASE || '/api';
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
 /** Keeps the HTTP status, so callers can tell a rejected token from other failures. */
 export class ApiError extends Error {

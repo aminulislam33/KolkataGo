@@ -34,25 +34,25 @@
     {
       "name": "Plan a Route",
       "short_name": "Planner",
-      "url": "/#planner",
+      "url": "/planner",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Search Bus Routes",
       "short_name": "Bus Routes",
-      "url": "/#routes",
+      "url": "/routes",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Metro Lines",
       "short_name": "Metro",
-      "url": "/#metro",
+      "url": "/metro",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Add or Correct a Route",
       "short_name": "Contribute",
-      "url": "/#contribute",
+      "url": "/contribute",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     }
   ]

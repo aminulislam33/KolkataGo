@@ -3,7 +3,7 @@
  */
 export const SITE_CONFIG = {
   appName: 'Kolkata Go',
-  appVersion: '1.8.0',
+  appVersion: '1.9.0',
   tagline: 'One route across Metro, Rail, Bus, Minibus & Auto',
   developer: {
     name: 'Aminul Islam',
@@ -15,6 +15,12 @@ export const SITE_CONFIG = {
     location: 'IIEST Shibpur, Howrah - 711103, West Bengal',
     photo: '/developer.jpg',
     bio: 'Built in Kolkata to make everyday commuting simpler, faster, and more transparent — uniting Metro, suburban rail, buses, minibuses, and shared autos with honest time/fare trade-offs, verified live disruption reports, and community-reviewed route updates.',
+  },
+  /** Shown publicly on the support page. `qrImage` must encode the same UPI ID. */
+  support: {
+    upiId: 'alfaz1873@oksbi',
+    payee: 'Aminul Islam',
+    qrImage: '/upi-qr.png',
   },
   zoneProgress: [
     { zone: 'Kolkata Metro (All 5 Lines)', status: 'Complete', pct: 100, note: 'Blue, Green, Orange, Purple & Yellow operational lines with real OSM tracks.' },

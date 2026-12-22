@@ -18,6 +18,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'features', label: 'Features' },
   { id: 'about', label: 'About' },
   { id: 'contact', label: 'Contact' },
+  { id: 'support', label: 'Support Me' },
 ];
 
 /** In the menu on small screens; wider ones have them in the footer. */

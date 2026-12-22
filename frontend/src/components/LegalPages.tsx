@@ -4,7 +4,7 @@ import type { AppPage } from '../types/transit';
 import { SITE_CONFIG } from '../config/site';
 
 /** Change this whenever the rules, privacy policy or terms change. */
-const LAST_UPDATED = '22 December 2026';
+const LAST_UPDATED = '23 December 2026';
 
 interface PageProps {
   onNavigate: (page: AppPage) => void;
@@ -277,6 +277,43 @@ export function PrivacyPage({ onNavigate }: PageProps) {
       ),
     },
     {
+      title: 'Where it is stored',
+      body: (
+        <List
+          items={[
+            'The website is hosted by Vercel, and our server runs on Render.',
+            'The server keeps the working database. A private copy is saved in Cloudflare R2 object storage in the Asia-Pacific region, and is used to restore the data when the server restarts.',
+            'Both hold the reports, submissions, votes and IP addresses listed above.',
+          ]}
+        />
+      ),
+    },
+    {
+      title: 'Where our route data comes from',
+      body: (
+        <>
+          <p>
+            Bus stops, bus routes and auto routes were collected from the web using Google’s AI Mode
+            and Gemini. Suburban train timings came from India Rail Info. This is information about public transport, not about you. We do not send
+            your trips, location, reports or submissions to these AI tools.
+          </p>
+          <PageButton to="data" label="See all data sources" onNavigate={onNavigate} />
+        </>
+      ),
+    },
+    {
+      title: 'If you support the project',
+      body: (
+        <List
+          items={[
+            'Payments on the “Buy me a coffee” page are optional and happen in your own UPI app. This website does not receive your PIN, bank details or payment status.',
+            'As with any UPI payment, the developer’s bank and payment app can show your name, UPI ID, the amount and any note you add.',
+            'We do not add this to the app’s database or publish it.',
+          ]}
+        />
+      ),
+    },
+    {
       title: 'What stays on your device',
       body: (
         <List
@@ -301,7 +338,7 @@ export function PrivacyPage({ onNavigate }: PageProps) {
             items={[
               'Contacted by your browser: Vercel (website), Render (our server), OpenStreetMap or CARTO (map images), Komoot Photon (place names you search for) and Google Fonts (lettering).',
               'Contacted by our server: OpenStreetMap routing services (rounded walking points), Nominatim and Wikipedia (route and stop names you look up when contributing) and Open-Meteo (city weather, nothing about you).',
-              'Cloudflare R2 stores a private backup of our database.',
+              'Used for storage: Cloudflare R2 (private copy of our database).',
             ]}
           />
         </>
@@ -390,6 +427,7 @@ export function TermsPage({ onNavigate }: PageProps) {
         <List
           items={[
             'Information can be incomplete, out of date or wrong. Vehicles are not tracked live.',
+            'Bus and auto routes and stops were collected from the web with AI tools (Google’s AI Mode and Gemini), which can make mistakes.',
             'Community reports come from the public and may be mistaken.',
             'Check important journeys, last services and fares with the operator, and allow extra time.',
             'Follow signs, staff and police, and use your own judgement about safety, especially when walking at night or through waterlogged roads.',
@@ -431,7 +469,24 @@ export function TermsPage({ onNavigate }: PageProps) {
             Weather data is from <Outside href="https://open-meteo.com/">Open-Meteo</Outside>. Some
             map images are © <Outside href="https://carto.com/attributions">CARTO</Outside>.
           </p>
+          <p>
+            Suburban train timings were collected from{' '}
+            <Outside href="https://indiarailinfo.com">India Rail Info</Outside>, which is not linked
+            to this project.
+          </p>
         </>
+      ),
+    },
+    {
+      title: 'Supporting the project',
+      body: (
+        <p>
+          You can choose to send a small amount through the{' '}
+          <PageLink to="support" label="Buy me a coffee" onNavigate={onNavigate} /> page. It is a
+          personal gift to the developer, not a purchase or a charity donation, and gives no extra
+          features or influence over routes and reviews. If you paid by mistake,{' '}
+          <MailLink subject="Payment" />.
+        </p>
       ),
     },
     {

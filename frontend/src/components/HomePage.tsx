@@ -237,7 +237,7 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
               onClick={() => onNavigate('data')}
               className="inline-flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-white px-6 py-3 text-xs sm:text-sm font-semibold transition"
             >
-              See How Data Is Verified
+              See Where Our Data Comes From
             </button>
           </div>
         </div>

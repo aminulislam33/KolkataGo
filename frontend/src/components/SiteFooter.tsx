@@ -18,6 +18,7 @@ const LINK_GROUPS: { title: string; links: { id: AppPage; label: string }[] }[] 
       { id: 'about', label: 'About' },
       { id: 'data', label: 'Data' },
       { id: 'contact', label: 'Contact' },
+      { id: 'support', label: 'Buy me a coffee' },
     ],
   },
   {

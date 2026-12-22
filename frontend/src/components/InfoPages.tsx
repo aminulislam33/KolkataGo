@@ -340,7 +340,7 @@ export function ContactPage({ stats, onNavigate }: PageProps) {
                   <div className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
                     Email
                   </div>
-                  <div className="font-semibold text-slate-800 truncate">{dev.email}</div>
+                  <div className="font-semibold text-slate-800 break-words">{dev.email}</div>
                 </div>
               </a>
 
@@ -350,7 +350,7 @@ export function ContactPage({ stats, onNavigate }: PageProps) {
                   <div className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
                     Location
                   </div>
-                  <div className="font-semibold text-slate-800 truncate">{dev.location}</div>
+                  <div className="font-semibold text-slate-800">{dev.location}</div>
                 </div>
               </div>
 

@@ -42,7 +42,7 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
             Built for &amp; by Kolkata Commuters
           </div>
 
-          <h1 className="text-[2.05rem] sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#0B2D4D] leading-[1.08] drop-shadow-[0_1px_12px_rgba(255,255,255,0.9)]">
+          <h1 className="text-balance text-[2.05rem] sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#0B2D4D] leading-[1.08] drop-shadow-[0_1px_12px_rgba(255,255,255,0.9)]">
             Navigate Kolkata{' '}
             <span className="bg-gradient-to-r from-[#004B8D] via-[#009B5D] to-[#D99B00] bg-clip-text text-transparent">
               in one smart route
@@ -65,7 +65,7 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
                 onClick={() => onNavigate('planner')}
                 className="group w-full max-w-xs sm:w-auto inline-flex items-center justify-center gap-3 rounded-2xl bg-[#004B8D] hover:bg-[#003a6e] active:scale-[0.99] text-white px-8 py-4 sm:px-10 sm:py-5 text-base sm:text-xl font-extrabold tracking-tight shadow-[0_14px_34px_rgba(0,75,141,0.36)] hover:shadow-[0_18px_42px_rgba(0,75,141,0.44)] ring-4 ring-white/80 transition-all"
               >
-                Try This App
+                Plan a Trip
                 <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6 group-hover:translate-x-1 transition-transform" />
               </button>
 
@@ -80,7 +80,7 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-4 gap-y-1.5 rounded-full bg-white/90 backdrop-blur-sm border border-slate-200/80 px-4 py-1.5 text-xs sm:text-sm font-medium text-slate-600 shadow-sm">
+            <div className="flex flex-wrap items-center justify-center gap-x-2 sm:gap-x-4 rounded-full bg-white/90 backdrop-blur-sm border border-slate-200/80 px-3.5 sm:px-4 py-1.5 text-[11px] min-[400px]:text-xs sm:text-sm font-medium text-slate-600 shadow-sm">
               <button
                 onClick={() => onNavigate('routes')}
                 className="hover:text-[#004B8D] transition"

@@ -151,7 +151,7 @@ export function RoutesDirectoryPage({
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-[#F6F9FC]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
         {/* Page Heading */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
@@ -173,13 +173,6 @@ export function RoutesDirectoryPage({
               className="inline-flex items-center justify-center gap-1.5 rounded-full bg-white border border-slate-200 hover:border-[#009B5D]/50 text-slate-700 hover:text-[#009B5D] px-4 py-2.5 text-xs sm:text-sm font-bold shadow-sm transition"
             >
               + Add / Correct Route
-            </button>
-            <button
-              onClick={onOpenPlanner}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#004B8D] hover:bg-[#003a6e] text-white px-5 py-2.5 text-xs sm:text-sm font-bold shadow-sm transition"
-            >
-              Back to Trip Planner
-              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -228,7 +221,7 @@ export function RoutesDirectoryPage({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                By Route # or Name
+                Route or stop
               </button>
               <button
                 onClick={() => setSearchTab('endpoints')}
@@ -238,7 +231,7 @@ export function RoutesDirectoryPage({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                By Source & Destination
+                From – To
               </button>
             </div>
 
@@ -290,8 +283,8 @@ export function RoutesDirectoryPage({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={
                   activeMode === 'metro'
-                    ? 'Search Metro line or station (e.g. Green, Esplanade, Dakshineswar)...'
-                    : 'Search route number, name, or stop (e.g. 45B, AC-37C, S-101, Dankuni, Airport)...'
+                    ? 'Line or station, e.g. Esplanade'
+                    : 'Route or stop, e.g. 45B or Airport'
                 }
                 className="w-full rounded-xl bg-slate-50 border border-slate-200 pl-10 pr-10 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#004B8D]/20 focus:border-[#004B8D]"
               />
@@ -576,7 +569,7 @@ function RouteDetailPane({
         weight: route.mode === 'metro' ? 5 : 4,
         opacity: 0.95,
       }).addTo(group);
-      map.fitBounds(line.getBounds(), { padding: [26, 26], maxZoom: 15 });
+      map.fitBounds(line.getBounds(), { padding: [26, 26], maxZoom: 15, animate: false });
     }
 
     route.stops.forEach((s, i) => {
@@ -593,7 +586,9 @@ function RouteDetailPane({
         .addTo(group);
     });
 
-    window.setTimeout(() => map.invalidateSize(), 60);
+    const resize = window.setTimeout(() => map.invalidateSize(), 60);
+    // The map may be gone by then if the visitor leaves right away.
+    return () => window.clearTimeout(resize);
   }, [route, fromIdx, toIdx]);
 
   const highlightLow = fromIdx >= 0 && toIdx >= 0 ? Math.min(fromIdx, toIdx) : -1;

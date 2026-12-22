@@ -1,6 +1,6 @@
 [package]
 name = "kolkata-transit-backend"
-version = "1.7.0"
+version = "1.7.1"
 edition = "2021"
 description = "High-performance multi-modal Kolkata public transit routing engine"
 

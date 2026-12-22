@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import type { AppPage } from '../types/transit';
 import { SITE_CONFIG } from '../config/site';
@@ -8,20 +8,21 @@ interface SiteHeaderProps {
   onNavigate: (page: AppPage) => void;
 }
 
-const NAV_ITEMS: { id: AppPage; label: string }[] = [
+type NavItem = { id: AppPage; label: string };
+
+const NAV_ITEMS: NavItem[] = [
   { id: 'home', label: 'Home' },
   { id: 'routes', label: 'Bus Routes' },
   { id: 'metro', label: 'Metro' },
   { id: 'contribute', label: 'Contribute' },
+  { id: 'features', label: 'Features' },
   { id: 'about', label: 'About' },
-  { id: 'data', label: 'Data' },
   { id: 'contact', label: 'Contact' },
 ];
 
-/** On wider screens these are in the footer only, as the header has no room for them. */
-const MOBILE_NAV_ITEMS: typeof NAV_ITEMS = [
-  ...NAV_ITEMS,
-  { id: 'features', label: 'Features' },
+/** In the menu on small screens; wider ones have them in the footer. */
+const MORE_ITEMS: NavItem[] = [
+  { id: 'data', label: 'Data' },
   { id: 'rules', label: 'Community Rules' },
   { id: 'privacy', label: 'Privacy Policy' },
   { id: 'terms', label: 'Terms of Use' },
@@ -29,67 +30,84 @@ const MOBILE_NAV_ITEMS: typeof NAV_ITEMS = [
 
 export function SiteHeader({ activePage, onNavigate }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
-  function go(page: AppPage) {
-    setMenuOpen(false);
-    onNavigate(page);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMenuOpen(false);
+      toggleRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
+  /** Real links, so they can also be opened in a new tab. */
+  function linkTo(page: AppPage) {
+    return {
+      href: page === 'home' ? '#' : `#${page}`,
+      'aria-current': activePage === page ? ('page' as const) : undefined,
+      onClick: (e: React.MouseEvent) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        setMenuOpen(false);
+        onNavigate(page);
+      },
+    };
   }
 
   return (
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <button
-          onClick={() => go('home')}
-          className="flex items-center gap-2.5 group shrink-0"
-        >
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <a {...linkTo('home')} className="flex items-center gap-2.5 group shrink-0">
           <img
             src="/logo.png"
-            alt={SITE_CONFIG.appName}
+            alt=""
             className="w-10 h-10 object-contain rounded-lg mix-blend-multiply group-hover:scale-105 transition-transform"
           />
           <div className="text-left">
             <div className="text-base font-extrabold tracking-tight text-[#004B8D] leading-none">
               {SITE_CONFIG.appName}
             </div>
-            <div className="text-[10px] font-medium text-slate-500 mt-0.5 leading-none">
+            <div className="hidden min-[400px]:block text-[10px] font-medium text-slate-500 mt-0.5 leading-none">
               Kolkata Transit Planner
             </div>
           </div>
-        </button>
+        </a>
 
-        {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-1">
-          {NAV_ITEMS.map((item) => {
-            const active = activePage === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => go(item.id)}
-                className={`px-3.5 py-2 rounded-xl text-sm font-semibold transition ${
-                  active
-                    ? 'bg-[#004B8D]/10 text-[#004B8D]'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
+        {/* Desktop nav: narrower screens use the menu, as the links would not fit. */}
+        <nav aria-label="Main" className="hidden lg:flex items-center gap-1">
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.id}
+              {...linkTo(item.id)}
+              className={`whitespace-nowrap px-3 py-2 rounded-xl text-sm font-semibold transition ${
+                activePage === item.id
+                  ? 'bg-[#004B8D]/10 text-[#004B8D]'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+            >
+              {item.label}
+            </a>
+          ))}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => go('planner')}
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#004B8D] hover:bg-[#003a6e] text-white px-4 py-2 text-xs font-bold shadow-sm transition"
+        <div className="flex items-center gap-2 shrink-0">
+          <a
+            {...linkTo('planner')}
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#004B8D] hover:bg-[#003a6e] text-white px-4 py-2.5 text-xs font-bold shadow-sm transition"
           >
-            Try App
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+            Plan a Trip
+            <ArrowRight className="hidden min-[360px]:block w-3.5 h-3.5" />
+          </a>
           <button
+            ref={toggleRef}
             onClick={() => setMenuOpen((v) => !v)}
-            className="md:hidden relative w-9 h-9 rounded-xl text-slate-600 hover:bg-slate-100 transition flex items-center justify-center"
-            aria-label="Toggle menu"
+            className="lg:hidden relative w-11 h-11 -mr-2 rounded-xl text-slate-600 hover:bg-slate-100 transition flex items-center justify-center"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
+            aria-controls="site-menu"
           >
             <Menu
               className={`w-5 h-5 absolute transition-all duration-200 ease-out ${
@@ -105,46 +123,57 @@ export function SiteHeader({ activePage, onNavigate }: SiteHeaderProps) {
         </div>
       </div>
 
-      {/* Mobile menu with smooth slide + fade collapse */}
-      <div
-        aria-hidden={!menuOpen}
-        className={`md:hidden grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
-          menuOpen
-            ? 'grid-rows-[1fr] opacity-100'
-            : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+      {/* Catches taps outside the menu, so they close it without pressing what is below. */}
+      {menuOpen && (
+        <div
+          onClick={() => setMenuOpen(false)}
+          className="lg:hidden absolute inset-x-0 top-full h-[100dvh] bg-slate-900/20"
+        />
+      )}
+
+      {/* Lies over the page instead of pushing it down. */}
+      <nav
+        id="site-menu"
+        aria-label="Menu"
+        className={`lg:hidden absolute inset-x-0 top-full border-t border-slate-100 bg-white shadow-lg max-h-[calc(100dvh-4rem)] overflow-y-auto transition duration-200 ease-out ${
+          menuOpen ? 'visible opacity-100 translate-y-0' : 'invisible opacity-0 -translate-y-2'
         }`}
       >
-        <div className="overflow-hidden">
-          <div
-            className={`border-t border-slate-100 bg-white px-4 py-3 space-y-1 shadow-lg max-h-[calc(100dvh-4rem)] overflow-y-auto transition-transform duration-300 ease-out ${
-              menuOpen ? 'translate-y-0' : '-translate-y-2'
-            }`}
-          >
-            {MOBILE_NAV_ITEMS.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => go(item.id)}
-                tabIndex={menuOpen ? 0 : -1}
-                className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold transition ${
-                  activePage === item.id
-                    ? 'bg-[#004B8D]/10 text-[#004B8D]'
-                    : 'text-slate-700 hover:bg-slate-50'
-                }`}
-              >
-                {item.label}
-              </button>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3">
+          <ul className="sm:grid sm:grid-cols-2 sm:gap-x-4">
+            {NAV_ITEMS.map((item) => (
+              <li key={item.id}>
+                <a
+                  {...linkTo(item.id)}
+                  className={`block px-3 py-3 rounded-xl text-sm font-semibold transition ${
+                    activePage === item.id
+                      ? 'bg-[#004B8D]/10 text-[#004B8D]'
+                      : 'text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              </li>
             ))}
-            <button
-              onClick={() => go('planner')}
-              tabIndex={menuOpen ? 0 : -1}
-              className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#004B8D] text-white py-2.5 text-sm font-bold"
-            >
-              Try This App
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
+          </ul>
+          <ul className="mt-2 pt-2 border-t border-slate-100 grid grid-cols-2 gap-x-4">
+            {MORE_ITEMS.map((item) => (
+              <li key={item.id}>
+                <a
+                  {...linkTo(item.id)}
+                  className={`block px-3 py-2.5 rounded-xl text-[13px] transition ${
+                    activePage === item.id
+                      ? 'bg-[#004B8D]/10 text-[#004B8D] font-semibold'
+                      : 'text-slate-600 hover:bg-slate-50'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
+      </nav>
     </header>
   );
 }

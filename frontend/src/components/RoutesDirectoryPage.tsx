@@ -9,7 +9,7 @@ import {
   scoreRouteSearch,
   type CatalogRoute,
 } from '../lib/routeCatalog';
-import { formatDistance, formatDuration, MODE_META } from '../lib/format';
+import { escapeHtml, formatDistance, formatDuration, MODE_META } from '../lib/format';
 
 interface RoutesDirectoryPageProps {
   network: NetworkResponse | null;
@@ -589,7 +589,7 @@ function RouteDetailPane({
         fillColor: isMatched ? '#F5B700' : '#ffffff',
         fillOpacity: 1,
       })
-        .bindTooltip(s.name, { direction: 'top', offset: [0, -6] })
+        .bindTooltip(escapeHtml(s.name), { direction: 'top', offset: [0, -6] })
         .addTo(group);
     });
 

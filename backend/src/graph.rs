@@ -3,12 +3,18 @@ use std::fs;
 use std::path::Path;
 
 use crate::models::{
-    Bounds, ContributionKind, ContributionRecord, DraftStop, LatLng, NetworkFile, TransitEdge,
+    Bounds, ContributionKind, ContributionRecord, CreateReportRequest, DraftStop, LatLng, NetworkFile, TransitEdge,
     TransitNode, TransportMode,
 };
 
 const EARTH_RADIUS_KM: f64 = 6371.0088;
 const GRID_SIZE: usize = 32;
+const WALK_ROUTE_ID: &str = "walk_transfer";
+/// A report only affects a route that actually passes this close to the reported point.
+const REPORT_ROUTE_RADIUS_KM: f64 = 2.0;
+pub const MAX_CONTRIBUTION_STOPS: usize = 150;
+/// Slack around the network bounds (~15 km) for stops just past the current edge.
+const BOUNDS_MARGIN_DEG: f64 = 0.15;
 
 pub fn haversine_km(lat1: f64, lng1: f64, lat2: f64, lng2: f64) -> f64 {
     let d_lat = (lat2 - lat1).to_radians();
@@ -226,6 +232,153 @@ impl TransitGraph {
         scored.into_iter().take(limit).map(|(_, id)| id).collect()
     }
 
+    fn within_service_area(&self, lat: f64, lng: f64) -> bool {
+        let m = BOUNDS_MARGIN_DEG;
+        (self.bounds.min_lat - m..=self.bounds.max_lat + m).contains(&lat)
+            && (self.bounds.min_lng - m..=self.bounds.max_lng + m).contains(&lng)
+    }
+
+    /// Edges a disruption report may influence: at most one route, and only if that route
+    /// passes near the reported point. This caps the damage of any single report.
+    pub fn report_targets(
+        &self,
+        edge_ids: &[String],
+        route_id: Option<&str>,
+        lat: f64,
+        lng: f64,
+    ) -> Vec<usize> {
+        let mut listed = edge_ids
+            .iter()
+            .filter_map(|id| self.edge_index.get(id).copied())
+            .peekable();
+        let mut targets: Vec<usize> = if let Some(&first) = listed.peek() {
+            let route = &self.edges[first].data.route_id;
+            listed
+                .filter(|&i| &self.edges[i].data.route_id == route)
+                .collect()
+        } else if let Some(rid) = route_id {
+            self.edges
+                .iter()
+                .filter(|e| e.data.route_id == rid)
+                .map(|e| e.idx)
+                .collect()
+        } else {
+            return self
+                .edges_near(lat, lng, 0.9, 10)
+                .into_iter()
+                .filter_map(|id| self.edge_index.get(&id).copied())
+                .collect();
+        };
+        targets.sort_unstable();
+        targets.dedup();
+
+        // Walking links all share one route id city-wide, so each must be near on its own.
+        if targets
+            .first()
+            .is_some_and(|&i| self.edges[i].data.route_id == WALK_ROUTE_ID)
+        {
+            targets.retain(|&i| self.edge_passes_near(i, lat, lng));
+        } else if !targets.iter().any(|&i| self.edge_passes_near(i, lat, lng)) {
+            targets.clear();
+        }
+        targets
+    }
+
+    fn edge_passes_near(&self, idx: usize, lat: f64, lng: f64) -> bool {
+        let edge = &self.edges[idx];
+        let near = |a: f64, b: f64| haversine_km(lat, lng, a, b) <= REPORT_ROUTE_RADIUS_KM;
+        [edge.from, edge.to]
+            .iter()
+            .any(|&n| near(self.nodes[n].lat, self.nodes[n].lng))
+            || edge
+                .data
+                .polyline
+                .as_ref()
+                .is_some_and(|pts| pts.iter().any(|p| near(p.lat, p.lng)))
+    }
+
+    /// Validates a report and trims it to what the graph can legitimately apply.
+    pub fn sanitize_report(&self, req: &mut CreateReportRequest) -> Result<(), String> {
+        if !self.within_service_area(req.lat, req.lng) {
+            return Err("Report location is outside the Kolkata service area.".to_string());
+        }
+        if !req.edge_ids.is_empty() {
+            let targets = self.report_targets(&req.edge_ids, None, req.lat, req.lng);
+            if targets.is_empty() {
+                return Err("The reported route does not pass near this location.".to_string());
+            }
+            req.edge_ids = targets
+                .into_iter()
+                .map(|i| self.edges[i].data.id.clone())
+                .collect();
+        }
+        if req.route_id.as_deref().is_some_and(|s| s.len() > 100) {
+            return Err("Invalid route id.".to_string());
+        }
+        for text in [&mut req.route_name, &mut req.corridor].into_iter().flatten() {
+            *text = text.chars().take(160).collect();
+        }
+        Ok(())
+    }
+
+    /// Rules every contribution must satisfy, on submission and again before it goes live.
+    pub fn check_contribution(
+        &self,
+        kind: ContributionKind,
+        mode: TransportMode,
+        route_id: Option<&str>,
+        stops: &[DraftStop],
+    ) -> Result<(), String> {
+        if !mode.is_road() {
+            return Err("Only bus and auto contributions are accepted.".to_string());
+        }
+        if stops.is_empty() {
+            return Err("At least one verified stop is required.".to_string());
+        }
+        if stops.len() > MAX_CONTRIBUTION_STOPS {
+            return Err(format!("At most {MAX_CONTRIBUTION_STOPS} stops are allowed."));
+        }
+        for s in stops {
+            let name = s.name.trim();
+            if name.is_empty() || name.chars().count() > 120 || name.contains(['<', '>']) {
+                return Err("Stop names must be 1-120 characters without < or >.".to_string());
+            }
+            if s.zone.chars().count() > 80
+                || s.source.len() > 40
+                || s.id.as_deref().is_some_and(|id| id.len() > 100)
+            {
+                return Err(format!("Details for stop '{name}' are too long."));
+            }
+            if !self.within_service_area(s.lat, s.lng) {
+                return Err(format!("Stop '{name}' is outside the Kolkata service area."));
+            }
+        }
+        if kind == ContributionKind::AddStop {
+            return Ok(());
+        }
+
+        let first = stops[0].name.trim().to_lowercase();
+        if stops.iter().all(|s| s.name.trim().to_lowercase() == first) {
+            return Err("A route needs at least two different stops.".to_string());
+        }
+        let route_id = route_id.filter(|s| !s.trim().is_empty());
+        let existing_mode = route_id.and_then(|rid| {
+            self.edges
+                .iter()
+                .find(|e| e.data.route_id == rid)
+                .map(|e| e.data.mode)
+        });
+        match kind {
+            ContributionKind::CorrectRoute if existing_mode != Some(mode) => {
+                Err("Choose an existing bus or auto route to correct.".to_string())
+            }
+            ContributionKind::AddRoute if existing_mode.is_some() => {
+                Err("That route already exists; submit a correction instead.".to_string())
+            }
+            _ => Ok(()),
+        }
+    }
+
     pub fn search_nodes(&self, query: &str, limit: usize) -> Vec<TransitNode> {
         let q = query.trim().to_lowercase();
         if q.is_empty() {
@@ -423,14 +576,17 @@ impl TransitGraph {
         });
     }
 
-    /// Promotes a peer-approved community contribution straight into the live in-memory graph.
-    pub fn apply_approved_contribution(&mut self, rec: &ContributionRecord) {
-        if rec.stops.is_empty() {
-            return;
-        }
+    /// Promotes an approved community contribution into the live in-memory graph.
+    /// Re-checks the rules, since stored records may predate them.
+    pub fn apply_approved_contribution(&mut self, rec: &ContributionRecord) -> Result<(), String> {
+        self.check_contribution(rec.kind, rec.mode, rec.route_id.as_deref(), &rec.stops)?;
         let node_indices: Vec<usize> = rec.stops.iter().map(|s| self.ensure_node(s)).collect();
-        if rec.kind == ContributionKind::AddStop || node_indices.len() < 2 {
-            return;
+        if rec.kind == ContributionKind::AddStop {
+            return Ok(());
+        }
+        // Differently named stops can still resolve to one node; never delete a route for nothing.
+        if node_indices.windows(2).all(|w| w[0] == w[1]) {
+            return Err("A route needs at least two different stops.".to_string());
         }
 
         let target_route_id = rec
@@ -563,6 +719,7 @@ impl TransitGraph {
                 seq += 1;
             }
         }
+        Ok(())
     }
 }
 

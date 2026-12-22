@@ -5,6 +5,30 @@ This project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PA
 
 ---
 
+## [1.6.0] — 2026-12-22
+
+### Security
+- Rate limits and votes are tied to the visitor's network address instead of headers the visitor can change.
+- Community contributions go live only after admin approval, are limited to bus and auto, and can no longer replace metro, rail, or walking links.
+- A disruption report affects at most one nearby route, and closing a route needs three people.
+- Picking a traffic scenario affects only your own view; the city-wide default needs the admin token.
+- Contribution lookups are limited to 150 stops and 20 requests per 15 minutes.
+- Stop names are escaped in map tooltips, and only `http(s)` source links are accepted.
+
+### Added
+- Admin page at `#admin` for approving contributions and setting the city-wide traffic scenario.
+- Optional database backup to an S3-compatible bucket, so data survives restarts on hosts without a persistent disk.
+
+### Changed
+- **Android Build:** Bumped `versionCode` to `5` and `versionName` to `1.6.0`.
+- The full network is compressed, cached, and downloaded again only when routes change; live conditions come from the new `/api/network/live`.
+
+### Fixed
+- All approved contributions are restored on restart, in the order they were approved (previously only the newest 100, newest first).
+- Expired reports stop affecting routes within a minute.
+
+---
+
 ## [1.5.0] — 2026-12-21
 
 ### Added

@@ -11,11 +11,10 @@ import type {
 } from '../types/transit';
 import { api } from '../lib/api';
 import { buildRouteCatalog } from '../lib/routeCatalog';
-import { MODE_META } from '../lib/format';
+import { MODE_META, escapeHtml, safeWebUrl } from '../lib/format';
 
 interface ContributePageProps {
   network: NetworkResponse | null;
-  onRefreshNetwork: () => Promise<void>;
   onOpenRoutes: () => void;
 }
 
@@ -27,7 +26,7 @@ const SOURCE_BADGE: Record<DraftStop['source'], { label: string; cls: string }> 
   unresolved: { label: 'Check', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
 };
 
-const KIND_LABELS: Record<ContributionKind, string> = {
+export const KIND_LABELS: Record<ContributionKind, string> = {
   add_route: 'Add Missing Route',
   correct_route: 'Correct Existing Route',
   add_stop: 'Add Bus Stop / Auto Stand',
@@ -42,7 +41,7 @@ const ZONE_OPTIONS = [
   'East Kolkata',
 ];
 
-export function ContributePage({ network, onRefreshNetwork, onOpenRoutes }: ContributePageProps) {
+export function ContributePage({ network, onOpenRoutes }: ContributePageProps) {
   const [tab, setTab] = useState<'submit' | 'review'>('submit');
 
   // Step 1 form state
@@ -189,21 +188,13 @@ export function ContributePage({ network, onRefreshNetwork, onOpenRoutes }: Cont
     try {
       const res = await api.voteContribution(id, vote);
       await loadContributions();
-      if (res.promotedLive) {
-        await onRefreshNetwork();
-        setFeedback({
-          type: 'ok',
-          text: `Quorum reached! “${res.contribution.routeName}” is now LIVE in Kolkata Go.`,
-        });
-      } else {
-        setFeedback({
-          type: 'ok',
-          text:
-            vote === 'approve'
-              ? `Confirmed (${res.contribution.approvals}/${res.contribution.confirmThreshold} needed to go live).`
-              : 'Marked as needing correction.',
-        });
-      }
+      setFeedback({
+        type: 'ok',
+        text:
+          vote === 'approve'
+            ? `Confirmed (${res.contribution.approvals} so far). A moderator makes the final check before it goes live.`
+            : 'Marked as needing correction.',
+      });
     } catch (err) {
       setFeedback({
         type: 'err',
@@ -273,8 +264,8 @@ export function ContributePage({ network, onRefreshNetwork, onOpenRoutes }: Cont
             </h1>
             <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
               Submit whatever partial details you know — Kolkata Go checks OpenStreetMap & Wikipedia
-              to fill missing zones, coordinates, and stops, shows you a preview to confirm, then
-              promotes it live once <strong>3 peers confirm</strong>.
+              to fill missing zones, coordinates, and stops, and shows you a preview to confirm.
+              Commuters then review it, and a <strong>moderator approves</strong> it before it goes live.
             </p>
           </div>
           <button
@@ -342,9 +333,9 @@ export function ContributePage({ network, onRefreshNetwork, onOpenRoutes }: Cont
                 Thank you! “{submittedRecord.routeName}” has been saved for review.
               </h2>
               <p className="text-sm text-slate-600 leading-relaxed">
-                Your submission is now visible in the <strong>Peer Review Queue</strong>. Once{' '}
-                <strong>{submittedRecord.confirmThreshold} independent commuters</strong> confirm it
-                as accurate, it will be added directly to the live Kolkata Go routing graph.
+                Your submission is now visible in the <strong>Peer Review Queue</strong>. Once
+                commuters have reviewed it and a <strong>moderator approves</strong> it, it will be
+                added to the live Kolkata Go routing graph.
               </p>
               <div className="flex flex-wrap gap-2 pt-1">
                 <button
@@ -520,7 +511,7 @@ export function ContributePage({ network, onRefreshNetwork, onOpenRoutes }: Cont
                       {draft.sources.map((src, i) => (
                         <a
                           key={i}
-                          href={src.url}
+                          href={safeWebUrl(src.url)}
                           target="_blank"
                           rel="noreferrer"
                           className="block rounded-xl border border-slate-200 bg-white hover:bg-blue-50/40 px-3.5 py-2 transition"
@@ -810,7 +801,7 @@ export function ContributePage({ network, onRefreshNetwork, onOpenRoutes }: Cont
                           {item.sources.slice(0, 3).map((src, i) => (
                             <a
                               key={i}
-                              href={src.url}
+                              href={safeWebUrl(src.url)}
                               target="_blank"
                               rel="noreferrer"
                               className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#004B8D] hover:underline"
@@ -826,7 +817,7 @@ export function ContributePage({ network, onRefreshNetwork, onOpenRoutes }: Cont
                       <div className="space-y-1">
                         <div className="flex justify-between text-[11px] font-semibold text-slate-500">
                           <span>
-                            {item.approvals} / {item.confirmThreshold} confirmations needed to go live
+                            {item.approvals} / {item.confirmThreshold} confirmations before moderator approval
                           </span>
                           <span>{item.rejections} disputed</span>
                         </div>
@@ -892,7 +883,7 @@ export function ContributePage({ network, onRefreshNetwork, onOpenRoutes }: Cont
   );
 }
 
-function DraftPreviewMap({ stops, mode }: { stops: DraftStop[]; mode: TransportMode }) {
+export function DraftPreviewMap({ stops, mode }: { stops: DraftStop[]; mode: TransportMode }) {
   const elRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const groupRef = useRef<L.LayerGroup | null>(null);
@@ -931,7 +922,7 @@ function DraftPreviewMap({ stops, mode }: { stops: DraftStop[]; mode: TransportM
         fillColor: s.source === 'suggested' ? '#f5b700' : '#ffffff',
         fillOpacity: 1,
       })
-        .bindTooltip(`${i + 1}. ${s.name}`, { direction: 'top', offset: [0, -6] })
+        .bindTooltip(`${i + 1}. ${escapeHtml(s.name)}`, { direction: 'top', offset: [0, -6] })
         .addTo(group);
     });
     if (pts.length === 1) {

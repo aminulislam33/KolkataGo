@@ -18,15 +18,53 @@ A high-performance, full-stack multi-modal transit routing web application for *
 | Method | Path | Purpose |
 | :--- | :--- | :--- |
 | `GET` | `/api/health` | Server health, graph size, active scenario & report count |
-| `GET` | `/api/network` | Full transit hubs and edges with live status & multipliers |
+| `GET` | `/api/network` | Full transit hubs and edges at baseline (gzip, ETag) |
+| `GET` | `/api/network/live?scenario=` | Only the edges whose status or speed currently differs |
 | `GET` | `/api/nodes/search?q=` | Fuzzy autocomplete across names & Kolkata aliases |
 | `POST` | `/api/route` | Multi-criteria A* routing & side-by-side trade-off options |
 | `GET` | `/api/conditions` | Active traffic scenario, counts, and commuter reports |
-| `POST` | `/api/conditions/scenario` | Switch scenario (`normal`, `office_peak`, `heavy_monsoon`, `night_sparse`) |
+| `POST` | `/api/conditions/scenario` | Set the city-wide default scenario, admin token required (`normal`, `office_peak`, `heavy_monsoon`, `night_sparse`) |
 | `GET` / `POST` | `/api/reports` | List or submit crowdsourced disruptions |
 | `POST` | `/api/reports/{id}/upvote` | Corroborate an active disruption |
 | `POST` | `/api/reports/{id}/resolve` | Mark a disruption as cleared |
+| `POST` | `/api/admin/contributions/{id}/decision` | Approve or reject a community contribution (admin token required) |
 | `GET` | `/api/events` | Real-time SSE stream triggering instant UI re-routing |
+
+## Security Settings
+
+| Variable | Purpose |
+| :--- | :--- |
+| `ADMIN_TOKEN` | Secret (16+ characters) for approving contributions. If unset, nothing can be approved. |
+| `CLIENT_IP_HEADER` | Header in which your proxy puts the visitor's IP (`cf-connecting-ip` on Render). Set it only behind a proxy that overwrites this header; if unset, the socket address is used. |
+
+Community votes are advisory. To publish contributions, open `/#admin` in the app and enter the `ADMIN_TOKEN`. The page is deliberately not in the menu; the server refuses anyone without the token.
+
+The same can be done from a terminal: list pending contributions at `/api/contributions?status=pending_review`, then:
+
+```bash
+curl -X POST "$API/admin/contributions/<id>/decision" \
+  -H "Authorization: Bearer $ADMIN_TOKEN" -H "Content-Type: application/json" \
+  -d '{"decision":"approve"}'
+```
+
+Use `"reject"` to decline one. Rejecting an already approved contribution removes it from the network on the next restart.
+
+## Database Backups
+
+Free Render services wipe their disk on every redeploy, restart, and spin-down. To keep reports, votes, and contributions, give the server an S3-compatible bucket. With Cloudflare R2:
+
+1. Create a **private** bucket (the database contains visitor IP addresses).
+2. Create an R2 API token with **Object Read & Write** access to that bucket.
+3. Set these variables on the service:
+
+| Variable | Value |
+| :--- | :--- |
+| `BACKUP_S3_ENDPOINT` | `https://<account id>.r2.cloudflarestorage.com` |
+| `BACKUP_S3_BUCKET` | Bucket name |
+| `BACKUP_S3_ACCESS_KEY_ID` / `BACKUP_S3_SECRET_ACCESS_KEY` | From the API token |
+| `BACKUP_S3_REGION` | Optional, default `auto` (set the real region for AWS S3) |
+
+The database is uploaded within 30 seconds of a change and on shutdown, and restored on boot when no local file exists. If a backup exists but cannot be read, the server refuses to start rather than overwrite it.
 
 ## Running Locally
 

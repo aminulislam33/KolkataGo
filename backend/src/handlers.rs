@@ -3,90 +3,130 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use axum::extract::{Path, Query, State};
-use axum::http::{HeaderMap, StatusCode};
+use axum::http::{HeaderMap, HeaderName, StatusCode};
 use axum::response::sse::{Event, KeepAlive, Sse};
-use axum::response::IntoResponse;
+use axum::response::{IntoResponse, Response};
 use axum::Json;
 use serde::Deserialize;
-use tokio::sync::{broadcast, RwLock};
+use tokio::sync::{broadcast, Mutex, RwLock, Semaphore};
 use tokio_stream::wrappers::BroadcastStream;
 use tokio_stream::StreamExt;
 
-use crate::contributions::{confirm_threshold, enrich_contribution};
-use crate::db::{ContribVoteOutcome, Database, ReportSubmitError, VoteOutcome};
-use crate::dynamic::compute_overlays;
+use crate::auth::{is_admin, ClientKey};
+use crate::contributions::{
+    confirm_threshold, enrich_contribution, validate_contribution_text, validate_enrich_request,
+};
+use crate::db::{ContribDecisionOutcome, ContribVoteOutcome, Database, ReportSubmitError, VoteOutcome};
+use crate::dynamic::OverlaySet;
 use crate::graph::TransitGraph;
+use crate::network_cache::NetworkSnapshot;
 use crate::models::{
-    ConditionsResponse, CreateContributionRequest, CreateReportRequest, EdgeOverlay, EdgeStatus,
-    EnrichContributionRequest, LatLng, LiveEvent, NetworkEdgeView, NetworkResponse, RouteRequest,
-    ScenarioInfo, SetScenarioRequest, TrafficScenario, VoteContributionRequest,
+    ConditionsResponse, ContributionRecord, CreateContributionRequest, CreateReportRequest,
+    DecideContributionRequest, EdgeStatus, EnrichContributionRequest, LiveEdge, LiveEvent,
+    NetworkLiveResponse, RouteRequest, ScenarioInfo, SetScenarioRequest, TrafficScenario, VoteContributionRequest,
     VoteContributionResponse, WeatherSnapshot,
 };
 use crate::routing::compute_routes;
 use crate::timetable::{current_ist_clock, format_hhmm, parse_hhmm, SuburbanTimetable};
 use crate::walk_router::WalkRouter;
 
+/// Lookups against free public services per client and 15 minutes.
+const ENRICH_PER_CLIENT: i64 = 20;
+/// Enrichments running at once, across all clients.
+pub const ENRICH_CONCURRENCY: usize = 3;
+
 pub struct LiveState {
+    /// City-wide default, used when a viewer has not picked their own.
     pub scenario: TrafficScenario,
-    pub overlays: Vec<EdgeOverlay>,
+    pub overlays: OverlaySet,
     pub active_reports_count: usize,
 }
 
 pub struct AppState {
-    pub graph: RwLock<TransitGraph>,
+    /// Shared so slow readers can hold a version without copying or locking it.
+    pub graph: RwLock<Arc<TransitGraph>>,
+    pub network: RwLock<Arc<NetworkSnapshot>>,
+    pub enrich_slots: Semaphore,
     pub timetable: Arc<SuburbanTimetable>,
     pub walk_router: Arc<WalkRouter>,
     pub db: Database,
     pub live: RwLock<LiveState>,
     pub weather: RwLock<Option<WeatherSnapshot>>,
     pub events: broadcast::Sender<LiveEvent>,
-}
-
-/// Derives an anonymized client key from X-Device-Id (localStorage UUID)
-/// or X-Forwarded-For proxy IP without requiring user login or storing PII.
-fn extract_client_key(headers: &HeaderMap) -> String {
-    if let Some(dev) = headers
-        .get("x-device-id")
-        .and_then(|v| v.to_str().ok())
-        .map(|s| s.trim())
-        .filter(|s| s.len() >= 8 && s.len() <= 64 && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_'))
-    {
-        return format!("dev:{dev}");
-    }
-    if let Some(ip) = headers
-        .get("x-forwarded-for")
-        .and_then(|v| v.to_str().ok())
-        .and_then(|s| s.split(',').next())
-        .map(|s| s.trim())
-        .filter(|s| !s.is_empty() && s.len() <= 48)
-    {
-        return format!("ip:{ip}");
-    }
-    "anon:default".to_string()
+    /// Serializes overlay rebuilds so a stale one can never overwrite a newer graph's overlays.
+    pub refresh_lock: Mutex<()>,
+    pub client_ip_header: Option<HeaderName>,
+    pub admin_token: Option<String>,
 }
 
 impl AppState {
-    pub async fn refresh_overlays(&self, event_type: &str) -> Result<LiveEvent, String> {
-        let scenario = self.db.get_scenario()?;
+    /// Recomputes overlays and notifies every connected client.
+    pub async fn refresh_overlays(&self, event_type: &str) -> Result<(), String> {
+        let _guard = self.refresh_lock.lock().await;
+        self.recompute_overlays().await?;
+        self.broadcast(event_type).await;
+        Ok(())
+    }
+
+    /// Periodic refresh so expired reports stop affecting routing. Clients are only
+    /// notified when the report count changed, as each event makes them reload the network.
+    pub async fn expire_reports(&self) -> Result<(), String> {
+        let _guard = self.refresh_lock.lock().await;
+        let before = self.live.read().await.active_reports_count;
+        self.recompute_overlays().await?;
+        if self.live.read().await.active_reports_count != before {
+            self.broadcast("reports_updated").await;
+        }
+        Ok(())
+    }
+
+    /// Adds an approved contribution to the live graph. Everything is prepared on a copy and
+    /// swapped in at once, so a failure changes nothing and readers never see a graph whose
+    /// edges and overlays disagree.
+    async fn publish_contribution(&self, rec: &ContributionRecord) -> Result<(), String> {
+        let _guard = self.refresh_lock.lock().await;
         let reports = self.db.list_active_reports()?;
-        let active_reports_count = reports.len();
-        let overlays = {
-            let graph = self.graph.read().await;
-            compute_overlays(&graph, scenario, &reports)
-        };
+        let mut next = TransitGraph::clone(&*self.graph.read().await);
+        let rec = rec.clone();
+        let (next, overlays, snapshot, reports_count) = tokio::task::spawn_blocking(move || {
+            next.apply_approved_contribution(&rec)?;
+            let overlays = OverlaySet::compute(&next, &reports);
+            let snapshot = NetworkSnapshot::build(&next)?;
+            Ok::<_, String>((next, overlays, snapshot, reports.len()))
+        })
+        .await
+        .map_err(|e| e.to_string())??;
         {
             let mut live = self.live.write().await;
-            live.scenario = scenario;
+            let mut graph = self.graph.write().await;
+            *graph = Arc::new(next);
             live.overlays = overlays;
-            live.active_reports_count = active_reports_count;
+            live.active_reports_count = reports_count;
         }
-        let evt = LiveEvent {
+        *self.network.write().await = Arc::new(snapshot);
+        self.broadcast("network_updated").await;
+        Ok(())
+    }
+
+    /// Callers must hold `refresh_lock`.
+    async fn recompute_overlays(&self) -> Result<(), String> {
+        let scenario = self.db.get_scenario()?;
+        let reports = self.db.list_active_reports()?;
+        let overlays = OverlaySet::compute(&*self.graph.read().await, &reports);
+        let mut live = self.live.write().await;
+        live.scenario = scenario;
+        live.overlays = overlays;
+        live.active_reports_count = reports.len();
+        Ok(())
+    }
+
+    async fn broadcast(&self, event_type: &str) {
+        let live = self.live.read().await;
+        let _ = self.events.send(LiveEvent {
             event_type: event_type.to_string(),
-            scenario,
-            active_reports_count,
-        };
-        let _ = self.events.send(evt.clone());
-        Ok(evt)
+            scenario: live.scenario,
+            active_reports_count: live.active_reports_count,
+        });
     }
 }
 
@@ -159,58 +199,44 @@ pub async fn record_visit(State(state): State<Arc<AppState>>) -> impl IntoRespon
     Json(build_stats_json(&state, count).await)
 }
 
-pub async fn get_network(State(state): State<Arc<AppState>>) -> impl IntoResponse {
+pub async fn get_network(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+) -> impl IntoResponse {
+    let snapshot = Arc::clone(&*state.network.read().await);
+    snapshot.respond(&headers)
+}
+
+#[derive(Deserialize)]
+pub struct ScenarioQuery {
+    /// Lets a viewer preview a scenario without changing it for anyone else.
+    pub scenario: Option<TrafficScenario>,
+}
+
+/// The small, fast-changing part of the network: only edges that differ from their baseline.
+pub async fn get_network_live(
+    State(state): State<Arc<AppState>>,
+    Query(q): Query<ScenarioQuery>,
+) -> impl IntoResponse {
     let live = state.live.read().await;
-    let graph = state.graph.read().await;
-    let edges: Vec<NetworkEdgeView> = graph
-        .edges
+    let scenario = q.scenario.unwrap_or(live.scenario);
+    let edges = live
+        .overlays
+        .get(scenario)
         .iter()
-        .map(|e| {
-            let ov = &live.overlays[e.idx];
-            let from_n = &graph.nodes[e.from];
-            let to_n = &graph.nodes[e.to];
-            let polyline = e.data.polyline.clone().unwrap_or_else(|| {
-                vec![
-                    LatLng {
-                        lat: from_n.lat,
-                        lng: from_n.lng,
-                    },
-                    LatLng {
-                        lat: to_n.lat,
-                        lng: to_n.lng,
-                    },
-                ]
-            });
-            NetworkEdgeView {
-                id: e.data.id.clone(),
-                from: e.data.from.clone(),
-                to: e.data.to.clone(),
-                mode: e.data.mode,
-                route_id: e.data.route_id.clone(),
-                route_name: e.data.route_name.clone(),
-                line_color: e.data.line_color.clone(),
-                corridor: e.data.corridor.clone(),
-                status: ov.status,
-                time_multiplier: (ov.time_multiplier * 100.0).round() / 100.0,
-                base_time_min: e.data.base_time_min,
-                live_time_min: ((e.data.base_time_min * ov.time_multiplier) * 10.0).round() / 10.0,
-                distance_km: e.data.distance_km,
-                fare_inr: e.data.fare_inr,
-                ac: e.data.ac,
-                report_count: ov.report_count,
-                polyline,
-            }
+        .filter(|o| {
+            o.status != EdgeStatus::Active || o.time_multiplier != 1.0 || o.report_count > 0
+        })
+        .map(|o| {
+            let edge = LiveEdge {
+                status: o.status,
+                time_multiplier: (o.time_multiplier * 100.0).round() / 100.0,
+                report_count: o.report_count,
+            };
+            (o.edge_id.as_str(), edge)
         })
         .collect();
-
-    Json(NetworkResponse {
-        city: graph.city.clone(),
-        version: graph.version.clone(),
-        bounds: graph.bounds.clone(),
-        scenario: live.scenario,
-        nodes: graph.nodes.clone(),
-        edges,
-    })
+    Json(NetworkLiveResponse { scenario, edges }).into_response()
 }
 
 #[derive(Deserialize)]
@@ -240,11 +266,12 @@ pub async fn post_route(
     let mut res = {
         let live = state.live.read().await;
         let graph = state.graph.read().await;
+        let scenario = req.scenario.unwrap_or(live.scenario);
         compute_routes(
             &graph,
-            &live.overlays,
+            live.overlays.get(scenario),
             &state.timetable,
-            live.scenario,
+            scenario,
             live.active_reports_count,
             &req,
         )
@@ -304,31 +331,28 @@ pub async fn get_rail_trains(
     }))
 }
 
-pub async fn get_conditions(State(state): State<Arc<AppState>>) -> impl IntoResponse {
+pub async fn get_conditions(
+    State(state): State<Arc<AppState>>,
+    Query(q): Query<ScenarioQuery>,
+) -> impl IntoResponse {
     let live = state.live.read().await;
+    let scenario = q.scenario.unwrap_or(live.scenario);
+    let overlays = live.overlays.get(scenario);
     let active_reports = state.db.list_active_reports().unwrap_or_default();
-    let congested_edges_count = live
-        .overlays
+    let congested_edges_count = overlays
         .iter()
         .filter(|o| o.status == EdgeStatus::Congested)
         .count();
-    let diverted_edges_count = live
-        .overlays
+    let diverted_edges_count = overlays
         .iter()
         .filter(|o| o.status == EdgeStatus::Diverted)
         .count();
-    let suspended_edges_count = live
-        .overlays
+    let suspended_edges_count = overlays
         .iter()
         .filter(|o| o.status == EdgeStatus::Suspended)
         .count();
 
-    let scenarios = [
-        TrafficScenario::Normal,
-        TrafficScenario::OfficePeak,
-        TrafficScenario::HeavyMonsoon,
-        TrafficScenario::NightSparse,
-    ]
+    let scenarios = TrafficScenario::ALL
     .into_iter()
     .map(|s| ScenarioInfo {
         id: s,
@@ -340,9 +364,9 @@ pub async fn get_conditions(State(state): State<Arc<AppState>>) -> impl IntoResp
     let weather = state.weather.read().await.clone();
 
     Json(ConditionsResponse {
-        scenario: live.scenario,
-        scenario_label: live.scenario.label().to_string(),
-        scenario_description: live.scenario.description().to_string(),
+        scenario,
+        scenario_label: scenario.label().to_string(),
+        scenario_description: scenario.description().to_string(),
         scenarios,
         active_reports,
         congested_edges_count,
@@ -352,17 +376,24 @@ pub async fn get_conditions(State(state): State<Arc<AppState>>) -> impl IntoResp
     })
 }
 
+/// Changes the city-wide default for everyone, so it needs the admin token.
 pub async fn set_scenario(
     State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
     Json(req): Json<SetScenarioRequest>,
 ) -> impl IntoResponse {
+    if let Err(denied) = require_admin(&state, &headers) {
+        return *denied;
+    }
     if let Err(err) = state.db.set_scenario(req.scenario) {
         return (StatusCode::INTERNAL_SERVER_ERROR, err).into_response();
     }
     if let Err(err) = state.refresh_overlays("scenario_updated").await {
         return (StatusCode::INTERNAL_SERVER_ERROR, err).into_response();
     }
-    get_conditions(State(state)).await.into_response()
+    get_conditions(State(state), Query(ScenarioQuery { scenario: None }))
+        .await
+        .into_response()
 }
 
 pub async fn list_reports(State(state): State<Arc<AppState>>) -> impl IntoResponse {
@@ -374,10 +405,12 @@ pub async fn list_reports(State(state): State<Arc<AppState>>) -> impl IntoRespon
 
 pub async fn create_report(
     State(state): State<Arc<AppState>>,
-    headers: HeaderMap,
-    Json(req): Json<CreateReportRequest>,
+    ClientKey(client_key): ClientKey,
+    Json(mut req): Json<CreateReportRequest>,
 ) -> impl IntoResponse {
-    let client_key = extract_client_key(&headers);
+    if let Err(msg) = state.graph.read().await.sanitize_report(&mut req) {
+        return (StatusCode::BAD_REQUEST, msg).into_response();
+    }
     let is_raining_now = state
         .weather
         .read()
@@ -405,10 +438,9 @@ pub async fn create_report(
 
 pub async fn upvote_report(
     State(state): State<Arc<AppState>>,
-    headers: HeaderMap,
+    ClientKey(voter_key): ClientKey,
     Path(id): Path<String>,
 ) -> impl IntoResponse {
-    let voter_key = extract_client_key(&headers);
     match state.db.upvote_report(&id, &voter_key) {
         Ok(VoteOutcome::Applied) => {
             let _ = state.refresh_overlays("reports_updated").await;
@@ -428,10 +460,9 @@ pub async fn upvote_report(
 
 pub async fn resolve_report(
     State(state): State<Arc<AppState>>,
-    headers: HeaderMap,
+    ClientKey(voter_key): ClientKey,
     Path(id): Path<String>,
 ) -> impl IntoResponse {
-    let voter_key = extract_client_key(&headers);
     match state.db.resolve_report(&id, &voter_key) {
         Ok(VoteOutcome::Applied) => {
             let _ = state.refresh_overlays("reports_updated").await;
@@ -467,26 +498,54 @@ pub async fn sse_events(
 
 pub async fn enrich_contribution_handler(
     State(state): State<Arc<AppState>>,
+    ClientKey(client_key): ClientKey,
     Json(req): Json<EnrichContributionRequest>,
 ) -> impl IntoResponse {
-    let graph_snap = { state.graph.read().await.clone() };
-    let enriched = enrich_contribution(&graph_snap, &req).await;
-    Json(enriched)
+    if let Err(msg) = validate_enrich_request(&req) {
+        return (StatusCode::BAD_REQUEST, msg).into_response();
+    }
+    match state
+        .db
+        .take_rate_slot(&format!("enrich:{client_key}"), ENRICH_PER_CLIENT)
+    {
+        Ok(true) => {}
+        Ok(false) => {
+            return (
+                StatusCode::TOO_MANY_REQUESTS,
+                "Too many lookups recently. Please wait a few minutes.",
+            )
+                .into_response()
+        }
+        Err(err) => return (StatusCode::INTERNAL_SERVER_ERROR, err).into_response(),
+    }
+    let Ok(_slot) = state.enrich_slots.try_acquire() else {
+        return (
+            StatusCode::SERVICE_UNAVAILABLE,
+            "The lookup service is busy. Please try again in a moment.",
+        )
+            .into_response();
+    };
+    let graph = Arc::clone(&*state.graph.read().await);
+    Json(enrich_contribution(&graph, &req).await).into_response()
 }
 
 pub async fn create_contribution_handler(
     State(state): State<Arc<AppState>>,
-    headers: HeaderMap,
+    ClientKey(submitter_key): ClientKey,
     Json(req): Json<CreateContributionRequest>,
 ) -> impl IntoResponse {
-    if req.stops.is_empty() {
-        return (
-            StatusCode::BAD_REQUEST,
-            "At least one verified stop is required.",
-        )
-            .into_response();
+    if let Err(msg) = validate_contribution_text(&req) {
+        return (StatusCode::BAD_REQUEST, msg).into_response();
     }
-    let submitter_key = extract_client_key(&headers);
+    let check = state.graph.read().await.check_contribution(
+        req.kind,
+        req.mode,
+        req.route_id.as_deref(),
+        &req.stops,
+    );
+    if let Err(msg) = check {
+        return (StatusCode::BAD_REQUEST, msg).into_response();
+    }
     match state
         .db
         .create_contribution(&req, &submitter_key, confirm_threshold())
@@ -516,35 +575,21 @@ pub async fn list_contributions_handler(
 
 pub async fn vote_contribution_handler(
     State(state): State<Arc<AppState>>,
-    headers: HeaderMap,
+    ClientKey(voter_key): ClientKey,
     Path(id): Path<String>,
     Json(req): Json<VoteContributionRequest>,
 ) -> impl IntoResponse {
     if req.vote != "approve" && req.vote != "reject" {
         return (StatusCode::BAD_REQUEST, "Vote must be 'approve' or 'reject'.").into_response();
     }
-    let voter_key = extract_client_key(&headers);
     match state.db.vote_contribution(&id, &voter_key, &req.vote) {
-        Ok(ContribVoteOutcome::Applied {
-            record,
-            promoted_live,
-        }) => {
-            if promoted_live {
-                {
-                    let mut graph = state.graph.write().await;
-                    graph.apply_approved_contribution(&record);
-                }
-                let _ = state.refresh_overlays("network_updated").await;
-            }
-            (
-                StatusCode::OK,
-                Json(VoteContributionResponse {
-                    contribution: record,
-                    promoted_live,
-                }),
-            )
-                .into_response()
-        }
+        Ok(ContribVoteOutcome::Applied(record)) => (
+            StatusCode::OK,
+            Json(VoteContributionResponse {
+                contribution: record,
+            }),
+        )
+            .into_response(),
         Ok(ContribVoteOutcome::Duplicate) => (
             StatusCode::CONFLICT,
             "You have already reviewed this submission (or it is closed).",
@@ -557,8 +602,92 @@ pub async fn vote_contribution_handler(
     }
 }
 
+fn require_admin(state: &AppState, headers: &HeaderMap) -> Result<(), Box<Response>> {
+    let denied = match state.admin_token.as_deref() {
+        None => (StatusCode::SERVICE_UNAVAILABLE, "Admin API is not configured."),
+        Some(token) if !is_admin(headers, token) => {
+            (StatusCode::UNAUTHORIZED, "Invalid admin token.")
+        }
+        Some(_) => return Ok(()),
+    };
+    Err(Box::new(denied.into_response()))
+}
+
+/// Lets the admin page check a token before showing its tools.
+pub async fn admin_session(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+) -> impl IntoResponse {
+    match require_admin(&state, &headers) {
+        Ok(()) => Json(serde_json::json!({ "ok": true })).into_response(),
+        Err(denied) => *denied,
+    }
+}
+
+/// Final say on a contribution. Community votes are advisory because anonymous voters can be
+/// faked; only the holder of `ADMIN_TOKEN` can change the live network.
+pub async fn decide_contribution_handler(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+    Json(req): Json<DecideContributionRequest>,
+) -> impl IntoResponse {
+    if let Err(denied) = require_admin(&state, &headers) {
+        return *denied;
+    }
+    let approve = match req.decision.as_str() {
+        "approve" => true,
+        "reject" => false,
+        _ => {
+            return (
+                StatusCode::BAD_REQUEST,
+                "Decision must be 'approve' or 'reject'.",
+            )
+                .into_response()
+        }
+    };
+
+    if approve {
+        let pending = match state.db.get_contribution(&id) {
+            Ok(rec) => rec,
+            Err(err) => return (StatusCode::INTERNAL_SERVER_ERROR, err).into_response(),
+        };
+        if let Some(rec) = pending {
+            let check = state.graph.read().await.check_contribution(
+                rec.kind,
+                rec.mode,
+                rec.route_id.as_deref(),
+                &rec.stops,
+            );
+            if let Err(msg) = check {
+                return (StatusCode::UNPROCESSABLE_ENTITY, msg).into_response();
+            }
+        }
+    }
+
+    match state.db.decide_contribution(&id, approve) {
+        Ok(ContribDecisionOutcome::Applied(record)) => {
+            if approve {
+                if let Err(err) = state.publish_contribution(&record).await {
+                    return (StatusCode::INTERNAL_SERVER_ERROR, err).into_response();
+                }
+            }
+            Json(record).into_response()
+        }
+        Ok(ContribDecisionOutcome::AlreadyDecided) => (
+            StatusCode::CONFLICT,
+            "This contribution has already been decided.",
+        )
+            .into_response(),
+        Ok(ContribDecisionOutcome::NotFound) => {
+            (StatusCode::NOT_FOUND, "Contribution not found.").into_response()
+        }
+        Err(err) => (StatusCode::INTERNAL_SERVER_ERROR, err).into_response(),
+    }
+}
+
 pub async fn export_contributions_handler(State(state): State<Arc<AppState>>) -> impl IntoResponse {
-    match state.db.list_contributions(Some("approved")) {
+    match state.db.list_approved_contributions() {
         Ok(list) => Json(list).into_response(),
         Err(err) => (StatusCode::INTERNAL_SERVER_ERROR, err).into_response(),
     }

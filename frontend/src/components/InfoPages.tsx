@@ -179,7 +179,7 @@ export function DataCredibilityPage({ stats, onNavigate }: PageProps) {
           points={[
             'Any commuter can submit a missing route, railway station, auto stand, or route correction.',
             'Missing zones, coordinates, and intermediate stops are enriched from OpenStreetMap & Wikipedia for user confirmation first.',
-            'Submissions stay under peer review until 3 independent commuters confirm them (no self-approvals).',
+            'Commuters review each submission (no self-approvals), and a moderator approves it before it goes live.',
           ]}
         />
         <SourceCard
@@ -188,7 +188,7 @@ export function DataCredibilityPage({ stats, onNavigate }: PageProps) {
           title="Smart Disruption Checks"
           points={[
             'Report by typing a shop/landmark out the window, tapping GPS, or picking a map pin.',
-            'Single-vote per device/IP, rate limiting, and automatic 300 m duplicate merging stop spam.',
+            'One vote per network connection, rate limiting, and automatic 300 m duplicate merging stop spam.',
             'On-scene GPS bonus (≤ 500 m) and live Open-Meteo rainfall verification boost trustworthy waterlogging alerts.',
           ]}
         />

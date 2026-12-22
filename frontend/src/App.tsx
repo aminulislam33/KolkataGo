@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, AlertTriangle, Layers, LocateFixed, MapPin, X } from 'lucide-react';
 import type {
   AppPage,
   ConditionsResponse,
   CreateReportRequest,
   LatLng,
+  NetworkLiveResponse,
   NetworkResponse,
   PlacePoint,
   RouteObjective,
@@ -17,6 +18,7 @@ import type {
 } from './types/transit';
 import { api } from './lib/api';
 import { MODE_META } from './lib/format';
+import { applyLiveNetwork } from './lib/liveNetwork';
 import { MapCanvas } from './components/MapCanvas';
 import { SearchPanel } from './components/SearchPanel';
 import { ConditionsDrawer } from './components/ConditionsDrawer';
@@ -27,6 +29,7 @@ import { HomePage } from './components/HomePage';
 import { AboutPage, ContactPage, DataCredibilityPage } from './components/InfoPages';
 import { RoutesDirectoryPage } from './components/RoutesDirectoryPage';
 import { ContributePage } from './components/ContributePage';
+import { AdminPage } from './components/AdminPage';
 
 const DEFAULT_ORIGIN: PlacePoint = {
   name: 'Esplanade Metro',
@@ -54,6 +57,7 @@ function parseHashPage(): AppPage {
   if (h === 'about') return 'about';
   if (h === 'data') return 'data';
   if (h === 'contact') return 'contact';
+  if (h === 'admin') return 'admin';
   return 'home';
 }
 
@@ -61,7 +65,14 @@ export default function App() {
   const [page, setPage] = useState<AppPage>(parseHashPage);
   const [stats, setStats] = useState<SiteStats | null>(null);
 
-  const [network, setNetwork] = useState<NetworkResponse | null>(null);
+  const [baseNetwork, setBaseNetwork] = useState<NetworkResponse | null>(null);
+  const [liveNetwork, setLiveNetwork] = useState<NetworkLiveResponse | null>(null);
+  const network = useMemo(
+    () => baseNetwork && applyLiveNetwork(baseNetwork, liveNetwork),
+    [baseNetwork, liveNetwork]
+  );
+  // The viewer's own pick; undefined follows the city-wide default.
+  const chosenScenarioRef = useRef<TrafficScenario | undefined>(undefined);
   const [conditions, setConditions] = useState<ConditionsResponse | null>(null);
   const [origin, setOrigin] = useState<PlacePoint | null>(DEFAULT_ORIGIN);
   const [destination, setDestination] = useState<PlacePoint | null>(null);
@@ -136,29 +147,47 @@ export default function App() {
     window.setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 3200);
   }, []);
 
-  const refreshData = useCallback(async () => {
+  const refreshNetwork = useCallback(async () => {
     try {
-      const [net, cond, st] = await Promise.all([
-        api.getNetwork(),
-        api.getConditions(),
-        api.getStats(),
-      ]);
-      setNetwork(net);
-      setConditions(cond);
-      setStats(st);
+      setBaseNetwork(await api.getNetwork());
     } catch {
       // Backend might still be booting up.
     }
   }, []);
 
+  const refreshLive = useCallback(async () => {
+    const scenario = chosenScenarioRef.current;
+    const [cond, live, st] = await Promise.all([
+      api.getConditions(scenario),
+      api.getNetworkLive(scenario),
+      api.getStats(),
+    ]);
+    // Ignore the answer if the viewer picked another scenario meanwhile.
+    if (chosenScenarioRef.current !== scenario) return;
+    setConditions(cond);
+    setLiveNetwork(live);
+    setStats(st);
+  }, []);
+
+  const refreshData = useCallback(async () => {
+    try {
+      await refreshLive();
+    } catch {
+      // Backend might still be booting up.
+    }
+  }, [refreshLive]);
+
   // Load initial graph + conditions + subscribe to real-time SSE updates.
+  // The full network is large, so it is only fetched again when routes themselves change.
   useEffect(() => {
+    refreshNetwork();
     refreshData();
-    const unsub = api.subscribeEvents(() => {
+    const unsub = api.subscribeEvents((eventType) => {
+      if (eventType === 'network_updated' || eventType === 'reconnected') refreshNetwork();
       refreshData();
     });
     return unsub;
-  }, [refreshData]);
+  }, [refreshNetwork, refreshData]);
 
   // Request live GPS only when user enters the planner.
   const requestGps = useCallback(() => {
@@ -201,6 +230,7 @@ export default function App() {
     }
   }, [page, gpsStatus, requestGps]);
 
+  const activeScenario = conditions?.scenario;
   const compute = useCallback(async () => {
     if (!origin || !destination) {
       setRoutes([]);
@@ -221,6 +251,7 @@ export default function App() {
         preferAc,
         ...(departAt ? { departAt } : {}),
         ...(dayOfWeek !== null ? { dayOfWeek } : {}),
+        ...(activeScenario ? { scenario: activeScenario } : {}),
       });
       setRoutes(res.routes);
       setHighlightedLegIndex(null);
@@ -247,13 +278,12 @@ export default function App() {
     } finally {
       setLoadingRoutes(false);
     }
-  }, [origin, destination, objective, luggage, preferAc, departAt, dayOfWeek]);
+  }, [origin, destination, objective, luggage, preferAc, departAt, dayOfWeek, activeScenario]);
 
   useEffect(() => {
     compute();
   }, [
     compute,
-    conditions?.scenario,
     conditions?.activeReports.length,
     conditions?.congestedEdgesCount,
     conditions?.suspendedEdgesCount,
@@ -298,14 +328,14 @@ export default function App() {
   }
 
   async function handleSelectScenario(scenario: TrafficScenario) {
+    const previous = chosenScenarioRef.current;
+    chosenScenarioRef.current = scenario;
     setBusyScenario(true);
     try {
-      const updated = await api.setScenario(scenario);
-      setConditions(updated);
-      const net = await api.getNetwork();
-      setNetwork(net);
-      showToast(`Traffic updated: ${updated.scenarioLabel}`);
+      await refreshLive();
+      showToast('Your routes now use this traffic scenario');
     } catch {
+      chosenScenarioRef.current = previous;
       showToast('Failed to update traffic scenario');
     } finally {
       setBusyScenario(false);
@@ -370,10 +400,10 @@ export default function App() {
         {page === 'contribute' && (
           <ContributePage
             network={network}
-            onRefreshNetwork={refreshData}
             onOpenRoutes={() => navigate('routes')}
           />
         )}
+        {page === 'admin' && <AdminPage network={network} />}
         {page === 'about' && <AboutPage stats={stats} onNavigate={navigate} />}
         {page === 'data' && <DataCredibilityPage stats={stats} onNavigate={navigate} />}
         {page === 'contact' && <ContactPage stats={stats} onNavigate={navigate} />}

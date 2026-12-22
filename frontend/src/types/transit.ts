@@ -70,6 +70,12 @@ export interface NetworkResponse {
   edges: NetworkEdgeView[];
 }
 
+/** Edges whose current state differs from the baseline in `NetworkResponse`, keyed by edge id. */
+export interface NetworkLiveResponse {
+  scenario: TrafficScenario;
+  edges: Record<string, Pick<NetworkEdgeView, 'status' | 'timeMultiplier' | 'reportCount'>>;
+}
+
 export interface RouteStop {
   id: string;
   name: string;
@@ -154,6 +160,7 @@ export interface RouteRequest {
   preferAc: boolean;
   departAt?: string;
   dayOfWeek?: number;
+  scenario?: TrafficScenario;
 }
 
 export interface RailTrainSummary {
@@ -265,7 +272,7 @@ export interface SiteStats {
   version: string;
 }
 
-export type AppPage = 'home' | 'planner' | 'routes' | 'metro' | 'contribute' | 'about' | 'data' | 'contact';
+export type AppPage = 'home' | 'planner' | 'routes' | 'metro' | 'contribute' | 'about' | 'data' | 'contact' | 'admin';
 
 export type ContributionKind = 'add_route' | 'correct_route' | 'add_stop';
 
@@ -358,5 +365,4 @@ export interface ContributionRecord {
 
 export interface VoteContributionResponse {
   contribution: ContributionRecord;
-  promotedLive: boolean;
 }

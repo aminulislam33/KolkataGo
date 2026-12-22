@@ -14,3 +14,10 @@ frontend/android/local.properties
 *.log
 .DS_Store
 Thumbs.db
+.env
+
+# Secrets
+.env
+.env.*
+*.env
+!.env.example

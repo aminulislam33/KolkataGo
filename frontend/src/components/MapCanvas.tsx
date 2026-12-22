@@ -10,7 +10,7 @@ import type {
   TransitReport,
   TransportMode,
 } from '../types/transit';
-import { ISSUE_META, MODE_META, NODE_TYPE_LABEL } from '../lib/format';
+import { escapeHtml, ISSUE_META, MODE_META, NODE_TYPE_LABEL } from '../lib/format';
 
 interface MapCanvasProps {
   network: NetworkResponse | null;
@@ -462,12 +462,4 @@ export function MapCanvas({
   }, [origin, gpsAccuracyMeters, destination]);
 
   return <div ref={containerRef} className="w-full h-full z-0" />;
-}
-
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
 }

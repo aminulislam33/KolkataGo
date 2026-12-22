@@ -14,3 +14,19 @@ services:
         value: /app/data/kolkata_network.json
       - key: DATABASE_PATH
         value: /app/data/transit.db
+      # Visitor IP as set by the proxy in front of Render services (used for rate limits and votes).
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip
+      # Required to approve community contributions. Copy the generated value from the dashboard.
+      - key: ADMIN_TOKEN
+        generateValue: true
+      # Database backup in an S3-compatible bucket. Without it, reports and contributions are
+      # lost whenever a free service restarts. See "Database Backups" in README.md.
+      - key: BACKUP_S3_ENDPOINT
+        sync: false
+      - key: BACKUP_S3_BUCKET
+        sync: false
+      - key: BACKUP_S3_ACCESS_KEY_ID
+        sync: false
+      - key: BACKUP_S3_SECRET_ACCESS_KEY
+        sync: false

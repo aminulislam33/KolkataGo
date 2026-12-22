@@ -96,3 +96,18 @@ export function timeRemaining(iso: string): string {
   const rem = min % 60;
   return rem === 0 ? `${hr}h left` : `${hr}h ${rem}m left`;
 }
+
+/** Leaflet renders tooltip strings as HTML, so user-supplied text must be escaped first. */
+export function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/** Returns the link only if it is http(s); blocks `javascript:` and similar schemes. */
+export function safeWebUrl(url: string): string | undefined {
+  return /^https?:\/\//i.test(url.trim()) ? url : undefined;
+}

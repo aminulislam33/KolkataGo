@@ -145,6 +145,14 @@ pub enum TrafficScenario {
 }
 
 impl TrafficScenario {
+    /// In declaration order, so `scenario as usize` is its position here.
+    pub const ALL: [Self; 4] = [
+        Self::Normal,
+        Self::OfficePeak,
+        Self::HeavyMonsoon,
+        Self::NightSparse,
+    ];
+
     pub fn as_str(self) -> &'static str {
         match self {
             TrafficScenario::Normal => "normal",
@@ -342,6 +350,9 @@ pub struct RouteRequest {
     /// Optional weekday (0=Sun..6=Sat). Defaults to current IST weekday.
     #[serde(default)]
     pub day_of_week: Option<u8>,
+    /// Traffic scenario to plan with. Defaults to the city-wide one.
+    #[serde(default)]
+    pub scenario: Option<TrafficScenario>,
 }
 
 fn default_objective() -> RouteObjective {
@@ -468,6 +479,22 @@ pub struct NetworkResponse {
     pub scenario: TrafficScenario,
     pub nodes: Vec<TransitNode>,
     pub edges: Vec<NetworkEdgeView>,
+}
+
+/// Current state of one edge that differs from its baseline.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LiveEdge {
+    pub status: EdgeStatus,
+    pub time_multiplier: f64,
+    pub report_count: usize,
+}
+
+#[derive(Debug, Serialize)]
+pub struct NetworkLiveResponse<'a> {
+    pub scenario: TrafficScenario,
+    /// Keyed by edge id; edges at their baseline are left out.
+    pub edges: std::collections::BTreeMap<&'a str, LiveEdge>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -657,5 +684,10 @@ pub struct VoteContributionRequest {
 #[serde(rename_all = "camelCase")]
 pub struct VoteContributionResponse {
     pub contribution: ContributionRecord,
-    pub promoted_live: bool,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct DecideContributionRequest {
+    /// "approve" or "reject"
+    pub decision: String,
 }

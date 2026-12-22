@@ -7,7 +7,9 @@ mod graph;
 mod handlers;
 mod models;
 mod network_cache;
+mod origins;
 mod routing;
+mod throttle;
 mod timetable;
 mod walk_router;
 
@@ -15,19 +17,24 @@ use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use axum::extract::DefaultBodyLimit;
 use axum::http::HeaderName;
 use axum::routing::{get, post};
 use axum::Router;
 use tokio::sync::{broadcast, Mutex, RwLock, Semaphore};
 use tower_http::compression::CompressionLayer;
-use tower_http::cors::{AllowHeaders, Any, CorsLayer};
 use tracing_subscriber::EnvFilter;
 
+use crate::contributions::PlaceLookup;
 use crate::db::Database;
 use crate::dynamic::OverlaySet;
 use crate::graph::TransitGraph;
 use crate::handlers::{AppState, LiveState, ENRICH_CONCURRENCY};
 use crate::network_cache::NetworkSnapshot;
+use crate::origins::AllowedOrigins;
+
+/// Largest request body. A route with 150 stops, the most allowed, is well below this.
+const MAX_BODY_BYTES: usize = 128 * 1024;
 
 #[tokio::main]
 async fn main() {
@@ -110,12 +117,16 @@ async fn main() {
         graph: RwLock::new(Arc::new(graph)),
         network: RwLock::new(Arc::new(network)),
         enrich_slots: Semaphore::new(ENRICH_CONCURRENCY),
+        route_slots: Arc::new(Semaphore::new(
+            std::thread::available_parallelism().map_or(1, |n| n.get().min(4)),
+        )),
+        places: PlaceLookup::new(),
         timetable,
         walk_router,
-        db,
+        db: Arc::new(db),
         live: RwLock::new(LiveState {
             scenario,
-            overlays,
+            overlays: Arc::new(overlays),
             active_reports_count,
         }),
         weather: RwLock::new(None),
@@ -207,11 +218,7 @@ async fn main() {
         });
     }
 
-    let cors = CorsLayer::new()
-        .allow_origin(Any)
-        .allow_methods(Any)
-        // Not `Any`: browsers exclude Authorization from the `*` wildcard.
-        .allow_headers(AllowHeaders::mirror_request());
+    let origins = AllowedOrigins::from_env();
 
     let app = Router::new()
         .route("/api/health", get(handlers::health))
@@ -253,7 +260,12 @@ async fn main() {
             post(handlers::decide_contribution_handler),
         )
         .route("/api/events", get(handlers::sse_events))
-        .layer(cors)
+        .layer(DefaultBodyLimit::max(MAX_BODY_BYTES))
+        .layer(axum::middleware::from_fn_with_state(
+            origins.clone(),
+            origins::refuse_foreign_writes,
+        ))
+        .layer(origins.cors())
         .layer(CompressionLayer::new())
         .with_state(Arc::clone(&state));
 

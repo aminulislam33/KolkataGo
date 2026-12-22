@@ -232,7 +232,7 @@ impl TransitGraph {
         scored.into_iter().take(limit).map(|(_, id)| id).collect()
     }
 
-    fn within_service_area(&self, lat: f64, lng: f64) -> bool {
+    pub fn within_service_area(&self, lat: f64, lng: f64) -> bool {
         let m = BOUNDS_MARGIN_DEG;
         (self.bounds.min_lat - m..=self.bounds.max_lat + m).contains(&lat)
             && (self.bounds.min_lng - m..=self.bounds.max_lng + m).contains(&lng)

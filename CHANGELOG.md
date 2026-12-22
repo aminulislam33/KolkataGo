@@ -5,6 +5,27 @@ This project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PA
 
 ---
 
+## [1.6.1] — 2026-12-22
+
+### Security
+- Only the app's own website and the Android app can call the API from a browser (`ALLOWED_ORIGINS`).
+- Visitors' positions are rounded to about 100 m before walking paths are requested from OSRM. Walks under 250 m from or to a visitor's position are drawn as a straight line instead.
+- Calls to OSRM and Nominatim are limited to about one per second per service for the whole server, and pause when a service pushes back.
+- Route requests outside the Kolkata area are refused, and request and list sizes are capped.
+- Database errors go to the server log instead of to visitors.
+- The Docker image runs as an unprivileged user.
+
+### Changed
+- **Android Build:** Bumped `versionCode` to `6` and `versionName` to `1.6.1`.
+- Database queries and route searches no longer hold up other requests.
+- Reports are deleted 7 days after they expire, and rejected contributions 90 days after submission.
+
+### Fixed
+- One failed walking lookup no longer discards the others.
+- Sample reports are added only to a brand-new database.
+
+---
+
 ## [1.6.0] — 2026-12-22
 
 ### Security

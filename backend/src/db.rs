@@ -1,7 +1,7 @@
 use std::path::Path;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
-use chrono::{Duration, Utc};
+use chrono::{DateTime, Duration, Utc};
 use rusqlite::{params, Connection, OptionalExtension};
 use uuid::Uuid;
 
@@ -35,6 +35,19 @@ pub enum ReportSubmitError {
     Db(String),
 }
 
+impl From<String> for ReportSubmitError {
+    fn from(err: String) -> Self {
+        Self::Db(err)
+    }
+}
+
+/// How long finished reports are kept.
+const REPORT_RETENTION_DAYS: i64 = 7;
+/// How long after submission a rejected contribution is kept.
+const REJECTED_RETENTION_DAYS: i64 = 90;
+/// Size of a contribution list response, in bytes of stored stops and sources.
+const MAX_LIST_BYTES: usize = 1_000_000;
+
 fn haversine_km(lat1: f64, lng1: f64, lat2: f64, lng2: f64) -> f64 {
     let r = 6371.0_f64;
     let d_lat = (lat2 - lat1).to_radians();
@@ -46,6 +59,22 @@ fn haversine_km(lat1: f64, lng1: f64, lat2: f64, lng2: f64) -> f64 {
 
 pub struct Database {
     conn: Mutex<Connection>,
+}
+
+/// Runs a query where it may wait for the disk or the connection without holding up
+/// other requests.
+pub async fn on_blocking_thread<T, E>(
+    db: &Arc<Database>,
+    query: impl FnOnce(&Database) -> Result<T, E> + Send + 'static,
+) -> Result<T, E>
+where
+    T: Send + 'static,
+    E: From<String> + Send + 'static,
+{
+    let db = Arc::clone(db);
+    tokio::task::spawn_blocking(move || query(&db))
+        .await
+        .unwrap_or_else(|err| Err(err.to_string().into()))
 }
 
 impl Database {
@@ -148,10 +177,12 @@ impl Database {
 
     fn seed_if_empty(&self) -> Result<(), String> {
         let conn = self.conn.lock().map_err(|_| "DB lock poisoned".to_string())?;
-        let count: i64 = conn
-            .query_row("SELECT COUNT(*) FROM reports", [], |row| row.get(0))
+        // Settings are written below on first start. The reports table can also be empty later,
+        // once old reports are deleted, and must not be given sample reports again.
+        let is_new: bool = conn
+            .query_row("SELECT NOT EXISTS (SELECT 1 FROM settings)", [], |row| row.get(0))
             .map_err(|e| e.to_string())?;
-        if count == 0 {
+        if is_new {
             let now = Utc::now();
             let exp_long = now + Duration::minutes(120);
             let exp_med = now + Duration::minutes(75);
@@ -410,6 +441,8 @@ impl Database {
                 "Too many reports submitted recently. Please wait a few minutes before submitting again.".to_string(),
             ));
         }
+
+        prune(&conn, now).map_err(ReportSubmitError::Db)?;
 
         // Check 4: Merge duplicate active report of the same issue type within 300 m.
         let mut duplicate_id: Option<(String, String, i64, i64, i64, i64)> = None;
@@ -696,6 +729,8 @@ impl Database {
             ));
         }
 
+        prune(&conn, now).map_err(ReportSubmitError::Db)?;
+
         let id = format!("ctb_{}", Uuid::new_v4().simple());
         let mode_str = match req.mode {
             TransportMode::Metro => "metro",
@@ -793,6 +828,15 @@ impl Database {
                 list.push(r.map_err(|e| e.to_string())?);
             }
         }
+        let mut bytes = 0;
+        let fits = list
+            .iter()
+            .take_while(|rec| {
+                bytes += stored_size(rec);
+                bytes <= MAX_LIST_BYTES
+            })
+            .count();
+        list.truncate(fits);
         Ok(list)
     }
 
@@ -904,9 +948,43 @@ impl Database {
     }
 }
 
+/// Deletes rows nobody needs any more. Runs as part of a submission rather than on a timer,
+/// so that an idle server never writes to the database on its own.
+fn prune(conn: &Connection, now: DateTime<Utc>) -> Result<(), String> {
+    let run = |sql: &str, days: i64| {
+        conn.execute(sql, params![(now - Duration::days(days)).to_rfc3339()])
+            .map_err(|e| e.to_string())
+    };
+    run("DELETE FROM reports WHERE expires_at < ?1", REPORT_RETENTION_DAYS)?;
+    run(
+        "DELETE FROM contributions WHERE status = 'rejected' AND created_at < ?1",
+        REJECTED_RETENTION_DAYS,
+    )?;
+    conn.execute_batch(
+        "DELETE FROM report_votes WHERE report_id NOT IN (SELECT id FROM reports);
+         DELETE FROM contribution_votes
+             WHERE contribution_id NOT IN (SELECT id FROM contributions);",
+    )
+    .map_err(|e| e.to_string())
+}
+
 fn total_changes(conn: &Connection) -> Result<i64, String> {
     conn.query_row("SELECT total_changes()", [], |row| row.get(0))
         .map_err(|e| e.to_string())
+}
+
+fn stored_size(rec: &ContributionRecord) -> usize {
+    let stops: usize = rec
+        .stops
+        .iter()
+        .map(|s| 150 + s.name.len() + s.zone.len() + s.id.as_ref().map_or(0, String::len))
+        .sum();
+    let sources: usize = rec
+        .sources
+        .iter()
+        .map(|s| 50 + s.title.len() + s.url.len() + s.snippet.len())
+        .sum();
+    500 + stops + sources
 }
 
 const CONTRIBUTION_COLUMNS: &str = "id, kind, mode, route_id, route_code, route_name, corridor, zone, ac, bidirectional, stops_json, sources_json, notes, status, approvals, rejections, confirm_threshold, created_at, approved_at";
@@ -982,6 +1060,46 @@ mod tests {
         let list = db.list_approved_contributions().unwrap();
         assert_eq!(list.len(), 150);
         assert_eq!((list[0].id.as_str(), list[149].id.as_str()), ("c149", "c0"));
+    }
+
+    #[test]
+    fn old_rows_are_pruned_and_samples_do_not_come_back() {
+        let path = std::env::temp_dir().join(format!("test-{}.db", Uuid::new_v4().simple()));
+        let count = |db: &Database, table: &str| -> i64 {
+            let conn = db.conn.lock().unwrap();
+            conn.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |r| r.get(0))
+                .unwrap()
+        };
+        let db = Database::open(&path).unwrap();
+        assert_eq!(count(&db, "reports"), 2);
+        db.conn
+            .lock()
+            .unwrap()
+            .execute_batch(
+                "INSERT INTO report_votes SELECT id, 'v', 'upvote', '' FROM reports;
+                 INSERT INTO contributions (id, kind, mode, route_code, route_name, corridor, zone, stops_json, sources_json, status, created_at)
+                 VALUES ('old', 'add_stop', 'bus', '', '', '', '', '[]', '[]', 'rejected', '2020-01-01T00:00:00+00:00'),
+                        ('kept', 'add_stop', 'bus', '', '', '', '', '[]', '[]', 'approved', '2020-01-01T00:00:00+00:00');
+                 INSERT INTO contribution_votes VALUES ('old', 'v', 'reject', ''), ('kept', 'v', 'approve', '');",
+            )
+            .unwrap();
+        let prune_at = |days| prune(&db.conn.lock().unwrap(), Utc::now() + Duration::days(days));
+
+        prune_at(6).unwrap();
+        assert_eq!((count(&db, "reports"), count(&db, "report_votes")), (2, 2));
+        prune_at(8).unwrap();
+        assert_eq!((count(&db, "reports"), count(&db, "report_votes")), (0, 0));
+        assert!(db.get_contribution("old").unwrap().is_none());
+        assert!(db.get_contribution("kept").unwrap().is_some());
+        assert_eq!(count(&db, "contribution_votes"), 1);
+
+        drop(db);
+        let reopened = Database::open(&path).unwrap();
+        assert_eq!(count(&reopened, "reports"), 0);
+        drop(reopened);
+        for ext in ["db", "db-wal", "db-shm"] {
+            let _ = std::fs::remove_file(path.with_extension(ext));
+        }
     }
 
     #[test]

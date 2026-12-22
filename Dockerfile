@@ -26,7 +26,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-RUN mkdir -p /app/data
+# The server runs unprivileged and may only write to its data directory.
+RUN useradd --system --no-create-home --shell /usr/sbin/nologin app \
+    && mkdir -p /app/data \
+    && chown app:app /app/data
 
 COPY --from=builder /src/backend/target/release/kolkata-transit-backend /app/kolkata-transit-backend
 COPY data/kolkata_network.json /app/data/kolkata_network.json
@@ -37,6 +40,8 @@ ENV PORT=8080
 ENV NETWORK_PATH=/app/data/kolkata_network.json
 ENV TIMETABLE_PATH=/app/data/suburban_timetable.json
 ENV DATABASE_PATH=/app/data/transit.db
+
+USER app
 
 EXPOSE 8080
 

@@ -213,25 +213,72 @@ export function buildRouteCatalog(network: NetworkResponse | null): CatalogRoute
   return catalog;
 }
 
+const MAX_CO_LOCATED_KM = 0.5;
+
+/**
+ * Builds a 1-hop map of co-located stops connected by short walking transfer edges
+ * (e.g. Rabindra Sadan Metro <-> Exide More, Howrah Junction <-> Howrah Bus Terminus).
+ */
+export function buildCoLocatedNodeMap(network: NetworkResponse | null): Map<string, Set<string>> {
+  const map = new Map<string, Set<string>>();
+  if (!network) return map;
+  for (const e of network.edges) {
+    if (e.mode !== 'walk' && e.routeId !== 'walk_transfer') continue;
+    if (e.distanceKm > MAX_CO_LOCATED_KM) continue;
+    if (!map.has(e.from)) map.set(e.from, new Set());
+    if (!map.has(e.to)) map.set(e.to, new Set());
+    map.get(e.from)!.add(e.to);
+    map.get(e.to)!.add(e.from);
+  }
+  return map;
+}
+
+/**
+ * Resolves a stop query to the matching node IDs plus their directly co-located interchange IDs.
+ * Only expands on name/alias matches so broad zone queries don't spill across neighboring zones.
+ */
+export function resolveMatchingNodeIds(
+  network: NetworkResponse | null,
+  query: string,
+  coLocatedMap: Map<string, Set<string>>
+): Set<string> {
+  const ids = new Set<string>();
+  const q = query.trim().toLowerCase();
+  if (!network || !q) return ids;
+  for (const n of network.nodes) {
+    const hits =
+      n.name.toLowerCase().includes(q) || n.aliases.some((a) => a.toLowerCase().includes(q));
+    if (!hits) continue;
+    ids.add(n.id);
+    const neighbors = coLocatedMap.get(n.id);
+    if (neighbors) {
+      for (const id of neighbors) ids.add(id);
+    }
+  }
+  return ids;
+}
+
 export function findStopMatchIndices(
   route: CatalogRoute,
   fromQuery: string,
-  toQuery: string
+  toQuery: string,
+  expandedIds?: { fromIds: Set<string>; toIds: Set<string> }
 ): { fromIdx: number; toIdx: number; valid: boolean } {
   const fq = fromQuery.trim().toLowerCase();
   const tq = toQuery.trim().toLowerCase();
   if (!fq && !tq) return { fromIdx: -1, toIdx: -1, valid: true };
 
-  const matchNode = (n: TransitNode, q: string) =>
+  const matchNode = (n: TransitNode, q: string, extraIds?: Set<string>) =>
+    (extraIds !== undefined && extraIds.has(n.id)) ||
     n.name.toLowerCase().includes(q) ||
     n.zone.toLowerCase().includes(q) ||
     n.aliases.some((a) => a.toLowerCase().includes(q));
 
   const fromMatches = fq
-    ? route.stops.map((s, i) => (matchNode(s, fq) ? i : -1)).filter((i) => i >= 0)
+    ? route.stops.map((s, i) => (matchNode(s, fq, expandedIds?.fromIds) ? i : -1)).filter((i) => i >= 0)
     : [];
   const toMatches = tq
-    ? route.stops.map((s, i) => (matchNode(s, tq) ? i : -1)).filter((i) => i >= 0)
+    ? route.stops.map((s, i) => (matchNode(s, tq, expandedIds?.toIds) ? i : -1)).filter((i) => i >= 0)
     : [];
 
   if (fq && !tq) {

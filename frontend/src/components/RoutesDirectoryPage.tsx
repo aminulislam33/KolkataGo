@@ -4,9 +4,11 @@ import { ArrowRight, ArrowUpDown, Search, X } from 'lucide-react';
 import { DirectorySkeleton, WakingNotice } from './Loading';
 import type { NetworkResponse, PlacePoint, TransitNode, TransportMode } from '../types/transit';
 import {
+  buildCoLocatedNodeMap,
   buildRouteCatalog,
   findStopMatchIndices,
   getMetroInterchanges,
+  resolveMatchingNodeIds,
   scoreRouteSearch,
   type CatalogRoute,
 } from '../lib/routeCatalog';
@@ -68,6 +70,14 @@ export function RoutesDirectoryPage({
   }, [initialMode]);
 
   const catalog = useMemo(() => buildRouteCatalog(network), [network]);
+  const coLocatedMap = useMemo(() => buildCoLocatedNodeMap(network), [network]);
+  const endpointNodeIds = useMemo(
+    () => ({
+      fromIds: resolveMatchingNodeIds(network, fromQuery, coLocatedMap),
+      toIds: resolveMatchingNodeIds(network, toQuery, coLocatedMap),
+    }),
+    [network, fromQuery, toQuery, coLocatedMap]
+  );
 
   const metroLines = useMemo(() => {
     return catalog
@@ -114,7 +124,7 @@ export function RoutesDirectoryPage({
         const s = scoreRouteSearch(r, query);
         if (s > 0) out.push({ route: r, score: s, fromIdx: -1, toIdx: -1 });
       } else {
-        const match = findStopMatchIndices(r, fromQuery, toQuery);
+        const match = findStopMatchIndices(r, fromQuery, toQuery, endpointNodeIds);
         if (match.valid) {
           const segLen =
             match.fromIdx >= 0 && match.toIdx >= 0 ? Math.abs(match.toIdx - match.fromIdx) : 99;
@@ -134,7 +144,7 @@ export function RoutesDirectoryPage({
     }
 
     return out;
-  }, [catalog, activeMode, searchTab, query, fromQuery, toQuery, acOnly, disruptedOnly]);
+  }, [catalog, activeMode, searchTab, query, fromQuery, toQuery, endpointNodeIds, acOnly, disruptedOnly]);
 
   // Keep a valid selected route whenever filters change.
   const activeEntry = useMemo(() => {

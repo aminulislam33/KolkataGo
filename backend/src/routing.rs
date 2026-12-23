@@ -1,5 +1,5 @@
 use std::cmp::Ordering;
-use std::collections::{BinaryHeap, HashMap, HashSet};
+use std::collections::{BinaryHeap, HashMap, HashSet, VecDeque};
 
 use uuid::Uuid;
 
@@ -158,31 +158,73 @@ pub fn compute_routes(
         }
     }
 
-    // Generate 1–2 genuinely distinct alternative routes (e.g., Bus vs Metro) using strong corridor penalties.
-    if candidates.len() < 4 && !used_penalties.is_empty() {
-        for alt_obj in [RouteObjective::Fastest, RouteObjective::Cheapest, RouteObjective::Comfort] {
-            if candidates.len() >= 4 {
-                break;
+    // Include every direct (0-transfer) transit route connecting origin and destination stops.
+    for built in find_direct_routes(
+        graph,
+        overlays,
+        timetable,
+        depart_min,
+        day_of_week,
+        req,
+        &origin_cands,
+        &dest_map,
+        &avoided,
+    ) {
+        if !is_duplicate(&candidates, &built) {
+            for &ei in &built.edge_signature {
+                used_penalties.insert(ei);
             }
-            if let Some(built) = run_astar(
-                graph,
-                overlays,
-                timetable,
-                depart_min,
-                day_of_week,
-                req,
-                &origin_cands,
-                &dest_map,
-                &avoided,
-                alt_obj,
-                Some(&used_penalties),
-            ) {
-                if !is_duplicate(&candidates, &built) {
-                    for &ei in &built.edge_signature {
-                        used_penalties.insert(ei);
+            candidates.push(built);
+        }
+    }
+
+    // Generate genuinely distinct alternative transfer routes using iterative corridor penalties
+    // until no new competitive unique route is uncovered (no artificial low result cap).
+    let best_time = candidates
+        .iter()
+        .map(|c| c.option.total_time_min)
+        .fold(f64::INFINITY, f64::min);
+    let max_alt_time = if best_time.is_finite() {
+        (best_time * 2.5).max(best_time + 30.0)
+    } else {
+        f64::INFINITY
+    };
+
+    if !used_penalties.is_empty() {
+        for _round in 0..8 {
+            let mut added_in_round = false;
+            for alt_obj in [
+                RouteObjective::Fastest,
+                RouteObjective::Cheapest,
+                RouteObjective::Comfort,
+                RouteObjective::Shortest,
+            ] {
+                if let Some(built) = run_astar(
+                    graph,
+                    overlays,
+                    timetable,
+                    depart_min,
+                    day_of_week,
+                    req,
+                    &origin_cands,
+                    &dest_map,
+                    &avoided,
+                    alt_obj,
+                    Some(&used_penalties),
+                ) {
+                    if !is_duplicate(&candidates, &built)
+                        && built.option.total_time_min <= max_alt_time
+                    {
+                        for &ei in &built.edge_signature {
+                            used_penalties.insert(ei);
+                        }
+                        candidates.push(built);
+                        added_in_round = true;
                     }
-                    candidates.push(built);
                 }
+            }
+            if !added_in_round {
+                break;
             }
         }
     }
@@ -320,6 +362,213 @@ fn is_duplicate(existing: &[BuiltPath], candidate: &BuiltPath) -> bool {
         }
     }
     false
+}
+
+#[allow(clippy::too_many_arguments)]
+fn find_direct_routes(
+    graph: &TransitGraph,
+    overlays: &[EdgeOverlay],
+    timetable: &SuburbanTimetable,
+    depart_min: u16,
+    day_of_week: u8,
+    req: &RouteRequest,
+    origin_cands: &[crate::graph::NearbyCandidate],
+    dest_map: &HashMap<usize, (f64, f64)>,
+    avoided: &HashSet<TransportMode>,
+) -> Vec<BuiltPath> {
+    let mut candidate_routes: Vec<u16> = Vec::new();
+    let mut seen_routes: HashSet<u16> = HashSet::new();
+
+    for cand in origin_cands {
+        for &edge_idx in &graph.adj[cand.node_idx] {
+            let edge = &graph.edges[edge_idx];
+            if edge.data.mode == TransportMode::Walk || avoided.contains(&edge.data.mode) {
+                continue;
+            }
+            if overlays[edge_idx].status == EdgeStatus::Suspended {
+                continue;
+            }
+            if seen_routes.insert(edge.route_idx) {
+                candidate_routes.push(edge.route_idx);
+            }
+        }
+    }
+
+    let mut results: Vec<BuiltPath> = Vec::new();
+
+    for route_idx in candidate_routes {
+        let mut best_elapsed: HashMap<SearchState, f64> = HashMap::new();
+        let mut prev: HashMap<SearchState, PrevStep> = HashMap::new();
+        let mut queue: VecDeque<SearchState> = VecDeque::new();
+
+        for cand in origin_cands {
+            let start_state = SearchState {
+                node_idx: cand.node_idx,
+                mode: TransportMode::Walk.as_u8(),
+                route_idx: 0,
+            };
+            best_elapsed.insert(start_state, cand.walk_time_min);
+            prev.insert(
+                start_state,
+                PrevStep {
+                    prev_state: Some(ORIGIN_STATE),
+                    edge_idx: None,
+                    access_walk_km: cand.distance_km,
+                    access_walk_min: cand.walk_time_min,
+                    wait_min: 0.0,
+                    live_time_min: cand.walk_time_min,
+                    fare_inr: 0.0,
+                    elapsed_min: cand.walk_time_min,
+                    train_idx: None,
+                    train_dep_min: None,
+                    train_arr_min: None,
+                },
+            );
+            queue.push_back(start_state);
+        }
+
+        let mut best_goal: Option<(f64, SearchState, f64, f64)> = None;
+
+        while let Some(state) = queue.pop_front() {
+            let cur_elapsed = match best_elapsed.get(&state) {
+                Some(&v) => v,
+                None => continue,
+            };
+            let cur_step = prev.get(&state).cloned();
+
+            for &edge_idx in &graph.adj[state.node_idx] {
+                let edge = &graph.edges[edge_idx];
+                if edge.route_idx != route_idx {
+                    continue;
+                }
+                let mode = edge.data.mode;
+                if mode == TransportMode::Walk || avoided.contains(&mode) {
+                    continue;
+                }
+                let ov = &overlays[edge_idx];
+                if ov.status == EdgeStatus::Suspended {
+                    continue;
+                }
+
+                let continuing_route = state.route_idx == route_idx;
+                let abs_min = depart_min as u32 + cur_elapsed.round().max(0.0) as u32;
+                let cur_clock_min = (abs_min % 1440) as u16;
+                let cur_day = (day_of_week + (abs_min / 1440) as u8) % 7;
+
+                if mode == TransportMode::Metro
+                    && !continuing_route
+                    && !metro_is_open(&edge.data.route_id, cur_clock_min, cur_day == 0)
+                {
+                    continue;
+                }
+
+                let mut live_time = (edge.data.base_time_min * ov.time_multiplier).max(0.5);
+                let mut train_idx_out: Option<usize> = None;
+                let mut train_dep_out: Option<u16> = None;
+                let mut train_arr_out: Option<u16> = None;
+
+                let wait_min = if continuing_route {
+                    if mode == TransportMode::Rail {
+                        if let Some(ref ps) = cur_step {
+                            train_idx_out = ps.train_idx;
+                            train_dep_out = ps.train_dep_min;
+                            train_arr_out = Some((cur_clock_min + live_time.round().max(1.0) as u16) % 1440);
+                        }
+                    }
+                    0.0
+                } else if mode == TransportMode::Rail && timetable.loaded {
+                    let from_id = &graph.nodes[edge.from].id;
+                    let to_id = &graph.nodes[edge.to].id;
+                    let Some(dep) = timetable.next_segment_departure(
+                        from_id,
+                        to_id,
+                        cur_clock_min,
+                        cur_day,
+                        75,
+                    ) else {
+                        continue;
+                    };
+                    train_idx_out = Some(dep.train_idx);
+                    train_dep_out = Some(dep.dep_min);
+                    train_arr_out = Some(dep.arr_min);
+                    live_time = (dep.ride_min * ov.time_multiplier).max(1.0);
+                    dep.wait_min
+                } else {
+                    (edge.data.frequency_min * 0.45 * ov.wait_multiplier).min(12.0)
+                };
+
+                let edge_fare = if continuing_route {
+                    edge.data.fare_inr
+                } else {
+                    edge.data.boarding_fare_inr + edge.data.fare_inr
+                };
+
+                let next_elapsed = cur_elapsed + wait_min + live_time;
+                let next_state = SearchState {
+                    node_idx: edge.to,
+                    mode: mode.as_u8(),
+                    route_idx,
+                };
+
+                let is_better = best_elapsed
+                    .get(&next_state)
+                    .map(|&old| next_elapsed + 1e-6 < old)
+                    .unwrap_or(true);
+                if !is_better {
+                    continue;
+                }
+
+                best_elapsed.insert(next_state, next_elapsed);
+                prev.insert(
+                    next_state,
+                    PrevStep {
+                        prev_state: Some(state),
+                        edge_idx: Some(edge_idx),
+                        access_walk_km: 0.0,
+                        access_walk_min: 0.0,
+                        wait_min,
+                        live_time_min: live_time,
+                        fare_inr: edge_fare,
+                        elapsed_min: next_elapsed,
+                        train_idx: train_idx_out,
+                        train_dep_min: train_dep_out,
+                        train_arr_min: train_arr_out,
+                    },
+                );
+
+                if let Some(&(egress_km, egress_min)) = dest_map.get(&edge.to) {
+                    let total_time = next_elapsed + egress_min;
+                    let replace = best_goal
+                        .as_ref()
+                        .map(|g| total_time < g.0)
+                        .unwrap_or(true);
+                    if replace {
+                        best_goal = Some((total_time, next_state, egress_km, egress_min));
+                    }
+                } else {
+                    queue.push_back(next_state);
+                }
+            }
+        }
+
+        if let Some((_, end_state, egress_km, egress_min)) = best_goal {
+            if let Some(built) = reconstruct_path(
+                graph,
+                overlays,
+                timetable,
+                req,
+                &prev,
+                end_state,
+                egress_km,
+                egress_min,
+                req.preferred_objective,
+            ) {
+                results.push(built);
+            }
+        }
+    }
+
+    results
 }
 
 #[allow(clippy::too_many_arguments)]

@@ -12650,7 +12650,7 @@
     },
     {
       "routeId": "minibus_rt6_ret",
-      "routeName": "Mini Bus RT-6 Return (Esplanade → Strand Rd → Mandirtala → Botanical Garden)",
+      "routeName": "Mini Bus RT-6 Return (Esplanade → Strand Rd → Botanical Garden)",
       "mode": "bus",
       "corridor": "Esplanade–Botanical Garden",
       "lineColor": "#ea580c",
@@ -12666,7 +12666,6 @@
         "b_barabazar",
         "b_howrah",
         "b_foreshore_rd",
-        "b_mandirtala",
         "b_shibpur_bazar",
         "b_kazipara",
         "b_bataitala",

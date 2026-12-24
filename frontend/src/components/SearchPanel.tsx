@@ -88,12 +88,12 @@ const OBJECTIVES: { id: RouteObjective; label: string }[] = [
 ];
 
 const QUICK_DESTS: PlacePoint[] = [
-  { name: 'Salt Lake Sector V Metro', lat: 22.5792, lng: 88.4319, source: 'node', nodeId: 'm_green_sectorv' },
-  { name: 'Howrah Metro', lat: 22.5844, lng: 88.3426, source: 'node', nodeId: 'm_green_howrah' },
-  { name: 'Jai Hind (Airport) Metro', lat: 22.6524, lng: 88.4426, source: 'node', nodeId: 'm_yellow_airport' },
+  { name: 'Salt Lake Sector V Metro', lat: 22.580943, lng: 88.429087, source: 'node', nodeId: 'm_green_sectorv' },
+  { name: 'Howrah Metro', lat: 22.583048, lng: 88.340728, source: 'node', nodeId: 'm_green_howrah' },
+  { name: 'Jai Hind (Airport) Metro', lat: 22.647306, lng: 88.437303, source: 'node', nodeId: 'm_yellow_airport' },
   { name: 'Gariahat Crossing', lat: 22.5194, lng: 88.3652, source: 'node', nodeId: 'b_gariahat' },
   { name: 'Jadavpur 8B Bus Stand', lat: 22.4952, lng: 88.3712, source: 'node', nodeId: 'b_jadavpur8b' },
-  { name: 'Park Street Metro', lat: 22.5553, lng: 88.3502, source: 'node', nodeId: 'm_blue_parkstreet' },
+  { name: 'Park Street Metro', lat: 22.555159, lng: 88.350117, source: 'node', nodeId: 'm_blue_parkstreet' },
 ];
 
 export function SearchPanel({
@@ -459,13 +459,30 @@ export function SearchPanel({
     }
   }, [pickMode]);
 
-  // Open mobile sheet to split view when routes load so the map polyline stays visible above the cards.
+  // Close autocomplete cleanly when tapping/clicking anywhere outside the sheet or inputs.
+  useEffect(() => {
+    if (!activeField) return;
+    const onOutside = (e: PointerEvent) => {
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      if (autocompleteRef.current?.contains(target)) return;
+      if (target.closest('input')) return;
+      setActiveField(null);
+    };
+    document.addEventListener('pointerdown', onOutside);
+    return () => document.removeEventListener('pointerdown', onOutside);
+  }, [activeField]);
+
+  // Open mobile sheet from peek to split view when routes load; leave 'full' open if user expanded it.
   useEffect(() => {
     if (loadingRoutes || routes.length > 0) {
-      setSheetHeightPx(null);
-      setSheetState((cur) => (cur === 'peek' ? 'half' : cur === 'full' ? 'half' : cur));
-      if (onSheetLayoutChange && isMobile) onSheetLayoutChange(0.54, false);
-    } else if (isMobile && sheetState === 'half' && sheetHeightPx === null) {
+      if (sheetStateRef.current === 'peek') {
+        lastHeightRef.current = null;
+        setSheetHeightPx(null);
+        setSheetState('half');
+        if (onSheetLayoutChange && isMobile) onSheetLayoutChange(0.54, false);
+      }
+    } else if (isMobile && sheetStateRef.current === 'half' && sheetHeightPx === null) {
       onSheetLayoutChange?.(0.44, false);
     }
   }, [loadingRoutes, routes.length, isMobile]);
@@ -908,7 +925,10 @@ export function SearchPanel({
           </div>
 
           <button
-            onClick={onSwap}
+            onClick={() => {
+              setActiveField(null);
+              onSwap();
+            }}
             title="Swap origin and destination"
             className="shrink-0 p-2 rounded-xl border border-slate-200 bg-white text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition"
           >
@@ -1179,6 +1199,7 @@ export function SearchPanel({
       <div className={`flex-1 overflow-hidden flex flex-col ${sheetExpanded ? '' : 'hidden md:flex'}`}>
         {viewMode === 'detail' && selectedRoute ? (
           <ItineraryDrawer
+            key={`${selectedRoute.id}_${departAt ?? lastDepartInfo?.departAtIst ?? ''}_${dayOfWeek ?? lastDepartInfo?.dayOfWeek ?? ''}`}
             route={selectedRoute}
             departAtIst={departAt ?? lastDepartInfo?.departAtIst}
             dayOfWeek={dayOfWeek ?? lastDepartInfo?.dayOfWeek}
@@ -1471,7 +1492,7 @@ export function SearchPanel({
                         onSelectRoute(opt.id);
                         setViewMode('detail');
                       }}
-                      className={`w-full text-left rounded-xl border p-3.5 transition-all space-y-2 ${
+                      className={`w-full text-left rounded-xl border p-3.5 transition-colors space-y-2 [content-visibility:auto] [contain-intrinsic-size:auto_112px] ${
                         selected
                           ? 'bg-blue-50/45 border-blue-500 ring-1 ring-blue-500/20 shadow-card'
                           : 'bg-white border-slate-200 hover:border-slate-300 hover:shadow-card'

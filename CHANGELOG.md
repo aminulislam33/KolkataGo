@@ -5,6 +5,20 @@ This project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PA
 
 ---
 
+## [1.10.3] — 2026-12-24
+
+### Changed
+- **Map performance:** Switched Leaflet to `preferCanvas: true` in `MapCanvas`, marked background polylines non-interactive, and replaced full network/incident layer teardowns on unrelated UI state changes with ref-backed callbacks and fast in-place opacity restyling.
+- **Route cards:** Added `content-visibility: auto` on route cards for smoother scrolling and painting on long result lists.
+- **Cleaner GET requests:** Only send `Content-Type: application/json` when a request includes a body, avoiding unnecessary CORS preflight requests on `GET` calls.
+
+### Fixed
+- **Planner responsiveness & race conditions:** Added `AbortController` and request-ID guards to `computeRoutes`, cleared stale `routeError`/`snappedInfo` when clearing destination, preserved `selectedRouteId` across live refreshes via leg-signature matching, prevented auto-GPS from overwriting user-chosen origins (and expanded GPS bounds to the full network), and made `showToast` cancel its previous timeout.
+- **Search panel & itinerary UX:** Closed autocomplete on outside clicks, synced input text on Swap even when focused, stopped collapsing the mobile sheet from Full to Half during route refreshes, keyed `ItineraryDrawer` by route + departure time/day to prevent stale train schedules, and aligned `DEFAULT_ORIGIN` and `QUICK_DESTS` coordinates with actual network nodes.
+- **Android Build:** Bumped `versionCode` to `14` and `versionName` to `1.10.3`.
+
+---
+
 ## [1.10.2] — 2026-12-24
 
 ### Fixed

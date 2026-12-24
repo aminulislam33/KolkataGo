@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { Activity, AlertTriangle, Layers, LocateFixed, MapPin, X } from 'lucide-react';
 import type { TransportMode } from '../types/transit';
 import { MODE_META } from '../lib/format';
@@ -87,6 +88,9 @@ export default function PlannerView() {
   const activeScenarioLabel = conditions?.scenarioLabel ?? 'Live Traffic';
   const activeReportsCount = conditions?.activeReports.length ?? 0;
 
+  const handleReportClick = useCallback(() => setConditionsOpen(true), [setConditionsOpen]);
+  const handleUseGps = useCallback(() => requestGps(false), [requestGps]);
+
   return (
     <div className="relative w-full h-[100dvh] overflow-hidden bg-slate-100">
       <MapCanvas
@@ -106,7 +110,7 @@ export default function PlannerView() {
         pickMode={pickMode}
         onMapPick={handleMapPick}
         onNodeClick={handleNodeClick}
-        onReportClick={() => setConditionsOpen(true)}
+        onReportClick={handleReportClick}
       />
 
       <SearchPanel
@@ -128,7 +132,7 @@ export default function PlannerView() {
         loadingRoutes={loadingRoutes}
         routeError={routeError}
         pickMode={pickMode}
-        onUseGps={requestGps}
+        onUseGps={handleUseGps}
         onSetOrigin={setOrigin}
         onSetDestination={setDestination}
         onSelectTrip={(orig, dest) => {

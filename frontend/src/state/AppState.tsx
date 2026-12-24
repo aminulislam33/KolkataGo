@@ -36,11 +36,18 @@ import { addRecentTrip } from '../lib/storage';
 
 const DEFAULT_ORIGIN: PlacePoint = {
   name: 'Esplanade Metro',
-  lat: 22.5653,
-  lng: 88.3518,
+  lat: 22.563614,
+  lng: 88.35121,
   source: 'node',
   nodeId: 'm_blue_esplanade',
 };
+
+function routeLegSignature(opt: RouteOption): string {
+  return opt.legs
+    .filter((l) => l.mode !== 'walk')
+    .map((l) => `${l.mode}:${l.routeId}`)
+    .join('|');
+}
 
 /** Lives above the pages, so a planned trip and the loaded network survive moving between them. */
 function useAppStateValue() {
@@ -99,6 +106,13 @@ function useAppStateValue() {
   const [pickedReportCoords, setPickedReportCoords] = useState<LatLng | null>(null);
   const [pickMode, setPickMode] = useState<'origin' | 'destination' | 'report' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const routeAbortRef = useRef<AbortController | null>(null);
+  const routeReqIdRef = useRef(0);
+  const originRef = useRef<PlacePoint | null>(origin);
+  const routesRef = useRef<RouteOption[]>(routes);
+  originRef.current = origin;
+  routesRef.current = routes;
 
   const navigate = useCallback((next: AppPage) => router.push(pathFor(next)), [router]);
 
@@ -129,8 +143,12 @@ function useAppStateValue() {
   }, []);
 
   const showToast = useCallback((msg: string) => {
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
     setToast(msg);
-    window.setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 3200);
+    toastTimerRef.current = window.setTimeout(() => {
+      toastTimerRef.current = null;
+      setToast(null);
+    }, 3200);
   }, []);
 
   const refreshNetwork = useCallback(async () => {
@@ -187,7 +205,7 @@ function useAppStateValue() {
   }, [refreshNetwork, refreshData]);
 
   // Request live GPS only when user enters the planner.
-  const requestGps = useCallback(() => {
+  const requestGps = useCallback((isAuto = false) => {
     if (!navigator.geolocation) {
       setGpsStatus('fallback');
       return;
@@ -197,17 +215,20 @@ function useAppStateValue() {
       (pos) => {
         const { latitude, longitude, accuracy } = pos.coords;
         const inKolkata =
-          latitude >= 22.3 && latitude <= 22.8 && longitude >= 88.15 && longitude <= 88.6;
+          latitude >= 22.25 && latitude <= 23.07 && longitude >= 87.94 && longitude <= 88.86;
         if (inKolkata) {
-          setOrigin({
-            name: 'Your live location',
-            lat: latitude,
-            lng: longitude,
-            source: 'gps',
-          });
+          // Never overwrite a start stop the user already chose (e.g. from "Plan This Trip").
+          if (!isAuto || originRef.current === DEFAULT_ORIGIN) {
+            setOrigin({
+              name: 'Your live location',
+              lat: latitude,
+              lng: longitude,
+              source: 'gps',
+            });
+            setRecenterSignal((n) => n + 1);
+          }
           setGpsAccuracyMeters(Number.isFinite(accuracy) ? accuracy : null);
           setGpsStatus('ready');
-          setRecenterSignal((n) => n + 1);
         } else {
           setGpsAccuracyMeters(null);
           setGpsStatus('fallback');
@@ -223,33 +244,46 @@ function useAppStateValue() {
 
   useEffect(() => {
     if (page === 'planner' && gpsStatus === 'locating') {
-      requestGps();
+      requestGps(true);
     }
   }, [page, gpsStatus, requestGps]);
 
   const activeScenario = conditions?.scenario;
   const compute = useCallback(async () => {
+    routeAbortRef.current?.abort();
+    const reqId = ++routeReqIdRef.current;
+
     if (!origin || !destination) {
       setRoutes([]);
       setSelectedRouteId(null);
+      setSnappedInfo(null);
+      setRouteError(null);
+      setLoadingRoutes(false);
       return;
     }
+    const ctrl = new AbortController();
+    routeAbortRef.current = ctrl;
     setLoadingRoutes(true);
     setRouteError(null);
     try {
-      const res = await api.computeRoutes({
-        origin: { lat: origin.lat, lng: origin.lng },
-        destination: { lat: destination.lat, lng: destination.lng },
-        originName: origin.name,
-        destinationName: destination.name,
-        preferredObjective: objective,
-        avoidModes: [],
-        luggage,
-        preferAc,
-        ...(departAt ? { departAt } : {}),
-        ...(dayOfWeek !== null ? { dayOfWeek } : {}),
-        ...(activeScenario ? { scenario: activeScenario } : {}),
-      });
+      const res = await api.computeRoutes(
+        {
+          origin: { lat: origin.lat, lng: origin.lng },
+          destination: { lat: destination.lat, lng: destination.lng },
+          originName: origin.name,
+          destinationName: destination.name,
+          preferredObjective: objective,
+          avoidModes: [],
+          luggage,
+          preferAc,
+          ...(departAt ? { departAt } : {}),
+          ...(dayOfWeek !== null ? { dayOfWeek } : {}),
+          ...(activeScenario ? { scenario: activeScenario } : {}),
+        },
+        ctrl.signal
+      );
+      if (ctrl.signal.aborted || routeReqIdRef.current !== reqId) return;
+      const prevRoutes = routesRef.current;
       setRoutes(res.routes);
       setHighlightedLegIndex(null);
       if (res.routes.length > 0) {
@@ -263,17 +297,28 @@ function useAppStateValue() {
         origin: res.originSnappedCount,
         destination: res.destinationSnappedCount,
       });
-      setSelectedRouteId((prev) =>
-        prev && res.routes.some((r) => r.id === prev) ? prev : res.routes[0]?.id ?? null
-      );
+      setSelectedRouteId((prev) => {
+        if (prev && res.routes.some((r) => r.id === prev)) return prev;
+        // Backend generates a fresh UUID per request; preserve selection by matching legs on refresh.
+        if (prev) {
+          const prevOpt = prevRoutes.find((r) => r.id === prev);
+          if (prevOpt) {
+            const sig = routeLegSignature(prevOpt);
+            const matched = res.routes.find((r) => routeLegSignature(r) === sig);
+            if (matched) return matched.id;
+          }
+        }
+        return res.routes[0]?.id ?? null;
+      });
     } catch (err) {
+      if (ctrl.signal.aborted || routeReqIdRef.current !== reqId) return;
       setRouteError(
         err instanceof Error
           ? err.message
           : 'Unable to reach the routing backend. Make sure the Rust server is running.'
       );
     } finally {
-      setLoadingRoutes(false);
+      if (routeReqIdRef.current === reqId) setLoadingRoutes(false);
     }
   }, [origin, destination, objective, luggage, preferAc, departAt, dayOfWeek, activeScenario]);
 
@@ -284,9 +329,10 @@ function useAppStateValue() {
     conditions?.activeReports.length,
     conditions?.congestedEdgesCount,
     conditions?.suspendedEdgesCount,
+    conditions?.divertedEdgesCount,
   ]);
 
-  function handleMapPick(pt: LatLng) {
+  const handleMapPick = useCallback((pt: LatLng) => {
     if (pickMode === 'origin') {
       setOrigin({
         name: `Pinned start (${pt.lat.toFixed(3)}, ${pt.lng.toFixed(3)})`,
@@ -305,9 +351,9 @@ function useAppStateValue() {
       setPickedReportCoords(pt);
     }
     setPickMode(null);
-  }
+  }, [pickMode]);
 
-  function handleNodeClick(node: TransitNode) {
+  const handleNodeClick = useCallback((node: TransitNode) => {
     setDestination({
       name: node.name,
       lat: node.lat,
@@ -316,13 +362,12 @@ function useAppStateValue() {
       nodeId: node.id,
     });
     showToast(`Destination set to ${node.name}`);
-  }
+  }, [showToast]);
 
-  function handleSwap() {
-    if (!origin && !destination) return;
+  const handleSwap = useCallback(() => {
     setOrigin(destination);
     setDestination(origin);
-  }
+  }, [origin, destination]);
 
   async function handleSelectScenario(scenario: TrafficScenario) {
     const previous = chosenScenarioRef.current;

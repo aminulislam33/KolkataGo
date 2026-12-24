@@ -34,10 +34,11 @@ export class ApiError extends Error {
 }
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const hasBody = init?.body !== undefined && init?.body !== null;
   const res = await fetch(`${API_BASE}${url}`, {
     ...init,
     headers: {
-      'Content-Type': 'application/json',
+      ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
       ...(init?.headers || {}),
     },
   });
@@ -75,10 +76,11 @@ export const api = {
     requestJson<SearchMissRecord[]>(`/admin/search-misses?limit=${limit}`, {
       headers: adminHeaders(token),
     }),
-  computeRoutes: (payload: RouteRequest) =>
+  computeRoutes: (payload: RouteRequest, signal?: AbortSignal) =>
     requestJson<RouteResponse>('/route', {
       method: 'POST',
       body: JSON.stringify(payload),
+      signal,
     }),
   getRailTrains: (params: { from: string; to: string; day?: number; after?: string; limit?: number }) => {
     const qs = new URLSearchParams({ from: params.from, to: params.to });

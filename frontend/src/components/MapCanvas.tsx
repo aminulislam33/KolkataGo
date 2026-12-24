@@ -66,10 +66,18 @@ export function MapCanvas({
 
   const pickModeRef = useRef(pickMode);
   const onMapPickRef = useRef(onMapPick);
+  const onNodeClickRef = useRef(onNodeClick);
+  const onReportClickRef = useRef(onReportClick);
+  const bgStyleItemsRef = useRef<{ layer: L.Polyline; normalOpacity: number; disrupted: boolean; suspended: boolean }[]>([]);
+  const nodeMarkersRef = useRef<L.CircleMarker[]>([]);
+  const hasActiveRouteRef = useRef(routes.length > 0);
   pickModeRef.current = pickMode;
   onMapPickRef.current = onMapPick;
+  onNodeClickRef.current = onNodeClick;
+  onReportClickRef.current = onReportClick;
+  hasActiveRouteRef.current = routes.length > 0;
 
-  // Initialize Leaflet map once with clean light CartoDB Voyager tiles.
+  // Initialize Leaflet map once with GPU-friendly Canvas renderer for smooth 60fps pan/zoom.
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
@@ -80,6 +88,7 @@ export function MapCanvas({
       maxZoom: 18,
       zoomControl: false,
       attributionControl: true,
+      preferCanvas: true,
     });
 
     const cartoKey = process.env.NEXT_PUBLIC_CARTO_API_KEY;
@@ -129,7 +138,8 @@ export function MapCanvas({
     el.style.cursor = pickMode ? 'crosshair' : '';
   }, [pickMode]);
 
-  // Draw background Kolkata transit network lines & clickable station dots.
+  // Draw background Kolkata transit network lines & clickable station dots only when
+  // network data or visible modes change (never torn down on unrelated UI state changes).
   useEffect(() => {
     const bgGroup = bgLayerRef.current;
     const nodeGroup = nodeLayerRef.current;
@@ -138,8 +148,10 @@ export function MapCanvas({
     bgGroup.clearLayers();
     nodeGroup.clearLayers();
 
-    const hasActiveRoute = routes.length > 0;
+    const hasActiveRoute = hasActiveRouteRef.current;
     const baseOpacity = hasActiveRoute ? 0.2 : 0.62;
+    const bgItems: { layer: L.Polyline; normalOpacity: number; disrupted: boolean; suspended: boolean }[] = [];
+    const nodeMarkers: L.CircleMarker[] = [];
 
     // Deduplicate bidirectional visual overlap by sorting node IDs.
     const drawnPairs = new Set<string>();
@@ -159,7 +171,7 @@ export function MapCanvas({
       const weight =
         edge.mode === 'metro' ? 3.5 : edge.mode === 'rail' ? 2.6 : edge.mode === 'bus' ? 2.0 : 1.7;
 
-      L.polyline(coords, {
+      const layer = L.polyline(coords, {
         color: isSuspended ? '#DC2626' : edge.lineColor,
         weight: isDisrupted ? weight + 0.8 : weight,
         opacity: isSuspended ? 0.8 : isDisrupted && !hasActiveRoute ? 0.88 : baseOpacity,
@@ -172,7 +184,9 @@ export function MapCanvas({
           : undefined,
         lineCap: 'round',
         lineJoin: 'round',
+        interactive: false,
       }).addTo(bgGroup);
+      bgItems.push({ layer, normalOpacity: isDisrupted ? 0.88 : 0.62, disrupted: isDisrupted, suspended: isSuspended });
     }
 
     // Draw subtle station circles for Metro, Rail & major stops.
@@ -208,12 +222,31 @@ export function MapCanvas({
       );
 
       marker.on('click', () => {
-        if (!pickModeRef.current) onNodeClick(node);
+        if (!pickModeRef.current) onNodeClickRef.current(node);
       });
 
       marker.addTo(nodeGroup);
+      nodeMarkers.push(marker);
     }
-  }, [network, routes.length, visibleModes, onNodeClick]);
+
+    bgStyleItemsRef.current = bgItems;
+    nodeMarkersRef.current = nodeMarkers;
+  }, [network, visibleModes]);
+
+  // Fast restyle when routes appear/clear instead of tearing down thousands of background layers.
+  const hasRoutes = routes.length > 0;
+  useEffect(() => {
+    for (const item of bgStyleItemsRef.current) {
+      if (item.suspended) continue;
+      item.layer.setStyle({ opacity: hasRoutes ? 0.2 : item.normalOpacity });
+    }
+    for (const marker of nodeMarkersRef.current) {
+      marker.setStyle({
+        fillOpacity: hasRoutes ? 0.55 : 0.96,
+        opacity: hasRoutes ? 0.45 : 0.95,
+      });
+    }
+  }, [hasRoutes]);
 
   // Draw active route alternatives (muted) and selected route (crisp cased multi-modal polylines).
   useEffect(() => {
@@ -400,10 +433,10 @@ export function MapCanvas({
          ${report.comment ? `<div style="font-size:11px;color:#64748b;margin-top:2px">${escapeHtml(report.comment)}</div>` : ''}`,
         { direction: 'top', offset: [0, -10] }
       );
-      marker.on('click', () => onReportClick?.(report));
+      marker.on('click', () => onReportClickRef.current?.(report));
       marker.addTo(group);
     }
-  }, [reports, showIncidents, onReportClick]);
+  }, [reports, showIncidents]);
 
   // Draw Origin (pulsing GPS dot or clean start pin) & Destination markers.
   useEffect(() => {

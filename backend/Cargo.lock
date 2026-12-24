@@ -753,7 +753,7 @@ dependencies = [
 
 [[package]]
 name = "kolkata-transit-backend"
-version = "1.10.2"
+version = "1.10.3"
 dependencies = [
  "axum",
  "chrono",

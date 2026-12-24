@@ -3,7 +3,7 @@
  */
 export const SITE_CONFIG = {
   appName: 'Kolkata Go',
-  appVersion: '1.10.3',
+  appVersion: '1.10.4',
   /** Used in search results, the sitemap and shared links. Change it when the domain changes. */
   url: 'https://kolkata-go.vercel.app',
   tagline: 'One route across Metro, Rail, Bus, Minibus & Auto',

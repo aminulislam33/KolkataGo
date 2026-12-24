@@ -5,6 +5,14 @@ This project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PA
 
 ---
 
+## [1.10.4] — 2026-12-24
+
+### Fixed
+- **Support page UPI flow:** Removed the **"Open a UPI app"** raw `upi://pay` link (blocked by UPI apps for personal P2P IDs with a misleading bank-limit error). Promoted **"Copy UPI ID"** to the primary button with an auto-resetting copied confirmation and guidance to paste the ID into GPay, PhonePe, or Paytm or scan the QR code.
+- **Android Build:** Bumped `versionCode` to `15` and `versionName` to `1.10.4`.
+
+---
+
 ## [1.10.3] — 2026-12-24
 
 ### Changed

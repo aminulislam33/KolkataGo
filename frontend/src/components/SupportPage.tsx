@@ -1,26 +1,36 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check, Copy, Download, Smartphone } from 'lucide-react';
+import { ArrowRight, Check, Copy, Download } from 'lucide-react';
 import { SITE_CONFIG } from '../config/site';
 
 const { upiId, payee, qrImage } = SITE_CONFIG.support;
-const UPI_LINK = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payee)}&cu=INR`;
 
+const PRIMARY =
+  'inline-flex items-center justify-center gap-2 rounded-xl bg-[#004B8D] hover:bg-[#003a6e] text-white px-4 py-3 text-sm font-bold transition';
 const SECONDARY =
   'inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 px-4 py-3 text-sm font-bold transition';
 
 export function SupportPage() {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const resetTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) window.clearTimeout(resetTimerRef.current);
+    };
+  }, []);
 
   async function copyId() {
+    if (resetTimerRef.current !== null) window.clearTimeout(resetTimerRef.current);
     try {
       await navigator.clipboard.writeText(upiId);
       setCopyState('copied');
     } catch {
       setCopyState('failed');
     }
+    resetTimerRef.current = window.setTimeout(() => setCopyState('idle'), 2500);
   }
 
   return (
@@ -71,14 +81,7 @@ export function SupportPage() {
             <span className="block font-bold text-slate-900 select-all">{upiId}</span>
           </p>
           <div className="mt-4 grid gap-2">
-            <a
-              href={UPI_LINK}
-              className="sm:hidden inline-flex items-center justify-center gap-2 rounded-xl bg-[#004B8D] hover:bg-[#003a6e] text-white px-4 py-3 text-sm font-bold transition"
-            >
-              <Smartphone className="w-4 h-4" />
-              Open a UPI app
-            </a>
-            <button onClick={copyId} className={SECONDARY}>
+            <button onClick={copyId} className={PRIMARY}>
               {copyState === 'copied' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               {copyState === 'copied' ? 'UPI ID copied' : 'Copy UPI ID'}
             </button>
@@ -87,6 +90,10 @@ export function SupportPage() {
               Save QR code
             </a>
           </div>
+          <p className="mt-2.5 text-xs text-slate-500 text-center leading-relaxed">
+            Copy the UPI ID and paste it in GPay, PhonePe, or Paytm — or scan the QR code from
+            another phone.
+          </p>
           <p role="status" className="text-xs text-rose-700 text-center">
             {copyState === 'failed' && 'Could not copy. Press and hold the UPI ID to select it.'}
           </p>

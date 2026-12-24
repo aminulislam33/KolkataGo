@@ -28,6 +28,7 @@ import type {
 } from '../types/transit';
 import { api } from '../lib/api';
 import { searchKolkataPlaces, type GeocodedPlace } from '../lib/geocode';
+import { findNearestNodes, looksLikeCoordinates, scoreNodeMatch } from '../lib/searchMatch';
 import {
   clearRecentTrips,
   loadRecentTrips,
@@ -56,6 +57,7 @@ interface SearchPanelProps {
   highlightedLegIndex: number | null;
   recentTripsVersion?: number;
   snappedInfo: { origin: number; destination: number } | null;
+  networkNodes?: TransitNode[];
   loadingRoutes: boolean;
   routeError: string | null;
   pickMode: 'origin' | 'destination' | 'report' | null;
@@ -109,6 +111,7 @@ export function SearchPanel({
   highlightedLegIndex,
   recentTripsVersion = 0,
   snappedInfo,
+  networkNodes,
   loadingRoutes,
   routeError,
   pickMode,
@@ -151,10 +154,24 @@ export function SearchPanel({
   );
   const sheetRef = useRef<HTMLElement | null>(null);
   const autocompleteRef = useRef<HTMLDivElement | null>(null);
-  const dragStartRef = useRef<{ y: number; height: number } | null>(null);
+  const dragStartRef = useRef<{
+    y: number;
+    height: number;
+    scrollable: HTMLElement | null;
+    committed: boolean;
+    source: 'pointer' | 'touch';
+  } | null>(null);
+  const lastHeightRef = useRef<number | null>(null);
+  const suppressClickRef = useRef(false);
+  const sheetStateRef = useRef<'peek' | 'half' | 'full'>('half');
+  sheetStateRef.current = sheetState;
   const sheetExpanded = sheetState !== 'peek';
   const searchTimerRef = useRef<number | null>(null);
   const geocodeAbortRef = useRef<AbortController | null>(null);
+  const searchReqIdRef = useRef(0);
+  const lastLoggedMissRef = useRef<string>('');
+  const pickedInSessionRef = useRef(false);
+  const lastTypedQueryRef = useRef<{ field: 'origin' | 'destination'; text: string; hadResults: boolean } | null>(null);
 
   const isIdleEmpty = !destination && !loadingRoutes && routes.length === 0;
 
@@ -202,6 +219,7 @@ export function SearchPanel({
   }, [isMobile, sheetHeightPx, sheetState, onSheetObstructTop]);
 
   function applySheetPreset(preset: 'peek' | 'half' | 'full') {
+    lastHeightRef.current = null;
     setSheetHeightPx(null);
     setSheetState(preset);
     if (onSheetLayoutChange && isMobile) {
@@ -210,43 +228,165 @@ export function SearchPanel({
     }
   }
 
-  function handleSheetPointerDown(e: React.PointerEvent<HTMLDivElement>) {
-    if (!isMobile) return;
-    // Ignore drags that begin on one of the Map / Split / Full buttons.
-    if ((e.target as HTMLElement).closest('button')) return;
-    const rect = sheetRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    dragStartRef.current = { y: e.clientY, height: rect.height };
-    setIsDragging(true);
-  }
-
-  function handleSheetPointerMove(e: React.PointerEvent<HTMLDivElement>) {
-    if (!dragStartRef.current) return;
-    const deltaY = dragStartRef.current.y - e.clientY;
-    const minH = 140;
-    const maxH = Math.round(window.innerHeight * 0.9);
-    const nextH = Math.max(minH, Math.min(maxH, Math.round(dragStartRef.current.height + deltaY)));
+  function applySheetHeight(nextH: number) {
+    lastHeightRef.current = nextH;
     setSheetHeightPx(nextH);
-
-    // Update active button indicator & compact header state live as the user slides freely.
     const ratio = nextH / window.innerHeight;
     if (nextH < 210) setSheetState('peek');
     else if (ratio > 0.72) setSheetState('full');
     else setSheetState('half');
   }
 
-  function handleSheetPointerEnd(e: React.PointerEvent<HTMLDivElement>) {
-    if (!dragStartRef.current) return;
+  function finishSheetDrag() {
+    const wasCommitted = dragStartRef.current?.committed ?? false;
+    const finalHeight = lastHeightRef.current;
+    dragStartRef.current = null;
+    setIsDragging(false);
+    if (wasCommitted) {
+      suppressClickRef.current = true;
+      window.setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 250);
+    }
+    if (wasCommitted && onSheetLayoutChange && isMobile && finalHeight !== null) {
+      onSheetLayoutChange(finalHeight / window.innerHeight, true);
+    }
+  }
+
+  function shouldIgnoreSheetDragTarget(target: EventTarget | null, fromHandle: boolean): boolean {
+    if (!(target instanceof Element)) return true;
+    // On the handle bar, never drag off the Map / Split / Full buttons.
+    if (fromHandle) return Boolean(target.closest('button'));
+    // Elsewhere on the card, let inputs keep focus/caret editing; buttons & route cards
+    // stay clickable for taps (< 6px) and become draggable once moved vertically (>= 6px).
+    return Boolean(target.closest('input, select, textarea'));
+  }
+
+  function canClaimScrollableDrag(scrollable: HTMLElement | null, deltaY: number, startHeight: number): boolean {
+    if (!scrollable) return true;
+    const fullThreshold = Math.round(window.innerHeight * 0.82);
+    // Dragging up: expand the sheet from anywhere while it isn't already at full height.
+    if (deltaY > 0) return startHeight < fullThreshold && sheetStateRef.current !== 'full';
+    // Dragging down: collapse only when the inner list is already scrolled to the top.
+    if (deltaY < 0) return scrollable.scrollTop <= 0;
+    return false;
+  }
+
+  // Handle touch dragging anywhere on the mobile card (non-passive so we can prevent
+  // browser pull-to-refresh / inner scroll jitter once the drag claims the sheet).
+  useEffect(() => {
+    if (!isMobile) return;
+    const el = sheetRef.current;
+    if (!el) return;
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      const target = e.target;
+      if (target instanceof Element && target.closest('[data-sheet-handle]')) return;
+      if (shouldIgnoreSheetDragTarget(target, false)) return;
+      const rect = el.getBoundingClientRect();
+      const scrollable = target instanceof Element ? (target.closest('.overflow-y-auto') as HTMLElement | null) : null;
+      dragStartRef.current = {
+        y: e.touches[0].clientY,
+        height: rect.height,
+        scrollable,
+        committed: false,
+        source: 'touch',
+      };
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      const drag = dragStartRef.current;
+      if (!drag || drag.source !== 'touch' || e.touches.length !== 1) return;
+      const deltaY = drag.y - e.touches[0].clientY;
+      if (!drag.committed) {
+        if (Math.abs(deltaY) < 6) return;
+        if (!canClaimScrollableDrag(drag.scrollable, deltaY, drag.height)) {
+          dragStartRef.current = null;
+          return;
+        }
+        drag.committed = true;
+        setIsDragging(true);
+      }
+      if (e.cancelable) e.preventDefault();
+      const minH = 140;
+      const maxH = Math.round(window.innerHeight * 0.9);
+      applySheetHeight(Math.max(minH, Math.min(maxH, Math.round(drag.height + deltaY))));
+    };
+
+    const onTouchEnd = () => {
+      if (dragStartRef.current?.source === 'touch') finishSheetDrag();
+    };
+
+    const onClickCapture = (e: MouseEvent) => {
+      if (!suppressClickRef.current) return;
+      suppressClickRef.current = false;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
+    el.addEventListener('touchstart', onTouchStart, { passive: true });
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    el.addEventListener('touchend', onTouchEnd);
+    el.addEventListener('touchcancel', onTouchEnd);
+    el.addEventListener('click', onClickCapture, true);
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart);
+      el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('touchend', onTouchEnd);
+      el.removeEventListener('touchcancel', onTouchEnd);
+      el.removeEventListener('click', onClickCapture, true);
+    };
+  }, [isMobile]);
+
+  function handleSheetPointerDown(e: React.PointerEvent<HTMLElement>, fromHandle: boolean) {
+    if (!isMobile) return;
+    // Real touch events outside the handle are handled by the non-passive touch listeners above.
+    if (!fromHandle && e.pointerType === 'touch') return;
+    if (shouldIgnoreSheetDragTarget(e.target, fromHandle)) return;
+    const rect = sheetRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const scrollable = !fromHandle && e.target instanceof Element
+      ? (e.target.closest('.overflow-y-auto') as HTMLElement | null)
+      : null;
+    if (fromHandle) {
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setIsDragging(true);
+    }
+    dragStartRef.current = {
+      y: e.clientY,
+      height: rect.height,
+      scrollable,
+      committed: fromHandle,
+      source: 'pointer',
+    };
+  }
+
+  function handleSheetPointerMove(e: React.PointerEvent<HTMLElement>) {
+    const drag = dragStartRef.current;
+    if (!drag || drag.source !== 'pointer') return;
+    const deltaY = drag.y - e.clientY;
+    if (!drag.committed) {
+      if (Math.abs(deltaY) < 6) return;
+      if (!canClaimScrollableDrag(drag.scrollable, deltaY, drag.height)) {
+        dragStartRef.current = null;
+        return;
+      }
+      drag.committed = true;
+      setIsDragging(true);
+    }
+    const minH = 140;
+    const maxH = Math.round(window.innerHeight * 0.9);
+    applySheetHeight(Math.max(minH, Math.min(maxH, Math.round(drag.height + deltaY))));
+  }
+
+  function handleSheetPointerEnd(e: React.PointerEvent<HTMLElement>) {
+    const drag = dragStartRef.current;
+    if (!drag || drag.source !== 'pointer') return;
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
-    const finalHeight = sheetHeightPx;
-    dragStartRef.current = null;
-    setIsDragging(false);
-    if (onSheetLayoutChange && isMobile && finalHeight !== null) {
-      onSheetLayoutChange(finalHeight / window.innerHeight, true);
-    }
+    finishSheetDrag();
   }
 
   // Auto-collapse mobile sheet when picking a pin on the map so the map is unobstructed.
@@ -281,38 +421,64 @@ export function SearchPanel({
 
   useEffect(() => {
     if (!activeField) {
+      // Record abandoned searches (>= 3 chars typed, no suggestion picked before closing).
+      const prev = lastTypedQueryRef.current;
+      if (prev && !pickedInSessionRef.current && prev.text.length >= 3 && !looksLikeCoordinates(prev.text)) {
+        const key = `${prev.hadResults ? 'abandoned' : 'no_results'}:${prev.text.toLowerCase()}`;
+        if (lastLoggedMissRef.current !== key) {
+          lastLoggedMissRef.current = key;
+          api.recordSearchMiss(prev.text, 'planner', prev.hadResults ? 'abandoned' : 'no_results');
+        }
+      }
+      lastTypedQueryRef.current = null;
+      pickedInSessionRef.current = false;
       setSuggestions([]);
       setPlaceSuggestions([]);
       setGeocoding(false);
       return;
     }
     const q = (activeField === 'origin' ? originText : destText).trim();
+    pickedInSessionRef.current = false;
     if (searchTimerRef.current) window.clearTimeout(searchTimerRef.current);
     geocodeAbortRef.current?.abort();
 
+    const reqId = ++searchReqIdRef.current;
     searchTimerRef.current = window.setTimeout(async () => {
       setGeocodeMsg(null);
+      let nodeList: TransitNode[] = [];
       try {
-        const list = await api.searchNodes(q, 6);
-        setSuggestions(list);
+        nodeList = await api.searchNodes(q, 6);
+        if (searchReqIdRef.current === reqId) setSuggestions(nodeList);
       } catch {
-        setSuggestions([]);
+        if (searchReqIdRef.current === reqId) setSuggestions([]);
       }
+      let placeList: GeocodedPlace[] = [];
       if (q.length >= 2) {
         const ctrl = new AbortController();
         geocodeAbortRef.current = ctrl;
         setGeocoding(true);
         try {
-          const places = await searchKolkataPlaces(q, 5, ctrl.signal);
-          if (!ctrl.signal.aborted) {
-            setPlaceSuggestions(places);
+          placeList = await searchKolkataPlaces(q, 5, ctrl.signal);
+          if (!ctrl.signal.aborted && searchReqIdRef.current === reqId) {
+            setPlaceSuggestions(placeList);
           }
         } finally {
-          if (!ctrl.signal.aborted) setGeocoding(false);
+          if (!ctrl.signal.aborted && searchReqIdRef.current === reqId) setGeocoding(false);
         }
       } else {
         setPlaceSuggestions([]);
         setGeocoding(false);
+      }
+      if (searchReqIdRef.current === reqId && q.length >= 2) {
+        const hadResults = nodeList.length > 0 || placeList.length > 0;
+        lastTypedQueryRef.current = { field: activeField, text: q, hadResults };
+        if (!hadResults && q.length >= 3 && !looksLikeCoordinates(q)) {
+          const key = `no_results:${q.toLowerCase()}`;
+          if (lastLoggedMissRef.current !== key) {
+            lastLoggedMissRef.current = key;
+            api.recordSearchMiss(q, 'planner', 'no_results');
+          }
+        }
       }
     }, 180);
 
@@ -325,6 +491,8 @@ export function SearchPanel({
   const selectedRoute = routes.find((r) => r.id === selectedRouteId) || null;
 
   function applyPlace(field: 'origin' | 'destination', place: PlacePoint) {
+    pickedInSessionRef.current = true;
+    lastTypedQueryRef.current = null;
     if (field === 'origin') {
       onSetOrigin(place);
       setOriginText(place.name);
@@ -371,12 +539,12 @@ export function SearchPanel({
   }
 
   type AcItem =
-    | { kind: 'place'; place: GeocodedPlace }
-    | { kind: 'node'; node: TransitNode };
+    | { kind: 'node'; node: TransitNode }
+    | { kind: 'place'; place: GeocodedPlace };
 
   const acItems: AcItem[] = [
-    ...placeSuggestions.map((place): AcItem => ({ kind: 'place', place })),
     ...suggestions.map((node): AcItem => ({ kind: 'node', node })),
+    ...placeSuggestions.map((place): AcItem => ({ kind: 'place', place })),
   ];
 
   function handleInputKeyDown(field: 'origin' | 'destination', e: React.KeyboardEvent<HTMLInputElement>) {
@@ -417,7 +585,20 @@ export function SearchPanel({
     setGeocoding(true);
     setGeocodeMsg(null);
     try {
-      // 1. Prefer exact place/address match from OpenStreetMap (Photon) for arbitrary user input.
+      // 1. Prefer exact, normalized, alias, or typo-tolerant transit hub match from our graph
+      //    so queries like "BE College", "B. E. College", or "Sibpur" never snap to a distant landmark.
+      const nodes = looksLikeCoordinates(q) ? [] : await api.searchNodes(q, 1);
+      if (nodes.length > 0 && scoreNodeMatch(nodes[0], q, { includeZone: false }) >= 28) {
+        applyPlace(field, {
+          name: nodes[0].name,
+          lat: nodes[0].lat,
+          lng: nodes[0].lng,
+          source: 'node',
+          nodeId: nodes[0].id,
+        });
+        return;
+      }
+      // 2. Fallback to OpenStreetMap (Photon) for shops, landmarks, gates & addresses.
       const places = await searchKolkataPlaces(q, 1);
       if (places.length > 0) {
         applyPlace(field, {
@@ -428,8 +609,7 @@ export function SearchPanel({
         });
         return;
       }
-      // 2. Fallback to transit hub fuzzy search in our Kolkata graph.
-      const nodes = await api.searchNodes(q, 1);
+      // 3. Also accept lower-priority zone-only stop matches if Photon found nothing.
       if (nodes.length > 0) {
         applyPlace(field, {
           name: nodes[0].name,
@@ -440,6 +620,9 @@ export function SearchPanel({
         });
         return;
       }
+      if (q.length >= 2 && !looksLikeCoordinates(q)) {
+        api.recordSearchMiss(q, 'planner', 'no_results');
+      }
       setGeocodeMsg(`Couldn’t find “${q}” in Kolkata. Try adding a landmark or pick a pin on the map.`);
     } finally {
       setGeocoding(false);
@@ -449,6 +632,10 @@ export function SearchPanel({
   return (
     <aside
       ref={sheetRef}
+      onPointerDown={(e) => handleSheetPointerDown(e, false)}
+      onPointerMove={handleSheetPointerMove}
+      onPointerUp={handleSheetPointerEnd}
+      onPointerCancel={handleSheetPointerEnd}
       style={
         isMobile && sheetHeightPx !== null
           ? { height: `${sheetHeightPx}px`, maxHeight: '90dvh' }
@@ -470,7 +657,8 @@ export function SearchPanel({
     >
       {/* Mobile sheet controls: slide up/down freely OR tap Map / Split / Full */}
       <div
-        onPointerDown={handleSheetPointerDown}
+        data-sheet-handle
+        onPointerDown={(e) => handleSheetPointerDown(e, true)}
         onPointerMove={handleSheetPointerMove}
         onPointerUp={handleSheetPointerEnd}
         onPointerCancel={handleSheetPointerEnd}
@@ -697,47 +885,13 @@ export function SearchPanel({
               </div>
             )}
 
-            {placeSuggestions.length > 0 && (
-              <>
-                <div className="px-3 py-1 bg-blue-50/60 text-[10px] font-bold uppercase tracking-wider text-[#004B8D]">
-                  Places & Addresses (auto-finds nearest stops)
-                </div>
-                {placeSuggestions.map((p, idx) => {
-                  const active = highlightIdx === idx;
-                  return (
-                    <button
-                      key={p.id}
-                      role="option"
-                      aria-selected={active}
-                      data-ac-idx={idx}
-                      onMouseEnter={() => setHighlightIdx(idx)}
-                      onMouseDown={(e) => {
-                        e.preventDefault();
-                        chooseGeocodedPlace(p);
-                      }}
-                      className={`w-full px-3 py-2 flex items-center gap-2.5 text-left border-b border-slate-50 transition ${
-                        active ? 'bg-blue-50 ring-1 ring-inset ring-blue-200' : 'hover:bg-blue-50/40'
-                      }`}
-                    >
-                      <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-                      <div className="min-w-0 flex-1">
-                        <div className="text-xs font-semibold text-slate-900 truncate">{p.name}</div>
-                        <div className="text-[10px] text-slate-500 truncate">{p.subtitle}</div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </>
-            )}
-
             {suggestions.length > 0 && (
               <>
                 <div className="px-3 py-1 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   Transit Hubs & Stops
                 </div>
                 {suggestions.map((node, sIdx) => {
-                  const globalIdx = placeSuggestions.length + sIdx;
-                  const active = highlightIdx === globalIdx;
+                  const active = highlightIdx === sIdx;
                   const modeKey =
                     node.type === 'metro'
                       ? 'metro'
@@ -754,8 +908,8 @@ export function SearchPanel({
                       key={node.id}
                       role="option"
                       aria-selected={active}
-                      data-ac-idx={globalIdx}
-                      onMouseEnter={() => setHighlightIdx(globalIdx)}
+                      data-ac-idx={sIdx}
+                      onMouseEnter={() => setHighlightIdx(sIdx)}
                       onMouseDown={(e) => {
                         e.preventDefault();
                         chooseSuggestion(node);
@@ -773,6 +927,48 @@ export function SearchPanel({
                         <div className="text-[10px] text-slate-500">
                           {NODE_TYPE_LABEL[node.type]} · {node.zone}
                         </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </>
+            )}
+
+            {placeSuggestions.length > 0 && (
+              <>
+                <div className="px-3 py-1 bg-blue-50/60 text-[10px] font-bold uppercase tracking-wider text-[#004B8D]">
+                  Places & Addresses (auto-finds nearest stops)
+                </div>
+                {placeSuggestions.map((p, idx) => {
+                  const globalIdx = suggestions.length + idx;
+                  const active = highlightIdx === globalIdx;
+                  const nearest = networkNodes
+                    ? findNearestNodes(networkNodes, p.lat, p.lng, 1, 2.5)[0]
+                    : undefined;
+                  return (
+                    <button
+                      key={p.id}
+                      role="option"
+                      aria-selected={active}
+                      data-ac-idx={globalIdx}
+                      onMouseEnter={() => setHighlightIdx(globalIdx)}
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        chooseGeocodedPlace(p);
+                      }}
+                      className={`w-full px-3 py-2 flex items-center gap-2.5 text-left border-b border-slate-50 last:border-b-0 transition ${
+                        active ? 'bg-blue-50 ring-1 ring-inset ring-blue-200' : 'hover:bg-blue-50/40'
+                      }`}
+                    >
+                      <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-xs font-semibold text-slate-900 truncate">{p.name}</div>
+                        <div className="text-[10px] text-slate-500 truncate">{p.subtitle}</div>
+                        {nearest && (
+                          <div className="text-[10px] font-medium text-[#004B8D] truncate">
+                            Nearest: {nearest.node.name} · {formatDistance(nearest.distanceKm)}
+                          </div>
+                        )}
                       </div>
                     </button>
                   );

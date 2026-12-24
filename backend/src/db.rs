@@ -8,8 +8,8 @@ use uuid::Uuid;
 use crate::contributions::is_web_url;
 use crate::models::{
     ContributionKind, ContributionRecord, CreateContributionRequest, CreateReportRequest,
-    CreateReportResponse, DraftStop, ReportIssueType, TrafficScenario, TransitReport,
-    TransportMode, VerificationSource,
+    CreateReportResponse, DraftStop, ReportIssueType, SearchMissRecord, TrafficScenario,
+    TransitReport, TransportMode, VerificationSource,
 };
 
 pub enum ContribVoteOutcome {
@@ -154,6 +154,15 @@ impl Database {
                  vote TEXT NOT NULL,
                  created_at TEXT NOT NULL,
                  PRIMARY KEY (contribution_id, voter_key)
+             );
+             CREATE TABLE IF NOT EXISTS search_misses (
+                 normalized_query TEXT NOT NULL,
+                 surface TEXT NOT NULL,
+                 reason TEXT NOT NULL,
+                 sample_query TEXT NOT NULL,
+                 miss_count INTEGER NOT NULL DEFAULT 1,
+                 last_seen_at TEXT NOT NULL,
+                 PRIMARY KEY (normalized_query, surface, reason)
              );",
         )
         .map_err(|e| format!("Failed to initialize SQLite schema: {e}"))?;
@@ -989,6 +998,77 @@ fn stored_size(rec: &ContributionRecord) -> usize {
 
 const CONTRIBUTION_COLUMNS: &str = "id, kind, mode, route_id, route_code, route_name, corridor, zone, ac, bidirectional, stops_json, sources_json, notes, status, approvals, rejections, confirm_threshold, created_at, approved_at";
 
+const MAX_SEARCH_MISS_ROWS: i64 = 500;
+
+impl Database {
+    /// Records an unmatched or abandoned stop search without storing any IP or user identity.
+    pub fn record_search_miss(
+        &self,
+        normalized_query: &str,
+        sample_query: &str,
+        surface: &str,
+        reason: &str,
+    ) -> Result<(), String> {
+        let now = Utc::now().to_rfc3339();
+        let conn = self.conn.lock().map_err(|_| "DB lock poisoned")?;
+        conn.execute(
+            "INSERT INTO search_misses (normalized_query, surface, reason, sample_query, miss_count, last_seen_at)
+             VALUES (?1, ?2, ?3, ?4, 1, ?5)
+             ON CONFLICT(normalized_query, surface, reason) DO UPDATE SET
+                 miss_count = miss_count + 1,
+                 sample_query = excluded.sample_query,
+                 last_seen_at = excluded.last_seen_at",
+            params![normalized_query, surface, reason, sample_query, now],
+        )
+        .map_err(|e| format!("Failed to record search miss: {e}"))?;
+
+        let count: i64 = conn
+            .query_row("SELECT COUNT(*) FROM search_misses", [], |r| r.get(0))
+            .unwrap_or(0);
+        if count > MAX_SEARCH_MISS_ROWS {
+            let trim = count - MAX_SEARCH_MISS_ROWS;
+            let _ = conn.execute(
+                "DELETE FROM search_misses WHERE rowid IN (
+                    SELECT rowid FROM search_misses
+                    ORDER BY miss_count ASC, last_seen_at ASC
+                    LIMIT ?1
+                 )",
+                params![trim],
+            );
+        }
+        Ok(())
+    }
+
+    pub fn list_search_misses(&self, limit: usize) -> Result<Vec<SearchMissRecord>, String> {
+        let conn = self.conn.lock().map_err(|_| "DB lock poisoned")?;
+        let mut stmt = conn
+            .prepare(
+                "SELECT normalized_query, sample_query, surface, reason, miss_count, last_seen_at
+                 FROM search_misses
+                 ORDER BY miss_count DESC, last_seen_at DESC
+                 LIMIT ?1",
+            )
+            .map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map(params![limit as i64], |r| {
+                Ok(SearchMissRecord {
+                    normalized_query: r.get(0)?,
+                    sample_query: r.get(1)?,
+                    surface: r.get(2)?,
+                    reason: r.get(3)?,
+                    miss_count: r.get(4)?,
+                    last_seen_at: r.get(5)?,
+                })
+            })
+            .map_err(|e| e.to_string())?;
+        let mut out = Vec::new();
+        for row in rows {
+            out.push(row.map_err(|e| e.to_string())?);
+        }
+        Ok(out)
+    }
+}
+
 fn fetch_contribution(conn: &Connection, id: &str) -> Result<Option<ContributionRecord>, String> {
     conn.query_row(
         &format!("SELECT {CONTRIBUTION_COLUMNS} FROM contributions WHERE id = ?1"),
@@ -1161,5 +1241,22 @@ mod tests {
             db.decide_contribution("nope", true).unwrap(),
             ContribDecisionOutcome::NotFound
         ));
+    }
+
+    #[test]
+    fn search_misses_aggregate_and_sort_by_count() {
+        let db = Database::open(":memory:").unwrap();
+        db.record_search_miss("iiest first gate", "IIEST First Gate", "planner", "no_results")
+            .unwrap();
+        db.record_search_miss("iiest first gate", "iiest first gate", "planner", "no_results")
+            .unwrap();
+        db.record_search_miss("nabanna gate 2", "Nabanna Gate 2", "directory", "abandoned")
+            .unwrap();
+        let rows = db.list_search_misses(10).unwrap();
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0].normalized_query, "iiest first gate");
+        assert_eq!(rows[0].miss_count, 2);
+        assert_eq!(rows[1].normalized_query, "nabanna gate 2");
+        assert_eq!(rows[1].miss_count, 1);
     }
 }

@@ -1,3 +1,5 @@
+import { damerauLevenshteinWithin, normalizeSearchText } from './searchMatch';
+
 export interface GeocodedPlace {
   id: string;
   name: string;
@@ -7,10 +9,52 @@ export interface GeocodedPlace {
   category?: string;
 }
 
-// Covers Greater Kolkata, Howrah, Bagnan, Barrackpore, Barasat, Baruipur, Amtala & New Town.
-const KOLKATA_BBOX = '87.92,22.30,88.60,22.82';
+// Covers the full Kolkata network bounds with margin (including Bongaon, Bagnan, Baruipur, Habra, Falta).
+const KOLKATA_BBOX = '87.90,22.24,88.88,23.08';
 const KOLKATA_LAT = 22.5726;
 const KOLKATA_LNG = 88.3639;
+
+const GENERIC_PLACE_WORDS = new Set([
+  'gate',
+  'stop',
+  'stand',
+  'more',
+  'road',
+  'street',
+  'lane',
+  'avenue',
+  'metro',
+  'station',
+  'junction',
+  'crossing',
+  'bazar',
+  'bazaar',
+  'market',
+  'bus',
+  'auto',
+  'hospital',
+  'college',
+  'school',
+  'university',
+  'bridge',
+  'park',
+  'colony',
+  'nagar',
+  'para',
+  'tala',
+  'ghat',
+  'first',
+  'second',
+  'third',
+  'main',
+  'north',
+  'south',
+  'east',
+  'west',
+  'near',
+  'new',
+  'old',
+]);
 
 /**
  * Supports pasting raw coordinates like "22.5453, 88.3432" directly.
@@ -21,7 +65,7 @@ export function parseRawCoordinates(input: string): GeocodedPlace | null {
   const lat = Number(m[1]);
   const lng = Number(m[2]);
   if (Number.isNaN(lat) || Number.isNaN(lng)) return null;
-  if (lat < 22.2 || lat > 22.9 || lng < 87.85 || lng > 88.7) return null;
+  if (lat < 22.1 || lat > 23.22 || lng < 87.79 || lng > 89.01) return null;
   return {
     id: `coord_${lat.toFixed(5)}_${lng.toFixed(5)}`,
     name: `Location (${lat.toFixed(4)}, ${lng.toFixed(4)})`,
@@ -30,6 +74,24 @@ export function parseRawCoordinates(input: string): GeocodedPlace | null {
     lng,
     category: 'coordinates',
   };
+}
+
+/**
+ * Rejects bogus partial OSM hits like "First Gate (Sector V)" for "IIEST First Gate"
+ * where a distinctive token in a multi-word query is completely absent from the returned place.
+ */
+function matchesDistinctiveTokens(query: string, candidateText: string): boolean {
+  const qTokens = normalizeSearchText(query).split(/\s+/).filter(Boolean);
+  if (qTokens.length < 2) return true;
+  const distinctive = qTokens.filter((t) => t.length >= 4 && !GENERIC_PLACE_WORDS.has(t));
+  if (distinctive.length === 0) return true;
+
+  const candNorm = normalizeSearchText(candidateText);
+  const candTokens = candNorm.split(/\s+/).filter(Boolean);
+  return distinctive.every((dt) => {
+    if (candNorm.includes(dt)) return true;
+    return candTokens.some((ct) => damerauLevenshteinWithin(dt, ct, 1) !== null);
+  });
 }
 
 /**
@@ -49,7 +111,7 @@ export async function searchKolkataPlaces(
 
   const url =
     `https://photon.komoot.io/api/?q=${encodeURIComponent(trimmed)}` +
-    `&lat=${KOLKATA_LAT}&lon=${KOLKATA_LNG}&bbox=${KOLKATA_BBOX}&limit=${limit * 2}&lang=en`;
+    `&lat=${KOLKATA_LAT}&lon=${KOLKATA_LNG}&bbox=${KOLKATA_BBOX}&limit=${Math.max(limit * 3, 10)}&lang=en`;
 
   try {
     const res = await fetch(url, { signal });
@@ -80,6 +142,17 @@ export async function searchKolkataPlaces(
       const name = p.name || p.street || p.locality || '';
       if (!name) continue;
 
+      const subParts = [p.street, p.locality, p.district, p.city].filter(
+        (v, idx, arr) =>
+          Boolean(v) &&
+          v!.toLowerCase() !== name.toLowerCase() &&
+          arr.indexOf(v) === idx
+      );
+      const subtitle = subParts.slice(0, 3).join(', ') || 'Kolkata Region';
+
+      // Avoid matching a totally different landmark in another part of the city.
+      if (!matchesDistinctiveTokens(trimmed, `${name} ${subtitle}`)) continue;
+
       // Deduplicate near-identical POI entries within ~80m.
       const dup = results.some(
         (r) =>
@@ -89,17 +162,10 @@ export async function searchKolkataPlaces(
       );
       if (dup) continue;
 
-      const subParts = [p.street, p.locality, p.district, p.city].filter(
-        (v, idx, arr) =>
-          Boolean(v) &&
-          v!.toLowerCase() !== name.toLowerCase() &&
-          arr.indexOf(v) === idx
-      );
-
       results.push({
         id: `osm_${p.osm_id ?? `${lat}_${lng}`}`,
         name,
-        subtitle: subParts.slice(0, 3).join(', ') || 'Kolkata Region',
+        subtitle,
         lat,
         lng,
         category: p.osm_value,

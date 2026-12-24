@@ -1,4 +1,5 @@
 import type { LatLng, NetworkEdgeView, NetworkResponse, TransitNode, TransportMode } from '../types/transit';
+import { matchesNodeQuery } from './searchMatch';
 
 export interface CatalogRoute {
   routeId: string;
@@ -235,7 +236,8 @@ export function buildCoLocatedNodeMap(network: NetworkResponse | null): Map<stri
 
 /**
  * Resolves a stop query to the matching node IDs plus their directly co-located interchange IDs.
- * Only expands on name/alias matches so broad zone queries don't spill across neighboring zones.
+ * Uses normalized + fuzzy matching and only expands on name/alias matches so broad zone queries
+ * don't spill across neighboring zones.
  */
 export function resolveMatchingNodeIds(
   network: NetworkResponse | null,
@@ -243,12 +245,10 @@ export function resolveMatchingNodeIds(
   coLocatedMap: Map<string, Set<string>>
 ): Set<string> {
   const ids = new Set<string>();
-  const q = query.trim().toLowerCase();
+  const q = query.trim();
   if (!network || !q) return ids;
   for (const n of network.nodes) {
-    const hits =
-      n.name.toLowerCase().includes(q) || n.aliases.some((a) => a.toLowerCase().includes(q));
-    if (!hits) continue;
+    if (!matchesNodeQuery(n, q, { includeZone: false })) continue;
     ids.add(n.id);
     const neighbors = coLocatedMap.get(n.id);
     if (neighbors) {
@@ -264,15 +264,12 @@ export function findStopMatchIndices(
   toQuery: string,
   expandedIds?: { fromIds: Set<string>; toIds: Set<string> }
 ): { fromIdx: number; toIdx: number; valid: boolean } {
-  const fq = fromQuery.trim().toLowerCase();
-  const tq = toQuery.trim().toLowerCase();
+  const fq = fromQuery.trim();
+  const tq = toQuery.trim();
   if (!fq && !tq) return { fromIdx: -1, toIdx: -1, valid: true };
 
   const matchNode = (n: TransitNode, q: string, extraIds?: Set<string>) =>
-    (extraIds !== undefined && extraIds.has(n.id)) ||
-    n.name.toLowerCase().includes(q) ||
-    n.zone.toLowerCase().includes(q) ||
-    n.aliases.some((a) => a.toLowerCase().includes(q));
+    (extraIds !== undefined && extraIds.has(n.id)) || matchesNodeQuery(n, q);
 
   const fromMatches = fq
     ? route.stops.map((s, i) => (matchNode(s, fq, expandedIds?.fromIds) ? i : -1)).filter((i) => i >= 0)
@@ -314,7 +311,7 @@ export function scoreRouteSearch(route: CatalogRoute, query: string): number {
   if (codeLower.includes(q) || (qNorm.length > 0 && codeNorm.includes(qNorm))) return 80;
   if (route.routeName.toLowerCase().includes(q)) return 60;
   if (route.corridor.toLowerCase().includes(q)) return 50;
-  if (route.stops.some((s) => s.name.toLowerCase().includes(q) || s.aliases.some((a) => a.toLowerCase().includes(q)))) {
+  if (route.stops.some((s) => matchesNodeQuery(s, query, { includeZone: false }))) {
     return 35;
   }
   return 0;

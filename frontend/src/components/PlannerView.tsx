@@ -124,6 +124,7 @@ export default function PlannerView() {
         highlightedLegIndex={highlightedLegIndex}
         recentTripsVersion={recentTripsVersion}
         snappedInfo={snappedInfo}
+        networkNodes={network?.nodes}
         loadingRoutes={loadingRoutes}
         routeError={routeError}
         pickMode={pickMode}

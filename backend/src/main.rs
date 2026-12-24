@@ -227,6 +227,7 @@ async fn main() {
         .route("/api/network", get(handlers::get_network))
         .route("/api/network/live", get(handlers::get_network_live))
         .route("/api/nodes/search", get(handlers::search_nodes))
+        .route("/api/search/miss", post(handlers::record_search_miss_handler))
         .route("/api/route", post(handlers::post_route))
         .route("/api/rail/stats", get(handlers::get_rail_stats))
         .route("/api/rail/trains", get(handlers::get_rail_trains))
@@ -255,6 +256,7 @@ async fn main() {
             post(handlers::vote_contribution_handler),
         )
         .route("/api/admin/session", get(handlers::admin_session))
+        .route("/api/admin/search-misses", get(handlers::list_search_misses_handler))
         .route(
             "/api/admin/contributions/{id}/decision",
             post(handlers::decide_contribution_handler),

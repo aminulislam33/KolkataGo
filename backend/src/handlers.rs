@@ -22,13 +22,13 @@ use crate::db::{
     VoteOutcome,
 };
 use crate::dynamic::OverlaySet;
-use crate::graph::TransitGraph;
+use crate::graph::{normalize_search_text, TransitGraph};
 use crate::network_cache::NetworkSnapshot;
 use crate::models::{
     ConditionsResponse, ContributionRecord, CreateContributionRequest, CreateReportRequest,
     DecideContributionRequest, EdgeStatus, EnrichContributionRequest, LatLng, LiveEdge, LiveEvent,
-    NetworkLiveResponse, RouteRequest, ScenarioInfo, SetScenarioRequest, TrafficScenario, VoteContributionRequest,
-    VoteContributionResponse, WeatherSnapshot,
+    NetworkLiveResponse, RouteRequest, ScenarioInfo, SearchMissRequest, SetScenarioRequest,
+    TrafficScenario, VoteContributionRequest, VoteContributionResponse, WeatherSnapshot,
 };
 use crate::routing::compute_routes;
 use crate::timetable::{current_ist_clock, format_hhmm, parse_hhmm, SuburbanTimetable};
@@ -789,6 +789,79 @@ pub async fn decide_contribution_handler(
 
 pub async fn export_contributions_handler(State(state): State<Arc<AppState>>) -> impl IntoResponse {
     match state.query(|db| db.list_approved_contributions()).await {
+        Ok(list) => Json(list).into_response(),
+        Err(err) => internal_error(err),
+    }
+}
+
+const SEARCH_MISSES_PER_CLIENT: i64 = 60;
+
+fn looks_like_coordinates(raw: &str) -> bool {
+    let Some((lat_s, lng_s)) = raw.split_once(',') else {
+        return false;
+    };
+    lat_s.trim().parse::<f64>().is_ok() && lng_s.trim().parse::<f64>().is_ok()
+}
+
+/// Logs an unmatched or abandoned stop search (normalized text only, no IP or user ID)
+/// so missing stops and aliases can be reviewed and added over time.
+pub async fn record_search_miss_handler(
+    State(state): State<Arc<AppState>>,
+    ClientKey(client_key): ClientKey,
+    Json(req): Json<SearchMissRequest>,
+) -> impl IntoResponse {
+    let sample = truncated(req.query.trim(), 100);
+    if sample.chars().count() < 2 || looks_like_coordinates(&sample) {
+        return StatusCode::NO_CONTENT.into_response();
+    }
+    let normalized = normalize_search_text(&sample);
+    if normalized.chars().count() < 2 {
+        return StatusCode::NO_CONTENT.into_response();
+    }
+    let surface = match req.surface.as_str() {
+        "planner" | "directory" | "report" | "api" => req.surface,
+        _ => "planner".to_string(),
+    };
+    let reason = match req.reason.as_str() {
+        "no_results" | "abandoned" => req.reason,
+        _ => "no_results".to_string(),
+    };
+    match state
+        .query(move |db| db.take_rate_slot(&format!("miss:{client_key}"), SEARCH_MISSES_PER_CLIENT))
+        .await
+    {
+        Ok(true) => {}
+        Ok(false) => return StatusCode::NO_CONTENT.into_response(),
+        Err(err) => return internal_error(err),
+    }
+    if let Err(err) = state
+        .query(move |db| db.record_search_miss(&normalized, &sample, &surface, &reason))
+        .await
+    {
+        tracing::warn!("Failed to store search miss: {err}");
+    }
+    StatusCode::NO_CONTENT.into_response()
+}
+
+#[derive(Deserialize)]
+pub struct SearchMissesQuery {
+    #[serde(default = "default_miss_limit")]
+    pub limit: usize,
+}
+fn default_miss_limit() -> usize {
+    50
+}
+
+pub async fn list_search_misses_handler(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Query(query): Query<SearchMissesQuery>,
+) -> impl IntoResponse {
+    if let Err(denied) = require_admin(&state, &headers) {
+        return *denied;
+    }
+    let limit = query.limit.clamp(1, 200);
+    match state.query(move |db| db.list_search_misses(limit)).await {
         Ok(list) => Json(list).into_response(),
         Err(err) => internal_error(err),
     }

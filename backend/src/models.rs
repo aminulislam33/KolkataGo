@@ -691,3 +691,34 @@ pub struct DecideContributionRequest {
     /// "approve" or "reject"
     pub decision: String,
 }
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchMissRequest {
+    pub query: String,
+    /// Where the search happened: "planner", "directory", "report", or "api"
+    #[serde(default = "default_search_surface")]
+    pub surface: String,
+    /// Why it was recorded: "no_results" or "abandoned"
+    #[serde(default = "default_search_reason")]
+    pub reason: String,
+}
+
+fn default_search_surface() -> String {
+    "planner".to_string()
+}
+
+fn default_search_reason() -> String {
+    "no_results".to_string()
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchMissRecord {
+    pub normalized_query: String,
+    pub sample_query: String,
+    pub surface: String,
+    pub reason: String,
+    pub miss_count: i64,
+    pub last_seen_at: String,
+}

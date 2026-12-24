@@ -5,6 +5,21 @@ This project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PA
 
 ---
 
+## [1.10.1] — 2026-12-24
+
+### Added
+- **Normalized & fuzzy stop search:** Backend (`backend/src/graph.rs`) and frontend (`frontend/src/lib/searchMatch.ts`) now normalize dots, spaces, punctuation, capitalization, and consecutive initials (so `BE College`, `B.E. College`, and `B. E. College` match identically), support order-independent tokens, and handle typos/transpositions with Damerau-Levenshtein matching (e.g. `Sibpur` / `Sihbpur` → Shibpur, `Esplanad` → Esplanade).
+- **Map-search fallback in Bus/Metro Directory:** When no local stop matches a `From – To` query, the directory geocodes the place via Photon and suggests the nearest transit stops.
+- **Nearest-stop preview in Trip Planner:** Every geocoded place suggestion now displays its closest transit stop and distance beneath it.
+- **Missed & abandoned search logging:** Added a privacy-preserving `search_misses` SQLite table (no IP or user ID stored, capped at 500 entries), rate-limited `POST /api/search/miss`, admin-protected `GET /api/admin/search-misses`, and an **Unmatched & abandoned searches** section on `/admin`.
+
+### Fixed
+- **Mobile planner bottom sheet:** You can now drag the planner card up or down from anywhere on the card (header, whitespace, buttons, and route cards), not only the top handle bar. Taps remain clickable, inner list scrolling coordinates cleanly with expand/collapse, and flick-drags commit the true final height.
+- **Cross-city Photon mismatches & bounding box:** Expanded the Photon and raw-coordinate search bounds to cover the full network (`87.90,22.24,88.88,23.08`), filtered out bogus partial matches missing distinctive query words (e.g. `First Gate, Sector V` for `IIEST First Gate`), prioritized strong transit-hub matches on Enter, and fixed the stale `searchNodes` response race in `SearchPanel`.
+- **Android Build:** Bumped `versionCode` to `12` and `versionName` to `1.10.1`.
+
+---
+
 ## [1.10.0] — 2026-12-23
 
 ### Added

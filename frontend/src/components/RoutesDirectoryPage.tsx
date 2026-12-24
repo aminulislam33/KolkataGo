@@ -13,6 +13,9 @@ import {
   type CatalogRoute,
 } from '../lib/routeCatalog';
 import { formatDistance, formatDuration, MODE_META } from '../lib/format';
+import { api } from '../lib/api';
+import { searchKolkataPlaces } from '../lib/geocode';
+import { findNearestNodes, looksLikeCoordinates, scoreNodeMatch } from '../lib/searchMatch';
 
 // Leaflet needs a browser, so the map is left out when pages are built.
 const RouteMiniMap = dynamic(() => import('./RouteMiniMap'), { ssr: false });
@@ -53,6 +56,10 @@ export function RoutesDirectoryPage({
   const [disruptedOnly, setDisruptedOnly] = useState(false);
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
   const [showSuggestField, setShowSuggestField] = useState<'from' | 'to' | null>(null);
+  const [fallbackStops, setFallbackStops] = useState<{ placeName: string; node: TransitNode; distanceKm: number }[]>([]);
+  const [fallbackLoading, setFallbackLoading] = useState(false);
+  const pickedDirSuggestRef = useRef(false);
+  const lastDirMissRef = useRef('');
   const detailRef = useRef<HTMLDivElement | null>(null);
 
   function selectRoute(routeId: string) {
@@ -99,18 +106,64 @@ export function RoutesDirectoryPage({
 
   const stopSuggestions = useMemo(() => {
     if (!network || !showSuggestField) return [];
-    const q = (showSuggestField === 'from' ? fromQuery : toQuery).trim().toLowerCase();
+    const q = (showSuggestField === 'from' ? fromQuery : toQuery).trim();
     const pool = activeMode === 'metro' ? network.nodes.filter((n) => n.type === 'metro') : network.nodes;
-    const filtered = q
-      ? pool.filter(
-          (n) =>
-            n.name.toLowerCase().includes(q) ||
-            n.zone.toLowerCase().includes(q) ||
-            n.aliases.some((a) => a.toLowerCase().includes(q))
-        )
-      : pool.slice(0, 8);
-    return filtered.slice(0, 8);
+    if (!q) return pool.slice(0, 8);
+    return pool
+      .map((node) => ({ node, score: scoreNodeMatch(node, q) }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score || a.node.name.localeCompare(b.node.name))
+      .slice(0, 8)
+      .map((x) => x.node);
   }, [network, showSuggestField, fromQuery, toQuery, activeMode]);
+
+  // Map-search fallback: when no local stop matches a From/To query, geocode via Photon
+  // and suggest the closest transit stops to that landmark or shop.
+  useEffect(() => {
+    if (!network || !showSuggestField) {
+      setFallbackStops([]);
+      setFallbackLoading(false);
+      return;
+    }
+    const q = (showSuggestField === 'from' ? fromQuery : toQuery).trim();
+    if (q.length < 2 || stopSuggestions.length > 0) {
+      setFallbackStops([]);
+      setFallbackLoading(false);
+      return;
+    }
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setFallbackLoading(true);
+      try {
+        const places = await searchKolkataPlaces(q, 2, ctrl.signal);
+        if (ctrl.signal.aborted) return;
+        const pool = activeMode === 'metro' ? network.nodes.filter((n) => n.type === 'metro') : network.nodes;
+        const items: { placeName: string; node: TransitNode; distanceKm: number }[] = [];
+        const seen = new Set<string>();
+        for (const p of places) {
+          for (const near of findNearestNodes(pool, p.lat, p.lng, 2, 2.0)) {
+            if (seen.has(near.node.id)) continue;
+            seen.add(near.node.id);
+            items.push({ placeName: p.name, node: near.node, distanceKm: near.distanceKm });
+          }
+        }
+        setFallbackStops(items.slice(0, 6));
+        if (items.length === 0 && q.length >= 3 && !looksLikeCoordinates(q)) {
+          const key = `no_results:${q.toLowerCase()}`;
+          if (lastDirMissRef.current !== key) {
+            lastDirMissRef.current = key;
+            api.recordSearchMiss(q, 'directory', 'no_results');
+          }
+        }
+      } finally {
+        if (!ctrl.signal.aborted) setFallbackLoading(false);
+      }
+    }, 260);
+    return () => {
+      window.clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [network, showSuggestField, fromQuery, toQuery, stopSuggestions.length, activeMode]);
 
   const filteredRoutes = useMemo(() => {
     const base = catalog.filter((r) => r.mode === activeMode);
@@ -321,16 +374,35 @@ export function RoutesDirectoryPage({
               <div className="relative">
                 <input
                   value={fromQuery}
-                  onFocus={() => setShowSuggestField('from')}
-                  onBlur={() => window.setTimeout(() => setShowSuggestField(null), 160)}
+                  onFocus={() => {
+                    pickedDirSuggestRef.current = false;
+                    setShowSuggestField('from');
+                  }}
+                  onBlur={() => {
+                    const q = fromQuery.trim();
+                    const picked = pickedDirSuggestRef.current;
+                    window.setTimeout(() => {
+                      if (!picked && q.length >= 3 && !looksLikeCoordinates(q) && stopSuggestions.length > 0 && filteredRoutes.length === 0) {
+                        const key = `abandoned:${q.toLowerCase()}`;
+                        if (lastDirMissRef.current !== key) {
+                          lastDirMissRef.current = key;
+                          api.recordSearchMiss(q, 'directory', 'abandoned');
+                        }
+                      }
+                      setShowSuggestField(null);
+                    }, 160);
+                  }}
                   onChange={(e) => setFromQuery(e.target.value)}
                   placeholder="From stop (e.g. Sealdah, Howrah, Gariahat)..."
                   className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#004B8D]/20 focus:border-[#004B8D]"
                 />
-                {showSuggestField === 'from' && stopSuggestions.length > 0 && (
+                {showSuggestField === 'from' && (stopSuggestions.length > 0 || fallbackStops.length > 0 || fallbackLoading) && (
                   <StopSuggestionDropdown
                     nodes={stopSuggestions}
+                    fallbackStops={fallbackStops}
+                    fallbackLoading={fallbackLoading}
                     onPick={(n) => {
+                      pickedDirSuggestRef.current = true;
                       setFromQuery(n.name);
                       setShowSuggestField(null);
                     }}
@@ -349,16 +421,35 @@ export function RoutesDirectoryPage({
               <div className="relative">
                 <input
                   value={toQuery}
-                  onFocus={() => setShowSuggestField('to')}
-                  onBlur={() => window.setTimeout(() => setShowSuggestField(null), 160)}
+                  onFocus={() => {
+                    pickedDirSuggestRef.current = false;
+                    setShowSuggestField('to');
+                  }}
+                  onBlur={() => {
+                    const q = toQuery.trim();
+                    const picked = pickedDirSuggestRef.current;
+                    window.setTimeout(() => {
+                      if (!picked && q.length >= 3 && !looksLikeCoordinates(q) && stopSuggestions.length > 0 && filteredRoutes.length === 0) {
+                        const key = `abandoned:${q.toLowerCase()}`;
+                        if (lastDirMissRef.current !== key) {
+                          lastDirMissRef.current = key;
+                          api.recordSearchMiss(q, 'directory', 'abandoned');
+                        }
+                      }
+                      setShowSuggestField(null);
+                    }, 160);
+                  }}
                   onChange={(e) => setToQuery(e.target.value)}
                   placeholder="To stop (e.g. Airport, Salt Lake, Barisha)..."
                   className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#004B8D]/20 focus:border-[#004B8D]"
                 />
-                {showSuggestField === 'to' && stopSuggestions.length > 0 && (
+                {showSuggestField === 'to' && (stopSuggestions.length > 0 || fallbackStops.length > 0 || fallbackLoading) && (
                   <StopSuggestionDropdown
                     nodes={stopSuggestions}
+                    fallbackStops={fallbackStops}
+                    fallbackLoading={fallbackLoading}
                     onPick={(n) => {
+                      pickedDirSuggestRef.current = true;
                       setToQuery(n.name);
                       setShowSuggestField(null);
                     }}
@@ -508,9 +599,13 @@ export function RoutesDirectoryPage({
 
 function StopSuggestionDropdown({
   nodes,
+  fallbackStops,
+  fallbackLoading,
   onPick,
 }: {
   nodes: TransitNode[];
+  fallbackStops: { placeName: string; node: TransitNode; distanceKm: number }[];
+  fallbackLoading: boolean;
   onPick: (n: TransitNode) => void;
 }) {
   return (
@@ -526,6 +621,32 @@ function StopSuggestionDropdown({
           <span className="text-[10px] font-medium text-slate-400 shrink-0">{n.zone}</span>
         </button>
       ))}
+      {nodes.length === 0 && fallbackLoading && (
+        <div className="px-3.5 py-2 text-[11px] text-slate-500">Searching nearby stops on map...</div>
+      )}
+      {nodes.length === 0 && fallbackStops.length > 0 && (
+        <>
+          <div className="px-3.5 py-1 bg-blue-50/70 text-[10px] font-bold uppercase tracking-wider text-[#004B8D]">
+            Nearest stops from map search
+          </div>
+          {fallbackStops.map((f) => (
+            <button
+              key={`${f.placeName}_${f.node.id}`}
+              type="button"
+              onMouseDown={() => onPick(f.node)}
+              className="w-full text-left px-3.5 py-2 hover:bg-blue-50/40 border-b border-slate-100 last:border-b-0 flex items-center justify-between gap-2"
+            >
+              <div className="min-w-0">
+                <div className="text-xs font-semibold text-slate-800 truncate">{f.node.name}</div>
+                <div className="text-[10px] text-slate-500 truncate">
+                  Near {f.placeName} · {formatDistance(f.distanceKm)}
+                </div>
+              </div>
+              <span className="text-[10px] font-medium text-slate-400 shrink-0">{f.node.zone}</span>
+            </button>
+          ))}
+        </>
+      )}
     </div>
   );
 }

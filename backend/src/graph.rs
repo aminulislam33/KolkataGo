@@ -380,8 +380,10 @@ impl TransitGraph {
     }
 
     pub fn search_nodes(&self, query: &str, limit: usize) -> Vec<TransitNode> {
-        let q = query.trim().to_lowercase();
-        if q.is_empty() {
+        let raw_q = query.trim().to_lowercase();
+        let norm_q = normalize_search_text(query);
+        let comp_q = compact_search_text(query);
+        if norm_q.is_empty() && comp_q.is_empty() {
             let featured = [
                 "m_green_howrah",
                 "m_green_sealdah",
@@ -405,37 +407,20 @@ impl TransitGraph {
             return res;
         }
 
+        let q_tokens: Vec<&str> = norm_q.split_whitespace().collect();
         let mut scored: Vec<(i32, &TransitNode)> = Vec::new();
+
         for node in &self.nodes {
-            let name_l = node.name.to_lowercase();
-            let zone_l = node.zone.to_lowercase();
-            let mut score = 0;
-
-            if name_l == q {
-                score = 100;
-            } else if name_l.starts_with(&q) {
-                score = 80;
-            } else if node.aliases.iter().any(|a| a.to_lowercase() == q) {
-                score = 78;
-            } else if node.aliases.iter().any(|a| a.to_lowercase().starts_with(&q)) {
-                score = 65;
-            } else if name_l.contains(&q) {
-                score = 50;
-            } else if node.aliases.iter().any(|a| a.to_lowercase().contains(&q)) {
-                score = 45;
-            } else if zone_l.contains(&q) {
-                score = 20;
-            }
-
+            let score = score_node_match(node, &raw_q, &norm_q, &comp_q, &q_tokens);
             if score > 0 {
                 // Slight preference for Metro & Rail hubs in autocomplete.
-                score += match node.node_type {
+                let bonus = match node.node_type {
                     crate::models::NodeType::Metro => 6,
                     crate::models::NodeType::Rail => 4,
                     crate::models::NodeType::BusStop => 2,
                     _ => 0,
                 };
-                scored.push((score, node));
+                scored.push((score + bonus, node));
             }
         }
 
@@ -729,4 +714,300 @@ fn grid_cell(lat: f64, lng: f64, bounds: &Bounds, lat_step: f64, lng_step: f64) 
     let c = (((lng - bounds.min_lng) / lng_step).floor() as isize)
         .clamp(0, (GRID_SIZE - 1) as isize) as usize;
     r * GRID_SIZE + c
+}
+
+/// Normalizes text for stop matching: lowercases, turns punctuation/separators into single spaces,
+/// and collapses consecutive single-letter initials (so "B.E. College", "B. E. College", and
+/// "BE College" all become "be college").
+pub fn normalize_search_text(input: &str) -> String {
+    let spaced: String = input
+        .chars()
+        .flat_map(|c| {
+            if c.is_alphanumeric() {
+                c.to_lowercase().collect::<Vec<_>>()
+            } else {
+                vec![' ']
+            }
+        })
+        .collect();
+    let raw_tokens: Vec<&str> = spaced.split_whitespace().collect();
+    let mut out: Vec<String> = Vec::with_capacity(raw_tokens.len());
+    let mut i = 0;
+    while i < raw_tokens.len() {
+        let is_single_letter = |t: &str| t.len() == 1 && t.bytes().all(|b| b.is_ascii_alphabetic());
+        if is_single_letter(raw_tokens[i]) {
+            let mut j = i;
+            while j < raw_tokens.len() && is_single_letter(raw_tokens[j]) {
+                j += 1;
+            }
+            if j - i >= 2 {
+                out.push(raw_tokens[i..j].concat());
+                i = j;
+                continue;
+            }
+        }
+        out.push(raw_tokens[i].to_string());
+        i += 1;
+    }
+    out.join(" ")
+}
+
+/// Strips all non-alphanumeric characters and lowercases (so "B. E. College" == "becollege").
+pub fn compact_search_text(input: &str) -> String {
+    input
+        .chars()
+        .filter(|c| c.is_alphanumeric())
+        .flat_map(|c| c.to_lowercase())
+        .collect()
+}
+
+/// Bounded optimal string alignment (restricted Damerau-Levenshtein) distance.
+/// Returns `None` as soon as distance exceeds `max_dist`.
+fn damerau_levenshtein_within(a: &[char], b: &[char], max_dist: usize) -> Option<usize> {
+    let la = a.len();
+    let lb = b.len();
+    if la.abs_diff(lb) > max_dist {
+        return None;
+    }
+    if la == 0 {
+        return Some(lb);
+    }
+    if lb == 0 {
+        return Some(la);
+    }
+    let cols = lb + 1;
+    let mut dp = vec![0usize; (la + 1) * cols];
+    for i in 0..=la {
+        dp[i * cols] = i;
+    }
+    for j in 0..=lb {
+        dp[j] = j;
+    }
+    for i in 1..=la {
+        let mut row_min = usize::MAX;
+        for j in 1..=lb {
+            let cost = if a[i - 1] == b[j - 1] { 0 } else { 1 };
+            let mut val = (dp[(i - 1) * cols + j] + 1)
+                .min(dp[i * cols + j - 1] + 1)
+                .min(dp[(i - 1) * cols + j - 1] + cost);
+            if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
+                val = val.min(dp[(i - 2) * cols + j - 2] + 1);
+            }
+            dp[i * cols + j] = val;
+            if val < row_min {
+                row_min = val;
+            }
+        }
+        if row_min > max_dist {
+            return None;
+        }
+    }
+    let dist = dp[la * cols + lb];
+    (dist <= max_dist).then_some(dist)
+}
+
+fn max_fuzzy_edits(token_len: usize) -> usize {
+    if token_len >= 7 {
+        2
+    } else if token_len >= 4 {
+        1
+    } else {
+        0
+    }
+}
+
+fn score_node_match(
+    node: &TransitNode,
+    raw_q: &str,
+    norm_q: &str,
+    comp_q: &str,
+    q_tokens: &[&str],
+) -> i32 {
+    let name_l = node.name.to_lowercase();
+    let name_n = normalize_search_text(&node.name);
+    let name_c = compact_search_text(&node.name);
+    let zone_n = normalize_search_text(&node.zone);
+
+    let alias_forms: Vec<(String, String, String)> = node
+        .aliases
+        .iter()
+        .map(|a| (a.to_lowercase(), normalize_search_text(a), compact_search_text(a)))
+        .collect();
+
+    if name_l == raw_q || name_n == norm_q || (!comp_q.is_empty() && name_c == comp_q) {
+        return 110;
+    }
+    if alias_forms
+        .iter()
+        .any(|(l, n, c)| l == raw_q || n == norm_q || (!comp_q.is_empty() && c == comp_q))
+    {
+        return 100;
+    }
+    if name_n.starts_with(norm_q) || (comp_q.len() >= 2 && name_c.starts_with(comp_q)) {
+        return 88;
+    }
+    if alias_forms
+        .iter()
+        .any(|(_, n, c)| n.starts_with(norm_q) || (comp_q.len() >= 2 && c.starts_with(comp_q)))
+    {
+        return 80;
+    }
+    if name_n.contains(norm_q) || (comp_q.len() >= 2 && name_c.contains(comp_q)) {
+        return 66;
+    }
+    if alias_forms
+        .iter()
+        .any(|(_, n, c)| n.contains(norm_q) || (comp_q.len() >= 2 && c.contains(comp_q)))
+    {
+        return 60;
+    }
+
+    // Collect distinct candidate tokens from name and aliases for order-independent & fuzzy matching.
+    let mut cand_tokens: Vec<&str> = name_n.split_whitespace().collect();
+    for (_, n, _) in &alias_forms {
+        cand_tokens.extend(n.split_whitespace());
+    }
+
+    if !q_tokens.is_empty() {
+        let mut all_exact = true;
+        let mut all_fuzzy = true;
+        let mut total_edits = 0usize;
+
+        for qt in q_tokens {
+            if cand_tokens.iter().any(|ct| ct == qt || ct.contains(qt)) {
+                continue;
+            }
+            all_exact = false;
+            let qt_chars: Vec<char> = qt.chars().collect();
+            let max_d = max_fuzzy_edits(qt_chars.len());
+            if max_d == 0 {
+                all_fuzzy = false;
+                break;
+            }
+            let best = cand_tokens
+                .iter()
+                .filter_map(|ct| {
+                    let ct_chars: Vec<char> = ct.chars().collect();
+                    damerau_levenshtein_within(&qt_chars, &ct_chars, max_d)
+                })
+                .min();
+            match best {
+                Some(d) => total_edits += d,
+                None => {
+                    all_fuzzy = false;
+                    break;
+                }
+            }
+        }
+
+        if all_exact {
+            return 54;
+        }
+        if all_fuzzy && total_edits > 0 {
+            return (46 - (total_edits as i32) * 4).max(28);
+        }
+    }
+
+    if !norm_q.is_empty() && zone_n.contains(norm_q) {
+        return 22;
+    }
+    if q_tokens.len() == 1 && q_tokens[0].len() >= 5 {
+        let qt_chars: Vec<char> = q_tokens[0].chars().collect();
+        if zone_n
+            .split_whitespace()
+            .any(|zt| damerau_levenshtein_within(&qt_chars, &zt.chars().collect::<Vec<_>>(), 1).is_some())
+        {
+            return 16;
+        }
+    }
+    0
+}
+
+#[cfg(test)]
+mod search_tests {
+    use super::*;
+    use crate::models::NodeType;
+
+    fn sample_graph() -> TransitGraph {
+        let nodes = vec![
+            TransitNode {
+                id: "b_iiest_shibpur".into(),
+                name: "IIEST Shibpur / B.E. College".into(),
+                lat: 22.5594,
+                lng: 88.306,
+                node_type: NodeType::BusStop,
+                zone: "Howrah".into(),
+                aliases: vec!["IIEST".into(), "BESU".into()],
+                ac_available: false,
+                step_free: false,
+                covered: false,
+            },
+            TransitNode {
+                id: "m_blue_esplanade".into(),
+                name: "Esplanade Metro".into(),
+                lat: 22.563614,
+                lng: 88.35121,
+                node_type: NodeType::Metro,
+                zone: "Central".into(),
+                aliases: vec!["Dharmatala".into()],
+                ac_available: true,
+                step_free: true,
+                covered: true,
+            },
+            TransitNode {
+                id: "b_iiest_first_gate".into(),
+                name: "IIEST First Gate".into(),
+                lat: 22.5582,
+                lng: 88.3071,
+                node_type: NodeType::BusStop,
+                zone: "Howrah".into(),
+                aliases: vec![],
+                ac_available: false,
+                step_free: false,
+                covered: false,
+            },
+        ];
+        TransitGraph::from_network(NetworkFile {
+            city: "Kolkata".into(),
+            version: "test".into(),
+            generated_at: "2026-01-01T00:00:00Z".into(),
+            bounds: Bounds {
+                min_lat: 22.25,
+                max_lat: 23.07,
+                min_lng: 87.94,
+                max_lng: 88.86,
+            },
+            nodes,
+            edges: vec![],
+        })
+    }
+
+    #[test]
+    fn normalizes_dots_spaces_and_case() {
+        assert_eq!(normalize_search_text("B.E. College"), "be college");
+        assert_eq!(normalize_search_text("B. E. College"), "be college");
+        assert_eq!(normalize_search_text("BE  College"), "be college");
+        let g = sample_graph();
+        for q in ["BE College", "B.E. College", "B. E. College", "be-college", "BECollege", "besu"] {
+            let res = g.search_nodes(q, 5);
+            assert_eq!(res.first().map(|n| n.id.as_str()), Some("b_iiest_shibpur"), "failed for {q}");
+        }
+    }
+
+    #[test]
+    fn fuzzy_matches_typos_and_transpositions() {
+        let g = sample_graph();
+        assert_eq!(g.search_nodes("Sibpur", 5).first().map(|n| n.id.as_str()), Some("b_iiest_shibpur"));
+        assert_eq!(g.search_nodes("Sihbpur", 5).first().map(|n| n.id.as_str()), Some("b_iiest_shibpur"));
+        assert_eq!(g.search_nodes("Esplanad", 5).first().map(|n| n.id.as_str()), Some("m_blue_esplanade"));
+        assert!(g.search_nodes("zzzzqqqq", 5).is_empty());
+    }
+
+    #[test]
+    fn shows_nearby_gate_alongside_main_stop() {
+        let g = sample_graph();
+        let ids: Vec<String> = g.search_nodes("IIEST", 5).into_iter().map(|n| n.id).collect();
+        assert!(ids.contains(&"b_iiest_shibpur".to_string()));
+        assert!(ids.contains(&"b_iiest_first_gate".to_string()));
+    }
 }

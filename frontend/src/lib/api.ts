@@ -11,6 +11,9 @@ import type {
   RailTrainsResponse,
   RouteRequest,
   RouteResponse,
+  SearchMissReason,
+  SearchMissRecord,
+  SearchMissSurface,
   SiteStats,
   TrafficScenario,
   TransitNode,
@@ -61,6 +64,17 @@ export const api = {
     requestJson<NetworkLiveResponse>(`/network/live${scenarioQuery(scenario)}`),
   searchNodes: (q: string, limit = 10) =>
     requestJson<TransitNode[]>(`/nodes/search?q=${encodeURIComponent(q)}&limit=${limit}`),
+  recordSearchMiss: (query: string, surface: SearchMissSurface, reason: SearchMissReason) =>
+    fetch(`${API_BASE}/search/miss`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query, surface, reason }),
+      keepalive: true,
+    }).catch(() => undefined),
+  listSearchMisses: (token: string, limit = 50) =>
+    requestJson<SearchMissRecord[]>(`/admin/search-misses?limit=${limit}`, {
+      headers: adminHeaders(token),
+    }),
   computeRoutes: (payload: RouteRequest) =>
     requestJson<RouteResponse>('/route', {
       method: 'POST',

@@ -366,3 +366,15 @@ export interface ContributionRecord {
 export interface VoteContributionResponse {
   contribution: ContributionRecord;
 }
+
+export type SearchMissSurface = 'planner' | 'directory' | 'report' | 'api';
+export type SearchMissReason = 'no_results' | 'abandoned';
+
+export interface SearchMissRecord {
+  normalizedQuery: string;
+  sampleQuery: string;
+  surface: SearchMissSurface;
+  reason: SearchMissReason;
+  missCount: number;
+  lastSeenAt: string;
+}

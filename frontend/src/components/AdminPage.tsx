@@ -4,6 +4,7 @@ import type {
   ConditionsResponse,
   ContributionRecord,
   NetworkResponse,
+  SearchMissRecord,
   TrafficScenario,
 } from '../types/transit';
 import { api, ApiError } from '../lib/api';
@@ -144,6 +145,7 @@ function AdminTools({
 }) {
   const [pending, setPending] = useState<ContributionRecord[]>([]);
   const [approved, setApproved] = useState<ContributionRecord[]>([]);
+  const [misses, setMisses] = useState<SearchMissRecord[]>([]);
   const [conditions, setConditions] = useState<ConditionsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -157,20 +159,22 @@ function AdminTools({
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [waiting, live, cond] = await Promise.all([
+      const [waiting, live, cond, missed] = await Promise.all([
         api.listContributions('pending_review'),
         api.listContributions('approved'),
         api.getConditions(),
+        api.listSearchMisses(token, 50).catch(() => []),
       ]);
       setPending(waiting);
       setApproved(live);
       setConditions(cond);
+      setMisses(missed);
     } catch {
       setMessage({ ok: false, text: 'Could not load the review list. Please refresh.' });
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [token]);
 
   useEffect(() => {
     load();
@@ -290,6 +294,33 @@ function AdminTools({
           ))}
         </select>
       </section>
+
+      {misses.length > 0 && (
+        <section className="space-y-2">
+          <h2 className={SECTION_TITLE}>Unmatched &amp; abandoned searches ({misses.length})</h2>
+          <div className="rounded-2xl bg-white border border-slate-200 divide-y divide-slate-100 overflow-hidden">
+            {misses.map((m) => (
+              <div
+                key={`${m.normalizedQuery}_${m.surface}_${m.reason}`}
+                className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-sm"
+              >
+                <div className="min-w-0">
+                  <span className="font-semibold text-slate-900">{m.sampleQuery}</span>
+                  <span className="ml-2 text-[11px] text-slate-400">
+                    {m.surface} · {m.reason === 'no_results' ? 'no results' : 'no pick'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 shrink-0 text-xs text-slate-500">
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 font-bold text-slate-700">
+                    {m.missCount}×
+                  </span>
+                  <span>{timeAgo(m.lastSeenAt)}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {approved.length > 0 && (
         <section className="space-y-2">

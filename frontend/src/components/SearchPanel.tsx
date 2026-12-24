@@ -148,7 +148,6 @@ export function SearchPanel({
   const [savingSlotMsg, setSavingSlotMsg] = useState<string | null>(null);
   const [sheetState, setSheetState] = useState<'peek' | 'half' | 'full'>('half');
   const [sheetHeightPx, setSheetHeightPx] = useState<number | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
@@ -157,11 +156,14 @@ export function SearchPanel({
   const dragStartRef = useRef<{
     y: number;
     height: number;
+    maxH: number;
     scrollable: HTMLElement | null;
     committed: boolean;
     source: 'pointer' | 'touch';
   } | null>(null);
   const lastHeightRef = useRef<number | null>(null);
+  const dragRafRef = useRef<number | null>(null);
+  const pendingTransformRef = useRef<number | null>(null);
   const suppressClickRef = useRef(false);
   const sheetStateRef = useRef<'peek' | 'half' | 'full'>('half');
   sheetStateRef.current = sheetState;
@@ -220,6 +222,14 @@ export function SearchPanel({
 
   function applySheetPreset(preset: 'peek' | 'half' | 'full') {
     lastHeightRef.current = null;
+    const el = sheetRef.current;
+    if (el) {
+      el.style.transform = '';
+      el.style.willChange = '';
+      el.style.height = '';
+      el.style.maxHeight = '';
+      el.style.transition = '';
+    }
     setSheetHeightPx(null);
     setSheetState(preset);
     if (onSheetLayoutChange && isMobile) {
@@ -228,28 +238,73 @@ export function SearchPanel({
     }
   }
 
-  function applySheetHeight(nextH: number) {
+  // Promote the sheet to a GPU compositor layer once when a drag starts, then slide strictly
+  // with transform: translate3d(0, Ypx, 0) — zero React re-renders and zero layout reflows per frame.
+  function beginSheetDragVisual(el: HTMLElement, startHeight: number, maxH: number) {
+    el.style.transition = 'none';
+    el.style.willChange = 'transform';
+    el.style.height = `${maxH}px`;
+    el.style.maxHeight = `${maxH}px`;
+    el.style.transform = `translate3d(0, ${Math.max(0, maxH - startHeight)}px, 0)`;
+    lastHeightRef.current = startHeight;
+  }
+
+  function scheduleSheetTransform(el: HTMLElement, nextH: number, maxH: number) {
     lastHeightRef.current = nextH;
-    setSheetHeightPx(nextH);
-    const ratio = nextH / window.innerHeight;
-    if (nextH < 210) setSheetState('peek');
-    else if (ratio > 0.72) setSheetState('full');
-    else setSheetState('half');
+    pendingTransformRef.current = Math.max(0, maxH - nextH);
+    if (dragRafRef.current !== null) return;
+    dragRafRef.current = window.requestAnimationFrame(() => {
+      dragRafRef.current = null;
+      const offsetY = pendingTransformRef.current;
+      if (offsetY !== null) {
+        el.style.transform = `translate3d(0, ${offsetY}px, 0)`;
+      }
+    });
   }
 
   function finishSheetDrag() {
+    if (dragRafRef.current !== null) {
+      window.cancelAnimationFrame(dragRafRef.current);
+      dragRafRef.current = null;
+    }
+    pendingTransformRef.current = null;
     const wasCommitted = dragStartRef.current?.committed ?? false;
     const finalHeight = lastHeightRef.current;
+    const maxH = dragStartRef.current?.maxH ?? Math.round(window.innerHeight * 0.9);
     dragStartRef.current = null;
-    setIsDragging(false);
-    if (wasCommitted) {
-      suppressClickRef.current = true;
-      window.setTimeout(() => {
-        suppressClickRef.current = false;
-      }, 250);
-    }
-    if (wasCommitted && onSheetLayoutChange && isMobile && finalHeight !== null) {
-      onSheetLayoutChange(finalHeight / window.innerHeight, true);
+
+    if (!wasCommitted) return;
+
+    suppressClickRef.current = true;
+    window.setTimeout(() => {
+      suppressClickRef.current = false;
+    }, 250);
+
+    const el = sheetRef.current;
+    if (finalHeight !== null) {
+      if (el) {
+        el.style.transition = 'none';
+        el.style.transform = '';
+        el.style.willChange = '';
+        el.style.height = `${finalHeight}px`;
+        el.style.maxHeight = `${maxH}px`;
+        // Restore preset transition on the next frame so Map/Split/Full taps still animate smoothly.
+        window.requestAnimationFrame(() => {
+          el.style.transition = '';
+        });
+      }
+      const ratio = finalHeight / window.innerHeight;
+      setSheetHeightPx(finalHeight);
+      if (finalHeight < 210) setSheetState('peek');
+      else if (ratio > 0.72) setSheetState('full');
+      else setSheetState('half');
+      if (onSheetLayoutChange && isMobile) {
+        onSheetLayoutChange(ratio, true);
+      }
+    } else if (el) {
+      el.style.transform = '';
+      el.style.willChange = '';
+      el.style.transition = '';
     }
   }
 
@@ -289,6 +344,7 @@ export function SearchPanel({
       dragStartRef.current = {
         y: e.touches[0].clientY,
         height: rect.height,
+        maxH: Math.round(window.innerHeight * 0.9),
         scrollable,
         committed: false,
         source: 'touch',
@@ -306,12 +362,11 @@ export function SearchPanel({
           return;
         }
         drag.committed = true;
-        setIsDragging(true);
+        beginSheetDragVisual(el, drag.height, drag.maxH);
       }
       if (e.cancelable) e.preventDefault();
       const minH = 140;
-      const maxH = Math.round(window.innerHeight * 0.9);
-      applySheetHeight(Math.max(minH, Math.min(maxH, Math.round(drag.height + deltaY))));
+      scheduleSheetTransform(el, Math.max(minH, Math.min(drag.maxH, Math.round(drag.height + deltaY))), drag.maxH);
     };
 
     const onTouchEnd = () => {
@@ -331,6 +386,10 @@ export function SearchPanel({
     el.addEventListener('touchcancel', onTouchEnd);
     el.addEventListener('click', onClickCapture, true);
     return () => {
+      if (dragRafRef.current !== null) {
+        window.cancelAnimationFrame(dragRafRef.current);
+        dragRafRef.current = null;
+      }
       el.removeEventListener('touchstart', onTouchStart);
       el.removeEventListener('touchmove', onTouchMove);
       el.removeEventListener('touchend', onTouchEnd);
@@ -344,18 +403,21 @@ export function SearchPanel({
     // Real touch events outside the handle are handled by the non-passive touch listeners above.
     if (!fromHandle && e.pointerType === 'touch') return;
     if (shouldIgnoreSheetDragTarget(e.target, fromHandle)) return;
-    const rect = sheetRef.current?.getBoundingClientRect();
-    if (!rect) return;
+    const el = sheetRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const maxH = Math.round(window.innerHeight * 0.9);
     const scrollable = !fromHandle && e.target instanceof Element
       ? (e.target.closest('.overflow-y-auto') as HTMLElement | null)
       : null;
     if (fromHandle) {
       e.currentTarget.setPointerCapture(e.pointerId);
-      setIsDragging(true);
+      beginSheetDragVisual(el, rect.height, maxH);
     }
     dragStartRef.current = {
       y: e.clientY,
       height: rect.height,
+      maxH,
       scrollable,
       committed: fromHandle,
       source: 'pointer',
@@ -365,6 +427,8 @@ export function SearchPanel({
   function handleSheetPointerMove(e: React.PointerEvent<HTMLElement>) {
     const drag = dragStartRef.current;
     if (!drag || drag.source !== 'pointer') return;
+    const el = sheetRef.current;
+    if (!el) return;
     const deltaY = drag.y - e.clientY;
     if (!drag.committed) {
       if (Math.abs(deltaY) < 6) return;
@@ -373,11 +437,10 @@ export function SearchPanel({
         return;
       }
       drag.committed = true;
-      setIsDragging(true);
+      beginSheetDragVisual(el, drag.height, drag.maxH);
     }
     const minH = 140;
-    const maxH = Math.round(window.innerHeight * 0.9);
-    applySheetHeight(Math.max(minH, Math.min(maxH, Math.round(drag.height + deltaY))));
+    scheduleSheetTransform(el, Math.max(minH, Math.min(drag.maxH, Math.round(drag.height + deltaY))), drag.maxH);
   }
 
   function handleSheetPointerEnd(e: React.PointerEvent<HTMLElement>) {
@@ -641,9 +704,7 @@ export function SearchPanel({
           ? { height: `${sheetHeightPx}px`, maxHeight: '90dvh' }
           : undefined
       }
-      className={`fixed inset-x-0 bottom-0 z-30 w-full rounded-t-3xl md:rounded-2xl md:inset-x-auto md:top-4 md:left-4 md:bottom-4 md:w-[392px] flex flex-col bg-white border border-slate-200/90 shadow-[0_-10px_35px_rgba(15,23,42,0.14)] md:shadow-float overflow-hidden pointer-events-auto pb-safe md:pb-0 ${
-        isDragging ? '' : 'transition-[height,max-height] duration-200 ease-out'
-      } ${
+      className={`fixed inset-x-0 bottom-0 z-30 w-full rounded-t-3xl md:rounded-2xl md:inset-x-auto md:top-4 md:left-4 md:bottom-4 md:w-[392px] flex flex-col bg-white border border-slate-200/90 shadow-[0_-10px_35px_rgba(15,23,42,0.14)] md:shadow-float overflow-hidden pointer-events-auto pb-safe md:pb-0 transition-[height,max-height] duration-200 ease-out [contain:layout_style] ${
         sheetHeightPx !== null && isMobile
           ? ''
           : sheetState === 'peek'
@@ -1127,7 +1188,7 @@ export function SearchPanel({
             onReportLeg={onReportLeg}
           />
         ) : (
-          <div className="flex-1 overflow-y-auto slim-scroll p-3.5 space-y-2.5">
+          <div className="flex-1 overflow-y-auto overscroll-y-contain slim-scroll p-3.5 space-y-2.5">
             {loadingRoutes && (
               <div className="space-y-2.5" aria-busy="true" aria-label="Loading route options">
                 <div className="grid grid-cols-3 gap-1.5">

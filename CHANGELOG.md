@@ -5,6 +5,14 @@ This project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PA
 
 ---
 
+## [1.10.2] — 2026-12-24
+
+### Fixed
+- **Mobile planner sheet lag:** Eliminated per-frame React re-renders and CSS `height` reflows while dragging the mobile bottom sheet by animating strictly with GPU-composited `transform: translate3d(0, Ypx, 0)` throttled to `requestAnimationFrame`, committing state and map layout updates once on release. Added `[contain:layout_style]` on the sheet and `overscroll-y-contain` on the route list.
+- **Android Build:** Bumped `versionCode` to `13` and `versionName` to `1.10.2`.
+
+---
+
 ## [1.10.1] — 2026-12-24
 
 ### Added

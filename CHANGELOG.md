@@ -5,6 +5,28 @@ This project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PA
 
 ---
 
+## [1.11.0] — 2026-12-25
+
+### Added
+- **Show more routes:** The planner lists the best few routes first, with a button for the rest.
+- **Rider-confirmed fares:** The Barasat–B.Garden bus now shows ₹12 to Exide, ₹14 to Hazra, and ₹28 to Eco Park from B.Garden. The Barasat fare (₹40) is an estimate.
+- **Try again button** when a route search fails, and clear messages when location or the connection does not work.
+
+### Changed
+- **Smoother on phones:** Less freezing when typing, opening the planner, moving the map, and reconnecting. Images are now WebP.
+- **Live updates in place:** Routes refresh without closing the one you have open.
+- **Walking counts double** when the planner compares routes. The quickest option can be a few minutes slower on some trips, occasionally more.
+
+### Fixed
+- **Nearest boarding stop:** The planner no longer tells you to walk ahead to a later stop of the same bus, such as Shalimar instead of IIEST First Gate for RT-6 and Barasat–B.Garden.
+- **Shibpur stops:** IIEST First Gate moved to its real position, and RT-6 and Barasat–B.Garden now stop at Godown Gate instead of College Ghat.
+- **Green Line hours:** 06:00–22:30, and 09:00–22:30 on Sundays.
+- **Backtracking routes:** Removed rides that pass the same stop twice.
+- **iPhone:** The page no longer zooms in when you tap a text field.
+- **Android Build:** Bumped `versionCode` to `16` and `versionName` to `1.11.0`.
+
+---
+
 ## [1.10.4] — 2026-12-24
 
 ### Fixed

@@ -304,6 +304,11 @@ pub fn compute_routes(
 
     let mut routes: Vec<RouteOption> = candidates.into_iter().map(|c| c.option).collect();
 
+    // Looking for alternatives can produce rides that go past the boarding stop and back again.
+    if !routes.iter().all(rides_past_a_stop_twice) {
+        routes.retain(|r| !rides_past_a_stop_twice(r));
+    }
+
     // Put user's preferred objective route first, then sort cleanly.
     routes.sort_by(|a, b| {
         let a_pref = a.primary_objective == req.preferred_objective;
@@ -340,6 +345,14 @@ pub fn compute_routes(
         rail_timetable_loaded: timetable.loaded,
         routes,
     }
+}
+
+/// True if a single ride visits the same stop more than once, so part of it is pointless.
+fn rides_past_a_stop_twice(route: &RouteOption) -> bool {
+    route.legs.iter().any(|leg| {
+        let mut seen = HashSet::new();
+        leg.mode != TransportMode::Walk && !leg.stops.iter().all(|s| seen.insert(s.id.as_str()))
+    })
 }
 
 fn is_duplicate(existing: &[BuiltPath], candidate: &BuiltPath) -> bool {

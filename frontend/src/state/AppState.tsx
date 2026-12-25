@@ -29,7 +29,7 @@ import type {
 } from '../types/transit';
 import type { ReportDraft } from '../components/ReportModal';
 import { useSlowLoading } from '../components/Loading';
-import { api } from '../lib/api';
+import { api, friendlyError } from '../lib/api';
 import { applyLiveNetwork } from '../lib/liveNetwork';
 import { pageFromLegacyHash, pageFromPath, pathFor } from '../lib/pages';
 import { addRecentTrip } from '../lib/storage';
@@ -42,11 +42,34 @@ const DEFAULT_ORIGIN: PlacePoint = {
   nodeId: 'm_blue_esplanade',
 };
 
+/** The only pages that show routes. The network is a large download, so the others skip it. */
+const NETWORK_PAGES: ReadonlySet<AppPage | undefined> = new Set<AppPage>([
+  'planner',
+  'routes',
+  'metro',
+  'contribute',
+  'admin',
+]);
+
 function routeLegSignature(opt: RouteOption): string {
   return opt.legs
     .filter((l) => l.mode !== 'walk')
     .map((l) => `${l.mode}:${l.routeId}`)
     .join('|');
+}
+
+/**
+ * The server makes new ids for every answer. Reusing the old id for the same trip keeps the
+ * selection, the open itinerary and the map view in place when routes refresh by themselves.
+ */
+function keepRouteIds(next: RouteOption[], prev: RouteOption[]): RouteOption[] {
+  const known = new Map(prev.map((r) => [routeLegSignature(r), r.id]));
+  return next.map((route) => {
+    const signature = routeLegSignature(route);
+    const id = known.get(signature);
+    known.delete(signature);
+    return id ? { ...route, id } : route;
+  });
 }
 
 /** Lives above the pages, so a planned trip and the loaded network survive moving between them. */
@@ -62,7 +85,13 @@ function useAppStateValue() {
     () => baseNetwork && applyLiveNetwork(baseNetwork, liveNetwork),
     [baseNetwork, liveNetwork]
   );
-  const slowNetwork = useSlowLoading(!network);
+  // Stays on once needed, so that moving between pages keeps the live connection.
+  const [needsNetwork, setNeedsNetwork] = useState(false);
+  const onNetworkPage = NETWORK_PAGES.has(page);
+  useEffect(() => {
+    if (onNetworkPage) setNeedsNetwork(true);
+  }, [onNetworkPage]);
+  const slowNetwork = useSlowLoading(needsNetwork && !network);
   // The viewer's own pick; undefined follows the city-wide default.
   const chosenScenarioRef = useRef<TrafficScenario | undefined>(undefined);
   const [conditions, setConditions] = useState<ConditionsResponse | null>(null);
@@ -111,8 +140,12 @@ function useAppStateValue() {
   const routeReqIdRef = useRef(0);
   const originRef = useRef<PlacePoint | null>(origin);
   const routesRef = useRef<RouteOption[]>(routes);
+  // The request behind the routes on screen; null when there are none to keep.
+  const shownRequestRef = useRef<string | null>(null);
   originRef.current = origin;
   routesRef.current = routes;
+  const selectedRouteIdRef = useRef<string | null>(selectedRouteId);
+  selectedRouteIdRef.current = selectedRouteId;
 
   const navigate = useCallback((next: AppPage) => router.push(pathFor(next)), [router]);
 
@@ -131,15 +164,25 @@ function useAppStateValue() {
   useEffect(() => {
     const key = 'kolkata_go_visited_session';
     const already = sessionStorage.getItem(key);
-    const req = already ? api.getStats() : api.recordVisit();
-    req
-      .then((s) => {
-        setStats(s);
-        if (!already) sessionStorage.setItem(key, '1');
-      })
-      .catch(() => {
-        // Backend may still be booting.
-      });
+    let retry: number | undefined;
+    let stopped = false;
+    const load = () => {
+      const req = already ? api.getStats() : api.recordVisit();
+      req
+        .then((s) => {
+          setStats(s);
+          if (!already) sessionStorage.setItem(key, '1');
+        })
+        .catch(() => {
+          // Backend may still be booting.
+          if (!stopped) retry = window.setTimeout(load, 10000);
+        });
+    };
+    load();
+    return () => {
+      stopped = true;
+      window.clearTimeout(retry);
+    };
   }, []);
 
   const showToast = useCallback((msg: string) => {
@@ -153,7 +196,8 @@ function useAppStateValue() {
 
   const refreshNetwork = useCallback(async () => {
     try {
-      setBaseNetwork(await api.getNetwork());
+      const next = await api.getNetworkIfChanged();
+      if (next) setBaseNetwork(next);
       return true;
     } catch {
       return false;
@@ -185,6 +229,7 @@ function useAppStateValue() {
   // Load initial graph + conditions + subscribe to real-time SSE updates.
   // The full network is large, so it is only fetched again when routes themselves change.
   useEffect(() => {
+    if (!needsNetwork) return;
     // A sleeping server can refuse the first requests, so keep asking until it answers.
     let retry: number | undefined;
     let stopped = false;
@@ -202,12 +247,13 @@ function useAppStateValue() {
       window.clearTimeout(retry);
       unsub();
     };
-  }, [refreshNetwork, refreshData]);
+  }, [needsNetwork, refreshNetwork, refreshData]);
 
   // Request live GPS only when user enters the planner.
   const requestGps = useCallback((isAuto = false) => {
     if (!navigator.geolocation) {
       setGpsStatus('fallback');
+      if (!isAuto) showToast('This device does not share its location. Type your start.');
       return;
     }
     setGpsStatus('locating');
@@ -235,8 +281,15 @@ function useAppStateValue() {
           showToast('Outside Kolkata coverage — defaulted start to Esplanade');
         }
       },
-      () => {
+      (err) => {
         setGpsStatus('fallback');
+        // The automatic attempt fails quietly; a tap on the button deserves an answer.
+        if (isAuto) return;
+        showToast(
+          err.code === err.PERMISSION_DENIED
+            ? 'Location is blocked. Allow it in settings or type your start.'
+            : 'Could not find your location. Try again or type your start.'
+        );
       },
       { enableHighAccuracy: true, timeout: 6000, maximumAge: 60000 }
     );
@@ -254,6 +307,7 @@ function useAppStateValue() {
     const reqId = ++routeReqIdRef.current;
 
     if (!origin || !destination) {
+      shownRequestRef.current = null;
       setRoutes([]);
       setSelectedRouteId(null);
       setSnappedInfo(null);
@@ -263,8 +317,23 @@ function useAppStateValue() {
     }
     const ctrl = new AbortController();
     routeAbortRef.current = ctrl;
-    setLoadingRoutes(true);
-    setRouteError(null);
+    const requestKey = JSON.stringify([
+      origin,
+      destination,
+      objective,
+      luggage,
+      preferAc,
+      departAt,
+      dayOfWeek,
+      chosenScenarioRef.current ?? null,
+    ]);
+    // Only live conditions changed: update the routes in place instead of hiding them.
+    const isRefresh = shownRequestRef.current === requestKey;
+    if (!isRefresh) {
+      shownRequestRef.current = null;
+      setLoadingRoutes(true);
+      setRouteError(null);
+    }
     try {
       const res = await api.computeRoutes(
         {
@@ -284,9 +353,13 @@ function useAppStateValue() {
       );
       if (ctrl.signal.aborted || routeReqIdRef.current !== reqId) return;
       const prevRoutes = routesRef.current;
-      setRoutes(res.routes);
-      setHighlightedLegIndex(null);
-      if (res.routes.length > 0) {
+      const nextRoutes = isRefresh ? keepRouteIds(res.routes, prevRoutes) : res.routes;
+      const selectionKept =
+        isRefresh && nextRoutes.some((r) => r.id === selectedRouteIdRef.current);
+      shownRequestRef.current = requestKey;
+      setRoutes(nextRoutes);
+      if (!selectionKept) setHighlightedLegIndex(null);
+      if (!isRefresh && nextRoutes.length > 0) {
         addRecentTrip(origin, destination);
         setRecentTripsVersion((v) => v + 1);
       }
@@ -298,25 +371,27 @@ function useAppStateValue() {
         destination: res.destinationSnappedCount,
       });
       setSelectedRouteId((prev) => {
-        if (prev && res.routes.some((r) => r.id === prev)) return prev;
+        if (prev && nextRoutes.some((r) => r.id === prev)) return prev;
         // Backend generates a fresh UUID per request; preserve selection by matching legs on refresh.
         if (prev) {
           const prevOpt = prevRoutes.find((r) => r.id === prev);
           if (prevOpt) {
             const sig = routeLegSignature(prevOpt);
-            const matched = res.routes.find((r) => routeLegSignature(r) === sig);
+            const matched = nextRoutes.find((r) => routeLegSignature(r) === sig);
             if (matched) return matched.id;
           }
         }
-        return res.routes[0]?.id ?? null;
+        return nextRoutes[0]?.id ?? null;
       });
     } catch (err) {
       if (ctrl.signal.aborted || routeReqIdRef.current !== reqId) return;
-      setRouteError(
-        err instanceof Error
-          ? err.message
-          : 'Unable to reach the routing backend. Make sure the Rust server is running.'
-      );
+      // The routes on screen still belong to this trip, so a failed refresh leaves them alone.
+      if (isRefresh) return;
+      setRoutes([]);
+      setSelectedRouteId(null);
+      setSnappedInfo(null);
+      setHighlightedLegIndex(null);
+      setRouteError(friendlyError(err));
     } finally {
       if (routeReqIdRef.current === reqId) setLoadingRoutes(false);
     }
@@ -458,6 +533,7 @@ function useAppStateValue() {
     snappedInfo,
     loadingRoutes,
     routeError,
+    retryRoutes: compute,
     visibleModes,
     setVisibleModes,
     showIncidents,

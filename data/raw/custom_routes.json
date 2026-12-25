@@ -12698,6 +12698,16 @@
     {
       "routeId": "bus_barasat_bgarden",
       "routeName": "Bus Barasat–B. Garden (Airport–New Town–Sector V–Ruby–Gariahat–Nabanna)",
+      "knownFares": {
+        "note": "Exide, Hazra and Eco Park confirmed by a rider in December 2026 (Eco Park fare is for Gate 1). Barasat is estimated at the same rate per km.",
+        "from": "b_botanical_garden",
+        "fares": {
+          "b_exide": 12,
+          "b_hazra": 14,
+          "b_ecopark": 28,
+          "b_barasat": 40
+        }
+      },
       "mode": "bus",
       "corridor": "Barasat–Botanical Garden",
       "lineColor": "#0284c7",

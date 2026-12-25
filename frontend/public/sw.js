@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kolkata-go-v2';
+const CACHE_NAME = 'kolkata-go-v3';
 const APP_SHELL = [
   '/',
   '/planner',
@@ -6,7 +6,7 @@ const APP_SHELL = [
   '/icon-192.png',
   '/icon-512.png',
   '/apple-touch-icon.png',
-  '/logo.png',
+  '/logo.webp',
 ];
 
 self.addEventListener('install', (event) => {

@@ -17,6 +17,15 @@
   }
 }
 
+/* iPhones zoom the whole page in when a field with smaller text gets focus. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

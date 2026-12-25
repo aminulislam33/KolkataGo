@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { applyKnownFares } from './known_fares.mjs';
 
 /**
  * Enriches the curated Kolkata multi-modal transit graph with REAL geometry
@@ -611,6 +612,9 @@ async function main() {
   };
   network.version = '1.1.0-osm-osrm';
   network.generatedAt = new Date().toISOString();
+  if (fs.existsSync(customRoutesPath)) {
+    applyKnownFares(network, JSON.parse(fs.readFileSync(customRoutesPath, 'utf8')).routes || []);
+  }
   fs.writeFileSync(NETWORK_PATH, JSON.stringify(network));
   console.log(`Saved enriched real-geometry graph -> ${NETWORK_PATH}`);
 }

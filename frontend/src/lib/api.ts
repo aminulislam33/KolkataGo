@@ -33,6 +33,15 @@ export class ApiError extends Error {
   }
 }
 
+/** What to tell the visitor. Browser errors such as "Failed to fetch" mean nothing to them. */
+export function friendlyError(err: unknown): string {
+  if (err instanceof ApiError && err.message.length <= 200 && !err.message.includes('<')) {
+    return err.message;
+  }
+  if (err instanceof ApiError) return 'The server had a problem. Please try again in a moment.';
+  return 'Could not reach the server. Check your connection and try again.';
+}
+
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const hasBody = init?.body !== undefined && init?.body !== null;
   const res = await fetch(`${API_BASE}${url}`, {
@@ -49,6 +58,26 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+let lastNetworkDigest: string | null = null;
+
+/**
+ * The full network, or null if it is the same as last time. Phones reconnect whenever the app is
+ * reopened, and reading this large answer again would freeze them for a moment. The comparison
+ * runs outside the main thread.
+ */
+async function getNetworkIfChanged(): Promise<NetworkResponse | null> {
+  const res = await fetch(`${API_BASE}/network`);
+  if (!res.ok) throw new ApiError(`Request failed (${res.status})`, res.status);
+  const body = await res.arrayBuffer();
+  // Missing on pages opened over plain http, which then always read the answer.
+  const hash = await globalThis.crypto?.subtle?.digest('SHA-256', body);
+  const digest = hash ? new Uint8Array(hash).join() : null;
+  if (digest && digest === lastNetworkDigest) return null;
+  const network = JSON.parse(new TextDecoder().decode(body)) as NetworkResponse;
+  lastNetworkDigest = digest;
+  return network;
+}
+
 function scenarioQuery(scenario?: TrafficScenario): string {
   return scenario ? `?scenario=${scenario}` : '';
 }
@@ -60,7 +89,7 @@ function adminHeaders(token: string) {
 export const api = {
   getStats: () => requestJson<SiteStats>('/stats'),
   recordVisit: () => requestJson<SiteStats>('/stats/visit', { method: 'POST' }),
-  getNetwork: () => requestJson<NetworkResponse>('/network'),
+  getNetworkIfChanged,
   getNetworkLive: (scenario?: TrafficScenario) =>
     requestJson<NetworkLiveResponse>(`/network/live${scenarioQuery(scenario)}`),
   searchNodes: (q: string, limit = 10) =>

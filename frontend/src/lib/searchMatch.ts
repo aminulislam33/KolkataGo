@@ -79,6 +79,80 @@ function maxFuzzyEdits(tokenLen: number): number {
   return 0;
 }
 
+interface NodeForms {
+  nameL: string;
+  nameN: string;
+  nameC: string;
+  aliasForms: { l: string; n: string; c: string }[];
+  candTokens: string[];
+}
+
+/** Names never change, so each one is prepared only once. */
+const nodeForms = new WeakMap<TransitNode, NodeForms>();
+
+function formsOf(node: TransitNode): NodeForms {
+  let forms = nodeForms.get(node);
+  if (!forms) {
+    const nameN = normalizeSearchText(node.name);
+    const aliasForms = (node.aliases ?? []).map((a) => ({
+      l: a.toLowerCase(),
+      n: normalizeSearchText(a),
+      c: compactSearchText(a),
+    }));
+    forms = {
+      nameL: node.name.toLowerCase(),
+      nameN,
+      nameC: compactSearchText(node.name),
+      aliasForms,
+      candTokens: [nameN, ...aliasForms.map((a) => a.n)].flatMap((t) => t.split(/\s+/).filter(Boolean)),
+    };
+    nodeForms.set(node, forms);
+  }
+  return forms;
+}
+
+/** Scores of the latest queries. A stop on many routes would otherwise be scored for each one. */
+const recentScores = new Map<string, WeakMap<TransitNode, number>>();
+const MAX_RECENT_QUERIES = 8;
+
+export function scoreNodeMatch(
+  node: TransitNode,
+  query: string,
+  options: { includeZone?: boolean } = {}
+): number {
+  const includeZone = options.includeZone ?? true;
+  const key = `${includeZone}|${query}`;
+  let scores = recentScores.get(key);
+  if (!scores) {
+    if (recentScores.size >= MAX_RECENT_QUERIES) {
+      recentScores.delete(recentScores.keys().next().value!);
+    }
+    scores = new WeakMap();
+    recentScores.set(key, scores);
+  }
+  let score = scores.get(node);
+  if (score === undefined) {
+    score = computeNodeScore(node, query, includeZone);
+    scores.set(node, score);
+  }
+  return score;
+}
+
+const HUB_BONUS: Partial<Record<TransitNode['type'], number>> = { metro: 6, rail: 4, bus_stop: 2 };
+
+/** Gives the same answer as the server's stop search, without the wait. */
+export function searchNodesLocally(nodes: TransitNode[], query: string, limit: number): TransitNode[] {
+  const scored: { node: TransitNode; score: number }[] = [];
+  for (const node of nodes) {
+    const score = scoreNodeMatch(node, query);
+    if (score > 0) scored.push({ node, score: score + (HUB_BONUS[node.type] ?? 0) });
+  }
+  scored.sort(
+    (a, b) => b.score - a.score || (a.node.name < b.node.name ? -1 : a.node.name > b.node.name ? 1 : 0)
+  );
+  return scored.slice(0, limit).map((s) => s.node);
+}
+
 /**
  * Scores a transit node against a free-text query using:
  * 1) raw/normalized/compact exact & prefix & substring matching on name and aliases
@@ -86,26 +160,13 @@ function maxFuzzyEdits(tokenLen: number): number {
  * 3) Damerau-Levenshtein fuzzy typo matching (e.g. "Sibpur" -> "Shibpur")
  * 4) optional zone matching
  */
-export function scoreNodeMatch(
-  node: TransitNode,
-  query: string,
-  options: { includeZone?: boolean } = {}
-): number {
-  const includeZone = options.includeZone ?? true;
+function computeNodeScore(node: TransitNode, query: string, includeZone: boolean): number {
   const rawQ = query.trim().toLowerCase();
   const normQ = normalizeSearchText(query);
   const compQ = compactSearchText(query);
   if (!normQ && !compQ) return 0;
 
-  const nameL = node.name.toLowerCase();
-  const nameN = normalizeSearchText(node.name);
-  const nameC = compactSearchText(node.name);
-  const aliases = node.aliases ?? [];
-  const aliasForms = aliases.map((a) => ({
-    l: a.toLowerCase(),
-    n: normalizeSearchText(a),
-    c: compactSearchText(a),
-  }));
+  const { nameL, nameN, nameC, aliasForms, candTokens } = formsOf(node);
 
   if (nameL === rawQ || nameN === normQ || (compQ && nameC === compQ)) return 110;
   if (aliasForms.some((a) => a.l === rawQ || a.n === normQ || (compQ && a.c === compQ))) return 100;
@@ -115,10 +176,6 @@ export function scoreNodeMatch(
   if (aliasForms.some((a) => a.n.includes(normQ) || (compQ.length >= 2 && a.c.includes(compQ)))) return 60;
 
   const qTokens = normQ.split(/\s+/).filter(Boolean);
-  const candTokens = [
-    ...nameN.split(/\s+/).filter(Boolean),
-    ...aliasForms.flatMap((a) => a.n.split(/\s+/).filter(Boolean)),
-  ];
 
   if (qTokens.length > 0) {
     let allExact = true;

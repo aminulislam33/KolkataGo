@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { ArrowRight, ArrowUpDown, Search, X } from 'lucide-react';
 import { DirectorySkeleton, WakingNotice } from './Loading';
@@ -37,6 +37,13 @@ const MODE_TABS: { id: TransportMode; label: string }[] = [
   { id: 'auto', label: 'Auto Corridors' },
 ];
 
+interface RouteEntry {
+  route: CatalogRoute;
+  score: number;
+  fromIdx: number;
+  toIdx: number;
+}
+
 const METRO_ORDER = ['Blue', 'Green', 'Orange', 'Purple', 'Yellow'];
 
 export function RoutesDirectoryPage({
@@ -62,14 +69,19 @@ export function RoutesDirectoryPage({
   const lastDirMissRef = useRef('');
   const detailRef = useRef<HTMLDivElement | null>(null);
 
-  function selectRoute(routeId: string) {
+  const selectRoute = useCallback((routeId: string) => {
     setSelectedRouteId(routeId);
     if (window.innerWidth < 1024) {
       window.setTimeout(() => {
         detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 60);
     }
-  }
+  }, []);
+
+  // Typing stays instant; the long route list follows as soon as the device can keep up.
+  const listQuery = useDeferredValue(query);
+  const listFrom = useDeferredValue(fromQuery);
+  const listTo = useDeferredValue(toQuery);
 
   useEffect(() => {
     setActiveMode(initialMode);
@@ -80,10 +92,10 @@ export function RoutesDirectoryPage({
   const coLocatedMap = useMemo(() => buildCoLocatedNodeMap(network), [network]);
   const endpointNodeIds = useMemo(
     () => ({
-      fromIds: resolveMatchingNodeIds(network, fromQuery, coLocatedMap),
-      toIds: resolveMatchingNodeIds(network, toQuery, coLocatedMap),
+      fromIds: resolveMatchingNodeIds(network, listFrom, coLocatedMap),
+      toIds: resolveMatchingNodeIds(network, listTo, coLocatedMap),
     }),
-    [network, fromQuery, toQuery, coLocatedMap]
+    [network, listFrom, listTo, coLocatedMap]
   );
 
   const metroLines = useMemo(() => {
@@ -167,17 +179,17 @@ export function RoutesDirectoryPage({
 
   const filteredRoutes = useMemo(() => {
     const base = catalog.filter((r) => r.mode === activeMode);
-    const out: { route: CatalogRoute; score: number; fromIdx: number; toIdx: number }[] = [];
+    const out: RouteEntry[] = [];
 
     for (const r of base) {
       if (acOnly && !r.ac) continue;
       if (disruptedOnly && !r.hasDisruption) continue;
 
       if (searchTab === 'code') {
-        const s = scoreRouteSearch(r, query);
+        const s = scoreRouteSearch(r, listQuery);
         if (s > 0) out.push({ route: r, score: s, fromIdx: -1, toIdx: -1 });
       } else {
-        const match = findStopMatchIndices(r, fromQuery, toQuery, endpointNodeIds);
+        const match = findStopMatchIndices(r, listFrom, listTo, endpointNodeIds);
         if (match.valid) {
           const segLen =
             match.fromIdx >= 0 && match.toIdx >= 0 ? Math.abs(match.toIdx - match.fromIdx) : 99;
@@ -186,7 +198,7 @@ export function RoutesDirectoryPage({
       }
     }
 
-    if (query.trim() || fromQuery.trim() || toQuery.trim()) {
+    if (listQuery.trim() || listFrom.trim() || listTo.trim()) {
       out.sort((a, b) => b.score - a.score || a.route.code.localeCompare(b.route.code, undefined, { numeric: true }));
     } else if (activeMode === 'metro') {
       out.sort((a, b) => {
@@ -197,7 +209,7 @@ export function RoutesDirectoryPage({
     }
 
     return out;
-  }, [catalog, activeMode, searchTab, query, fromQuery, toQuery, endpointNodeIds, acOnly, disruptedOnly]);
+  }, [catalog, activeMode, searchTab, listQuery, listFrom, listTo, endpointNodeIds, acOnly, disruptedOnly]);
 
   // Keep a valid selected route whenever filters change.
   const activeEntry = useMemo(() => {
@@ -514,69 +526,11 @@ export function RoutesDirectoryPage({
         ) : (
           <div className="grid lg:grid-cols-[400px_1fr] gap-5 items-start">
             {/* Left Route List */}
-            <div className="space-y-2 max-h-[52vh] lg:max-h-[calc(100vh-14rem)] overflow-y-auto slim-scroll pr-1">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1 pb-1">
-                {filteredRoutes.length} {filteredRoutes.length === 1 ? 'route' : 'routes'} found
-              </div>
-              {filteredRoutes.map(({ route, fromIdx, toIdx }) => {
-                const selected = activeEntry?.route.routeId === route.routeId;
-                const matchedSeg = fromIdx >= 0 && toIdx >= 0 ? Math.abs(toIdx - fromIdx) : null;
-                return (
-                  <button
-                    key={route.routeId}
-                    onClick={() => selectRoute(route.routeId)}
-                    className={`w-full text-left rounded-2xl border p-3.5 transition ${
-                      selected
-                        ? 'bg-white border-[#004B8D] ring-2 ring-[#004B8D]/15 shadow-float'
-                        : 'bg-white border-slate-200 hover:border-slate-300 shadow-sm'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span
-                          className="shrink-0 rounded-lg px-2 py-0.5 text-[11px] font-extrabold text-white tracking-tight"
-                          style={{ backgroundColor: route.lineColor }}
-                        >
-                          {route.code}
-                        </span>
-                        <span className="text-xs font-bold text-slate-900 truncate">
-                          {route.origin.name} → {route.destination.name}
-                        </span>
-                      </div>
-                      {route.ac && (
-                        <span className="shrink-0 rounded-full bg-sky-50 border border-sky-200 px-2 py-0.5 text-[10px] font-bold text-sky-700">
-                          AC
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="text-[11px] text-slate-500 mt-1 truncate">{route.routeName}</div>
-
-                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-slate-600">
-                      <span>{route.stops.length} stops</span>
-                      <span>·</span>
-                      <span>{formatDistance(route.totalDistanceKm)}</span>
-                      <span>·</span>
-                      <span>{formatDuration(route.totalTimeMin)}</span>
-                      <span>·</span>
-                      <span className={route.isBidirectional ? 'text-emerald-700' : 'text-amber-700'}>
-                        {route.isBidirectional ? 'Two-way' : 'One-way loop'}
-                      </span>
-                      {matchedSeg !== null && (
-                        <span className="ml-auto font-bold text-[#004B8D]">
-                          {matchedSeg} {matchedSeg === 1 ? 'stop' : 'stops'} apart
-                        </span>
-                      )}
-                      {route.hasDisruption && (
-                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
-                          Alert
-                        </span>
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+            <RouteList
+              entries={filteredRoutes}
+              selectedId={activeEntry?.route.routeId ?? null}
+              onSelect={selectRoute}
+            />
 
             {/* Right Detail Pane: Real Map Preview + Full Stop-by-Stop Timeline */}
             {activeEntry && (
@@ -596,6 +550,83 @@ export function RoutesDirectoryPage({
     </div>
   );
 }
+
+/** Separate from the page, so that typing does not redraw hundreds of cards on every key. */
+const RouteList = memo(function RouteList({
+  entries,
+  selectedId,
+  onSelect,
+}: {
+  entries: RouteEntry[];
+  selectedId: string | null;
+  onSelect: (routeId: string) => void;
+}) {
+  return (
+    <div className="space-y-2 max-h-[52vh] lg:max-h-[calc(100vh-14rem)] overflow-y-auto slim-scroll pr-1">
+      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1 pb-1">
+        {entries.length} {entries.length === 1 ? 'route' : 'routes'} found
+      </div>
+      {entries.map(({ route, fromIdx, toIdx }) => {
+        const selected = selectedId === route.routeId;
+        const matchedSeg = fromIdx >= 0 && toIdx >= 0 ? Math.abs(toIdx - fromIdx) : null;
+        return (
+          <button
+            key={route.routeId}
+            onClick={() => onSelect(route.routeId)}
+            className={`w-full text-left rounded-2xl border p-3.5 transition-colors [content-visibility:auto] [contain-intrinsic-size:auto_104px] ${
+              selected
+                ? 'bg-white border-[#004B8D] ring-2 ring-[#004B8D]/15 shadow-float'
+                : 'bg-white border-slate-200 hover:border-slate-300 shadow-sm'
+            }`}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span
+                  className="shrink-0 rounded-lg px-2 py-0.5 text-[11px] font-extrabold text-white tracking-tight"
+                  style={{ backgroundColor: route.lineColor }}
+                >
+                  {route.code}
+                </span>
+                <span className="text-xs font-bold text-slate-900 truncate">
+                  {route.origin.name} → {route.destination.name}
+                </span>
+              </div>
+              {route.ac && (
+                <span className="shrink-0 rounded-full bg-sky-50 border border-sky-200 px-2 py-0.5 text-[10px] font-bold text-sky-700">
+                  AC
+                </span>
+              )}
+            </div>
+
+            <div className="text-[11px] text-slate-500 mt-1 truncate">{route.routeName}</div>
+
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-slate-600">
+              <span>{route.stops.length} stops</span>
+              <span>·</span>
+              <span>{formatDistance(route.totalDistanceKm)}</span>
+              <span>·</span>
+              <span>{formatDuration(route.totalTimeMin)}</span>
+              <span>·</span>
+              <span className={route.isBidirectional ? 'text-emerald-700' : 'text-amber-700'}>
+                {route.isBidirectional ? 'Two-way' : 'One-way loop'}
+              </span>
+              {matchedSeg !== null && (
+                <span className="ml-auto font-bold text-[#004B8D]">
+                  {matchedSeg} {matchedSeg === 1 ? 'stop' : 'stops'} apart
+                </span>
+              )}
+              {route.hasDisruption && (
+                <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                  Alert
+                </span>
+              )}
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  );
+});
 
 function StopSuggestionDropdown({
   nodes,

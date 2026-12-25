@@ -19,9 +19,9 @@
     },
     {
       "id": "b_iiest_shibpur",
-      "name": "IIEST Shibpur / B.E. College",
-      "lat": 22.5594,
-      "lng": 88.306,
+      "name": "IIEST First Gate / B.E. College",
+      "lat": 22.55755,
+      "lng": 88.30682,
       "type": "bus_stop",
       "zone": "Howrah",
       "aliases": [
@@ -29,7 +29,10 @@
         "IIEST Shibpur",
         "BE College",
         "B.E. College",
-        "BESU"
+        "BESU",
+        "First Gate",
+        "IIEST First Gate",
+        "IIEST Shibpur First Gate"
       ],
       "acAvailable": false,
       "stepFree": false,
@@ -1842,6 +1845,22 @@
         "Chowrasta"
       ],
       "acAvailable": true,
+      "stepFree": false,
+      "covered": false
+    },
+    {
+      "id": "b_bakultala_howrah",
+      "name": "Bakultala (Botanical Garden / Howrah)",
+      "lat": 22.5616,
+      "lng": 88.2973,
+      "type": "bus_stop",
+      "zone": "Howrah",
+      "aliases": [
+        "Bakultala Howrah",
+        "Bakultala Shibpur",
+        "B.Garden Bakultala"
+      ],
+      "acAvailable": false,
       "stepFree": false,
       "covered": false
     },
@@ -4257,10 +4276,10 @@
       "zone": "East Kolkata"
     },
     {
-      "id": "b_college_ghat",
-      "name": "College Ghat (Shibpur)",
-      "lat": 22.562,
-      "lng": 88.3061,
+      "id": "b_godown_gate",
+      "name": "Godown Gate (Shibpur)",
+      "lat": 22.55904,
+      "lng": 88.3087,
       "type": "bus_stop",
       "zone": "Howrah"
     },
@@ -12629,9 +12648,9 @@
       "frequencyMin": 10,
       "stops": [
         "b_botanical_garden",
-        "b_bakultala",
+        "b_bakultala_howrah",
         "b_iiest_shibpur",
-        "b_college_ghat",
+        "b_godown_gate",
         "b_shalimar",
         "b_bataitala",
         "b_kazipara",
@@ -12670,9 +12689,9 @@
         "b_kazipara",
         "b_bataitala",
         "b_shalimar",
-        "b_college_ghat",
+        "b_godown_gate",
         "b_iiest_shibpur",
-        "b_bakultala",
+        "b_bakultala_howrah",
         "b_botanical_garden"
       ]
     },
@@ -12732,9 +12751,9 @@
         "b_kazipara",
         "b_bataitala",
         "b_shalimar",
-        "b_college_ghat",
+        "b_godown_gate",
         "b_iiest_shibpur",
-        "b_bakultala",
+        "b_bakultala_howrah",
         "b_botanical_garden"
       ]
     },

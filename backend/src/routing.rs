@@ -66,6 +66,10 @@ struct BuiltPath {
     mode_signature: String,
 }
 
+/// Riders count a minute on foot as about two on the bus. Without this, walking ahead to a later
+/// stop looks faster, although it only leads to the same bus.
+const WALK_WEIGHT: f64 = 2.0;
+
 const ORIGIN_STATE: SearchState = SearchState {
     node_idx: usize::MAX,
     mode: 0,
@@ -170,12 +174,12 @@ pub fn compute_routes(
         &dest_map,
         &avoided,
     ) {
-        if !is_duplicate(&candidates, &built) {
-            for &ei in &built.edge_signature {
-                used_penalties.insert(ei);
-            }
-            candidates.push(built);
+        // A trip with a change can share most of its way with a direct bus, which must still be
+        // offered. The same ride found twice is merged at the end.
+        for &ei in &built.edge_signature {
+            used_penalties.insert(ei);
         }
+        candidates.push(built);
     }
 
     // Generate genuinely distinct alternative transfer routes using iterative corridor penalties
@@ -302,7 +306,7 @@ pub fn compute_routes(
         });
     }
 
-    let mut routes: Vec<RouteOption> = candidates.into_iter().map(|c| c.option).collect();
+    let mut routes = keep_best_boarding(candidates);
 
     // Looking for alternatives can produce rides that go past the boarding stop and back again.
     if !routes.iter().all(rides_past_a_stop_twice) {
@@ -345,6 +349,29 @@ pub fn compute_routes(
         rail_timetable_loaded: timetable.loaded,
         routes,
     }
+}
+
+/// The same buses, only boarded or left at other stops, are one option to a rider. Keeps the
+/// version with the best balance of time and walking.
+fn keep_best_boarding(candidates: Vec<BuiltPath>) -> Vec<RouteOption> {
+    let cost = |o: &RouteOption| {
+        let walking: f64 = o
+            .legs
+            .iter()
+            .filter(|l| l.mode == TransportMode::Walk)
+            .map(|l| l.live_time_min)
+            .sum();
+        o.total_time_min + walking * (WALK_WEIGHT - 1.0)
+    };
+    let mut kept: Vec<BuiltPath> = Vec::new();
+    for candidate in candidates {
+        match kept.iter_mut().find(|k| k.mode_signature == candidate.mode_signature) {
+            Some(same) if cost(&candidate.option) < cost(&same.option) => *same = candidate,
+            Some(_) => {}
+            None => kept.push(candidate),
+        }
+    }
+    kept.into_iter().map(|c| c.option).collect()
 }
 
 /// True if a single ride visits the same stop more than once, so part of it is pointless.
@@ -410,7 +437,8 @@ fn find_direct_routes(
     let mut results: Vec<BuiltPath> = Vec::new();
 
     for route_idx in candidate_routes {
-        let mut best_elapsed: HashMap<SearchState, f64> = HashMap::new();
+        // Minutes with walking weighted; the real clock is `elapsed_min` in `prev`.
+        let mut best_cost: HashMap<SearchState, f64> = HashMap::new();
         let mut prev: HashMap<SearchState, PrevStep> = HashMap::new();
         let mut queue: VecDeque<SearchState> = VecDeque::new();
 
@@ -420,7 +448,7 @@ fn find_direct_routes(
                 mode: TransportMode::Walk.as_u8(),
                 route_idx: 0,
             };
-            best_elapsed.insert(start_state, cand.walk_time_min);
+            best_cost.insert(start_state, cand.walk_time_min * WALK_WEIGHT);
             prev.insert(
                 start_state,
                 PrevStep {
@@ -443,11 +471,11 @@ fn find_direct_routes(
         let mut best_goal: Option<(f64, SearchState, f64, f64)> = None;
 
         while let Some(state) = queue.pop_front() {
-            let cur_elapsed = match best_elapsed.get(&state) {
-                Some(&v) => v,
-                None => continue,
+            let Some(&cur_cost) = best_cost.get(&state) else {
+                continue;
             };
             let cur_step = prev.get(&state).cloned();
+            let cur_elapsed = cur_step.as_ref().map(|s| s.elapsed_min).unwrap_or(0.0);
 
             for &edge_idx in &graph.adj[state.node_idx] {
                 let edge = &graph.edges[edge_idx];
@@ -517,21 +545,22 @@ fn find_direct_routes(
                 };
 
                 let next_elapsed = cur_elapsed + wait_min + live_time;
+                let next_cost = cur_cost + wait_min + live_time;
                 let next_state = SearchState {
                     node_idx: edge.to,
                     mode: mode.as_u8(),
                     route_idx,
                 };
 
-                let is_better = best_elapsed
+                let is_better = best_cost
                     .get(&next_state)
-                    .map(|&old| next_elapsed + 1e-6 < old)
+                    .map(|&old| next_cost + 1e-6 < old)
                     .unwrap_or(true);
                 if !is_better {
                     continue;
                 }
 
-                best_elapsed.insert(next_state, next_elapsed);
+                best_cost.insert(next_state, next_cost);
                 prev.insert(
                     next_state,
                     PrevStep {
@@ -550,17 +579,17 @@ fn find_direct_routes(
                 );
 
                 if let Some(&(egress_km, egress_min)) = dest_map.get(&edge.to) {
-                    let total_time = next_elapsed + egress_min;
+                    let total_cost = next_cost + egress_min * WALK_WEIGHT;
                     let replace = best_goal
                         .as_ref()
-                        .map(|g| total_time < g.0)
+                        .map(|g| total_cost < g.0)
                         .unwrap_or(true);
                     if replace {
-                        best_goal = Some((total_time, next_state, egress_km, egress_min));
+                        best_goal = Some((total_cost, next_state, egress_km, egress_min));
                     }
-                } else {
-                    queue.push_back(next_state);
                 }
+                // Ride on even past a stop near the destination: a later one may be closer.
+                queue.push_back(next_state);
             }
         }
 
@@ -609,11 +638,11 @@ fn run_astar(
             route_idx: 0,
         };
         let access_cost = match objective {
-            RouteObjective::Fastest => cand.walk_time_min,
-            RouteObjective::Cheapest => cand.walk_time_min * 0.25,
-            RouteObjective::Shortest => cand.distance_km,
+            RouteObjective::Fastest => cand.walk_time_min * WALK_WEIGHT,
+            RouteObjective::Cheapest => cand.walk_time_min * 0.25 * WALK_WEIGHT,
+            RouteObjective::Shortest => cand.distance_km * WALK_WEIGHT * 1.5,
             RouteObjective::Comfort => {
-                cand.walk_time_min * (if req.luggage { 2.2 } else { 1.4 })
+                cand.walk_time_min * (if req.luggage { 3.0 } else { WALK_WEIGHT })
             }
         };
         let h = heuristic(graph, cand.node_idx, &req.destination, objective);
@@ -662,11 +691,11 @@ fn run_astar(
 
         if let Some(&(egress_km, egress_min)) = dest_map.get(&current.state.node_idx) {
             let egress_cost = match objective {
-                RouteObjective::Fastest => egress_min,
-                RouteObjective::Cheapest => egress_min * 0.25,
-                RouteObjective::Shortest => egress_km,
+                RouteObjective::Fastest => egress_min * WALK_WEIGHT,
+                RouteObjective::Cheapest => egress_min * 0.25 * WALK_WEIGHT,
+                RouteObjective::Shortest => egress_km * WALK_WEIGHT * 1.5,
                 RouteObjective::Comfort => {
-                    egress_min * (if req.luggage { 2.2 } else { 1.4 })
+                    egress_min * (if req.luggage { 3.0 } else { WALK_WEIGHT })
                 }
             };
             let total = current.g_score + egress_cost;
@@ -784,7 +813,15 @@ fn run_astar(
             };
 
             if let Some(pen_set) = penalized_edges {
-                if pen_set.contains(&edge_idx) && mode != TransportMode::Walk {
+                // Stretches within walking distance of either end stay as they are, or the search
+                // would rather walk along them than ride.
+                let near = |i: usize| {
+                    dest_map.contains_key(&i) || origin_cands.iter().any(|c| c.node_idx == i)
+                };
+                if pen_set.contains(&edge_idx)
+                    && mode != TransportMode::Walk
+                    && !(near(edge.from) && near(edge.to))
+                {
                     step_cost *= 3.2;
                 }
             }
@@ -1333,4 +1370,66 @@ fn round1(v: f64) -> f64 {
 
 fn round2(v: f64) -> f64 {
     (v * 100.0).round() / 100.0
+}
+
+#[cfg(test)]
+mod boarding_tests {
+    use super::*;
+    use crate::dynamic::OverlaySet;
+    use std::path::Path;
+
+    /// Searches the real network, leaving IIEST by its First Gate at 10:00 on a Wednesday.
+    fn from_iiest(lat: f64, lng: f64) -> Vec<RouteOption> {
+        let graph = TransitGraph::load_from_file("../data/kolkata_network.json").unwrap();
+        let timetable = SuburbanTimetable::load_from_file(Path::new("../data/suburban_timetable.json"));
+        let overlays = OverlaySet::compute(&graph, &[]);
+        let req: RouteRequest = serde_json::from_value(serde_json::json!({
+            "origin": { "lat": 22.5568, "lng": 88.3075 },
+            "destination": { "lat": lat, "lng": lng },
+            "preferredObjective": "fastest",
+            "avoidModes": [],
+            "luggage": false,
+            "preferAc": false,
+            "departAt": "10:00",
+            "dayOfWeek": 3
+        }))
+        .unwrap();
+        let normal = TrafficScenario::Normal;
+        compute_routes(&graph, overlays.get(normal), &timetable, normal, 0, &req).routes
+    }
+
+    fn direct_ride<'a>(routes: &'a [RouteOption], route_id: &str) -> Vec<&'a RouteLeg> {
+        routes
+            .iter()
+            .filter(|r| r.transfers == 0)
+            .flat_map(|r| &r.legs)
+            .filter(|l| l.route_id == route_id)
+            .collect()
+    }
+
+    #[test]
+    fn boards_at_the_nearest_stop_instead_of_walking_ahead() {
+        for (lat, lng, route_id) in [
+            (22.563614, 88.35121, "minibus_rt6_out"),
+            (22.5413, 88.3484, "bus_barasat_bgarden"),
+        ] {
+            let routes = from_iiest(lat, lng);
+            let rides = direct_ride(&routes, route_id);
+            assert_eq!(rides.len(), 1, "{route_id} should be offered exactly once");
+            assert_eq!(rides[0].from.id, "b_iiest_shibpur");
+        }
+    }
+
+    #[test]
+    fn trips_with_changes_also_start_at_the_nearest_stop() {
+        for (lat, lng) in [(22.563614, 88.35121), (22.5413, 88.3484)] {
+            for route in from_iiest(lat, lng) {
+                let first = route.legs.iter().find(|l| l.mode != TransportMode::Walk).unwrap();
+                // Every bus from Shalimar into town on these two routes passes First Gate before.
+                if ["minibus_rt6_out", "bus_barasat_bgarden"].contains(&first.route_id.as_str()) {
+                    assert_eq!(first.from.id, "b_iiest_shibpur", "{}", route.label);
+                }
+            }
+        }
+    }
 }

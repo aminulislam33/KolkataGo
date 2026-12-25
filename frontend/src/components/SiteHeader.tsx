@@ -54,11 +54,11 @@ export function SiteHeader({ activePage }: SiteHeaderProps) {
   }
 
   return (
-    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <header className="sticky top-0 z-40 bg-white/95 md:bg-white/90 md:backdrop-blur-md border-b border-slate-200/80">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <Link {...linkTo('home')} className="flex items-center gap-2.5 group shrink-0">
           <img
-            src="/logo.png"
+            src="/logo.webp"
             alt=""
             className="w-10 h-10 object-contain rounded-lg mix-blend-multiply group-hover:scale-105 transition-transform"
           />

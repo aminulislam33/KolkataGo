@@ -15,7 +15,7 @@ export const SITE_CONFIG = {
     github: 'https://github.com/aminulislam33',
     linkedin: 'https://www.linkedin.com/in/aminulee',
     location: 'IIEST Shibpur, Howrah - 711103, West Bengal',
-    photo: '/developer.jpg',
+    photo: '/developer.webp',
     bio: 'Built in Kolkata to make everyday commuting simpler, faster, and more transparent — uniting Metro, suburban rail, buses, minibuses, and shared autos with honest time/fare trade-offs, verified live disruption reports, and community-reviewed route updates.',
   },
   /** Shown publicly on the support page. `qrImage` must encode the same UPI ID. */

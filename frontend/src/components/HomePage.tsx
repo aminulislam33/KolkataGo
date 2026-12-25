@@ -16,9 +16,10 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
       <section className="relative overflow-hidden bg-[#F7F9FC] border-b border-slate-200/70 min-h-[calc(100dvh-4rem)] sm:min-h-0 flex flex-col justify-start">
         {/* Background illustration anchored cleanly at bottom (portrait on mobile, landscape on desktop) */}
         <picture className="pointer-events-none select-none">
-          <source media="(max-width: 639px)" srcSet="/hero-bg-mobile.jpg" />
+          <source media="(max-width: 639px)" srcSet="/hero-bg-mobile.webp" />
           <img
-            src="/hero-bg.jpg"
+            src="/hero-bg.webp"
+            fetchPriority="high"
             alt="Illustrated Kolkata skyline featuring Howrah Station, Howrah Bridge, Metro, tram, taxi, WBTC bus, and Victoria Memorial"
             className="pointer-events-none select-none absolute inset-x-0 bottom-0 w-full h-full object-cover object-bottom brightness-[1.02] saturate-[1.06] contrast-[0.98]"
           />
@@ -32,7 +33,7 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
           {/* Logo centerpiece */}
           <div className="mx-auto w-20 h-20 sm:w-28 sm:h-28 rounded-2xl sm:rounded-3xl bg-white/95 backdrop-blur-sm shadow-float border border-slate-200/80 p-1.5 sm:p-2 flex items-center justify-center mb-4 sm:mb-5">
             <img
-              src="/logo.png"
+              src="/logo.webp"
               alt={`${SITE_CONFIG.appName} logo`}
               className="w-full h-full object-contain"
             />
@@ -150,7 +151,7 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
         <div className="grid sm:grid-cols-2 gap-6">
           <FeatureCard
             index="01"
-            image="/feature-multimodal.jpg"
+            image="/feature-multimodal.webp"
             imageAlt="Kolkata train, Metro, bus, taxi, auto-rickshaw, and hand-pulled rickshaw connecting on one smartphone transit map"
             badgeClass="bg-[#004B8D] text-white"
             accentClass="text-[#004B8D] group-hover:text-[#003a6e]"
@@ -162,7 +163,7 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
           />
           <FeatureCard
             index="02"
-            image="/feature-directory.jpg"
+            image="/feature-directory.webp"
             imageAlt="Search bus routes and explore all 5 operational Kolkata Metro lines with stop lists and interchanges"
             badgeClass="bg-[#009B5D] text-white"
             accentClass="text-[#009B5D] group-hover:text-[#007f4c]"
@@ -174,7 +175,7 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
           />
           <FeatureCard
             index="03"
-            image="/feature-conditions.jpg"
+            image="/feature-conditions.webp"
             imageAlt="Live Kolkata conditions showing Open-Meteo rainfall tracking, waterlogging, traffic jams, roadblocks, and verified commuter reports"
             badgeClass="bg-[#D97706] text-white"
             accentClass="text-[#B45309] group-hover:text-[#92400E]"
@@ -186,7 +187,7 @@ export function HomePage({ stats, onNavigate }: HomePageProps) {
           />
           <FeatureCard
             index="04"
-            image="/feature-community.jpg"
+            image="/feature-community.webp"
             imageAlt="Community transit map workflow showing adding missing stops, OpenStreetMap and Wikipedia auto-fill, and 3 peer confirmations"
             badgeClass="bg-rose-600 text-white"
             accentClass="text-rose-600 group-hover:text-rose-700"
@@ -301,6 +302,7 @@ function FeatureCard({
           src={image}
           alt={imageAlt}
           loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-300"
         />
         <span

@@ -67,7 +67,7 @@ export function SiteFooter({ stats }: SiteFooterProps) {
           <div className="space-y-2 max-w-xs">
             <div className="flex items-center gap-2">
               <img
-                src="/logo.png"
+                src="/logo.webp"
                 alt=""
                 className="w-6 h-6 object-contain mix-blend-multiply shrink-0"
               />

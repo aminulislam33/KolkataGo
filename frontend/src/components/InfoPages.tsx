@@ -20,7 +20,7 @@ export function AboutPage({ stats, onNavigate }: PageProps) {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-10">
       <div className="flex flex-col sm:flex-row sm:items-center gap-5">
         <img
-          src="/logo.png"
+          src="/logo.webp"
           alt={SITE_CONFIG.appName}
           className="w-20 h-20 object-contain rounded-2xl bg-white p-2 border border-slate-200 shadow-sm shrink-0"
         />
@@ -294,7 +294,7 @@ export function ContactPage({ stats, onNavigate }: PageProps) {
     <div className="relative min-h-[calc(100dvh-4rem)] overflow-hidden bg-[#F7F9FC]">
       {/* Subtle line-art background featuring Howrah Bridge & Victoria Memorial */}
       <img
-        src="/contact-bg.jpg"
+        src="/contact-bg.webp"
         alt=""
         aria-hidden="true"
         className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-[76%_bottom] sm:object-right-bottom opacity-80 sm:opacity-85"

@@ -463,12 +463,13 @@ pub fn metro_is_open(route_id: &str, current_min: u16, is_sunday: bool) -> bool 
                 (6 * 60 + 50, 21 * 60 + 45)
             }
         }
-        // Green Line (East-West): ~06:55–21:40 Mon-Sat; ~09:00–21:40 Sunday
+        // Green Line (East-West): 06:00–22:30 Mon-Sat; 09:00–22:30 Sunday. The last trains leave
+        // both ends at 22:30.
         "metro_green" => {
             if is_sunday {
-                (9 * 60, 21 * 60 + 45)
+                (9 * 60, 22 * 60 + 30)
             } else {
-                (6 * 60 + 55, 21 * 60 + 45)
+                (6 * 60, 22 * 60 + 30)
             }
         }
         // Orange / Purple / Yellow lines: shorter daytime schedules
@@ -476,4 +477,21 @@ pub fn metro_is_open(route_id: &str, current_min: u16, is_sunday: bool) -> bool 
         _ => (6 * 60 + 30, 22 * 60),
     };
     m >= open && m <= close
+}
+
+#[cfg(test)]
+mod metro_hours_tests {
+    use super::metro_is_open;
+
+    #[test]
+    fn green_line_follows_its_published_hours() {
+        let open = |h: u16, m: u16, sunday| metro_is_open("metro_green", h * 60 + m, sunday);
+        assert!(!open(5, 59, false));
+        assert!(open(6, 0, false));
+        assert!(open(22, 30, false));
+        assert!(!open(22, 31, false));
+        assert!(!open(8, 59, true));
+        assert!(open(9, 0, true));
+        assert!(open(22, 30, true));
+    }
 }

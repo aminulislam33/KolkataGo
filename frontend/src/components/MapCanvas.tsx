@@ -3,6 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type {
   LatLng,
+  NetworkEdgeView,
   NetworkResponse,
   PlacePoint,
   RouteOption,
@@ -31,6 +32,36 @@ interface MapCanvasProps {
   onNodeClick: (node: TransitNode) => void;
   onReportClick?: (report: TransitReport) => void;
 }
+
+interface BackgroundLine {
+  layer: L.Polyline;
+  /** Position in `network.edges`, which live updates keep. */
+  edgeIndex: number;
+  status: NetworkEdgeView['status'];
+}
+
+function lineStyle(edge: NetworkEdgeView, hasActiveRoute: boolean): L.PolylineOptions {
+  const isSuspended = edge.status === 'suspended';
+  const isDisrupted = edge.status === 'congested' || edge.status === 'diverted';
+  const weight =
+    edge.mode === 'metro' ? 3.5 : edge.mode === 'rail' ? 2.6 : edge.mode === 'bus' ? 2.0 : 1.7;
+  return {
+    color: isSuspended ? '#DC2626' : edge.lineColor,
+    weight: isDisrupted ? weight + 0.8 : weight,
+    opacity: isSuspended ? 0.8 : hasActiveRoute ? 0.2 : isDisrupted ? 0.88 : 0.62,
+    dashArray: isSuspended
+      ? '5, 6'
+      : edge.mode === 'rail'
+      ? '8, 5'
+      : edge.mode === 'auto'
+      ? '2, 5'
+      : undefined,
+  };
+}
+
+/** Lines are drawn in batches, so the phone can respond to touches in between. */
+const LINES_PER_BATCH = 800;
+const LINES_PANE = 'network-lines';
 
 const KOLKATA_CENTER: [number, number] = [22.558, 88.368];
 
@@ -68,7 +99,16 @@ export function MapCanvas({
   const onMapPickRef = useRef(onMapPick);
   const onNodeClickRef = useRef(onNodeClick);
   const onReportClickRef = useRef(onReportClick);
-  const bgStyleItemsRef = useRef<{ layer: L.Polyline; normalOpacity: number; disrupted: boolean; suspended: boolean }[]>([]);
+  const bgLinesRef = useRef<BackgroundLine[]>([]);
+  const linesRendererRef = useRef<L.Canvas | null>(null);
+  const drawTimerRef = useRef<number | undefined>(undefined);
+  const drawnRef = useRef<{
+    nodes: TransitNode[];
+    edgeCount: number;
+    visibleModes: Record<TransportMode, boolean>;
+  } | null>(null);
+  const networkRef = useRef(network);
+  networkRef.current = network;
   const nodeMarkersRef = useRef<L.CircleMarker[]>([]);
   const hasActiveRouteRef = useRef(routes.length > 0);
   pickModeRef.current = pickMode;
@@ -111,6 +151,13 @@ export function MapCanvas({
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
+    // The network has a canvas of its own below the stops and the trip, so that changing those
+    // does not paint thousands of lines again.
+    const linesPane = map.createPane(LINES_PANE);
+    linesPane.style.zIndex = '390';
+    linesPane.style.pointerEvents = 'none';
+    linesRendererRef.current = L.canvas({ pane: LINES_PANE });
+
     bgLayerRef.current = L.layerGroup().addTo(map);
     nodeLayerRef.current = L.layerGroup().addTo(map);
     routeLayerRef.current = L.layerGroup().addTo(map);
@@ -126,8 +173,10 @@ export function MapCanvas({
     mapRef.current = map;
 
     return () => {
+      window.clearTimeout(drawTimerRef.current);
       map.remove();
       mapRef.current = null;
+      drawnRef.current = null;
     };
   }, []);
 
@@ -145,18 +194,37 @@ export function MapCanvas({
     const nodeGroup = nodeLayerRef.current;
     if (!bgGroup || !nodeGroup || !network) return;
 
+    // A live update keeps the stops and lines, so only the lines whose status changed are restyled.
+    const drawn = drawnRef.current;
+    if (
+      drawn &&
+      drawn.nodes === network.nodes &&
+      drawn.edgeCount === network.edges.length &&
+      drawn.visibleModes === visibleModes
+    ) {
+      for (const line of bgLinesRef.current) {
+        const edge = network.edges[line.edgeIndex];
+        if (edge.status === line.status) continue;
+        line.status = edge.status;
+        line.layer.setStyle(lineStyle(edge, hasActiveRouteRef.current));
+      }
+      return;
+    }
+    window.clearTimeout(drawTimerRef.current);
+    drawnRef.current = { nodes: network.nodes, edgeCount: network.edges.length, visibleModes };
+
     bgGroup.clearLayers();
     nodeGroup.clearLayers();
 
     const hasActiveRoute = hasActiveRouteRef.current;
-    const baseOpacity = hasActiveRoute ? 0.2 : 0.62;
-    const bgItems: { layer: L.Polyline; normalOpacity: number; disrupted: boolean; suspended: boolean }[] = [];
+    const bgLines: BackgroundLine[] = [];
     const nodeMarkers: L.CircleMarker[] = [];
 
     // Deduplicate bidirectional visual overlap by sorting node IDs.
     const drawnPairs = new Set<string>();
+    const toDraw: number[] = [];
 
-    for (const edge of network.edges) {
+    for (const [edgeIndex, edge] of network.edges.entries()) {
       if (edge.mode === 'walk') continue;
       if (!visibleModes[edge.mode]) continue;
 
@@ -164,30 +232,29 @@ export function MapCanvas({
       if (drawnPairs.has(pairKey)) continue;
       drawnPairs.add(pairKey);
 
-      const coords: [number, number][] = edge.polyline.map((p) => [p.lat, p.lng]);
-      const isSuspended = edge.status === 'suspended';
-      const isDisrupted = edge.status === 'congested' || edge.status === 'diverted';
-
-      const weight =
-        edge.mode === 'metro' ? 3.5 : edge.mode === 'rail' ? 2.6 : edge.mode === 'bus' ? 2.0 : 1.7;
-
-      const layer = L.polyline(coords, {
-        color: isSuspended ? '#DC2626' : edge.lineColor,
-        weight: isDisrupted ? weight + 0.8 : weight,
-        opacity: isSuspended ? 0.8 : isDisrupted && !hasActiveRoute ? 0.88 : baseOpacity,
-        dashArray: isSuspended
-          ? '5, 6'
-          : edge.mode === 'rail'
-          ? '8, 5'
-          : edge.mode === 'auto'
-          ? '2, 5'
-          : undefined,
-        lineCap: 'round',
-        lineJoin: 'round',
-        interactive: false,
-      }).addTo(bgGroup);
-      bgItems.push({ layer, normalOpacity: isDisrupted ? 0.88 : 0.62, disrupted: isDisrupted, suspended: isSuspended });
+      toDraw.push(edgeIndex);
     }
+
+    const drawBatch = (start: number) => {
+      // Conditions or the trip may have changed since the previous batch.
+      const edges = networkRef.current?.edges ?? network.edges;
+      for (const edgeIndex of toDraw.slice(start, start + LINES_PER_BATCH)) {
+        const edge = edges[edgeIndex];
+        if (!edge) continue;
+        const layer = L.polyline(edge.polyline, {
+          ...lineStyle(edge, hasActiveRouteRef.current),
+          renderer: linesRendererRef.current ?? undefined,
+          pane: LINES_PANE,
+          lineCap: 'round',
+          lineJoin: 'round',
+          interactive: false,
+        }).addTo(bgGroup);
+        bgLines.push({ layer, edgeIndex, status: edge.status });
+      }
+      const next = start + LINES_PER_BATCH;
+      if (next < toDraw.length) drawTimerRef.current = window.setTimeout(() => drawBatch(next), 30);
+    };
+    drawBatch(0);
 
     // Draw subtle station circles for Metro, Rail & major stops.
     for (const node of network.nodes) {
@@ -229,16 +296,17 @@ export function MapCanvas({
       nodeMarkers.push(marker);
     }
 
-    bgStyleItemsRef.current = bgItems;
+    bgLinesRef.current = bgLines;
     nodeMarkersRef.current = nodeMarkers;
   }, [network, visibleModes]);
 
   // Fast restyle when routes appear/clear instead of tearing down thousands of background layers.
   const hasRoutes = routes.length > 0;
   useEffect(() => {
-    for (const item of bgStyleItemsRef.current) {
-      if (item.suspended) continue;
-      item.layer.setStyle({ opacity: hasRoutes ? 0.2 : item.normalOpacity });
+    const edges = networkRef.current?.edges;
+    for (const line of edges ? bgLinesRef.current : []) {
+      if (line.status === 'suspended') continue;
+      line.layer.setStyle({ opacity: lineStyle(edges![line.edgeIndex], hasRoutes).opacity });
     }
     for (const marker of nodeMarkersRef.current) {
       marker.setStyle({

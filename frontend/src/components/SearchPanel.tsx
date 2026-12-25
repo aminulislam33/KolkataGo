@@ -28,7 +28,7 @@ import type {
 } from '../types/transit';
 import { api } from '../lib/api';
 import { searchKolkataPlaces, type GeocodedPlace } from '../lib/geocode';
-import { findNearestNodes, looksLikeCoordinates, scoreNodeMatch } from '../lib/searchMatch';
+import { findNearestNodes, looksLikeCoordinates, scoreNodeMatch, searchNodesLocally } from '../lib/searchMatch';
 import {
   clearRecentTrips,
   loadRecentTrips,
@@ -39,6 +39,7 @@ import {
   type SavedSlot,
 } from '../lib/storage';
 import { formatDistance, formatDuration, formatFare, MODE_META, NODE_TYPE_LABEL } from '../lib/format';
+import { pickHighlights } from '../lib/topRoutes';
 import { ItineraryDrawer } from './ItineraryDrawer';
 import type { ReportDraft } from './ReportModal';
 
@@ -53,6 +54,8 @@ interface SearchPanelProps {
   dayOfWeek: number | null;
   lastDepartInfo: { departAtIst: string; dayOfWeek: number } | null;
   routes: RouteOption[];
+  /** The best few of `routes`, shown until the visitor asks for the rest. */
+  shortList: RouteOption[];
   selectedRouteId: string | null;
   highlightedLegIndex: number | null;
   recentTripsVersion?: number;
@@ -60,6 +63,7 @@ interface SearchPanelProps {
   networkNodes?: TransitNode[];
   loadingRoutes: boolean;
   routeError: string | null;
+  onRetryRoutes: () => void;
   pickMode: 'origin' | 'destination' | 'report' | null;
   onUseGps: () => void;
   onSetOrigin: (place: PlacePoint | null) => void;
@@ -107,6 +111,7 @@ export function SearchPanel({
   dayOfWeek,
   lastDepartInfo,
   routes,
+  shortList,
   selectedRouteId,
   highlightedLegIndex,
   recentTripsVersion = 0,
@@ -114,6 +119,7 @@ export function SearchPanel({
   networkNodes,
   loadingRoutes,
   routeError,
+  onRetryRoutes,
   pickMode,
   onUseGps,
   onSetOrigin,
@@ -142,6 +148,7 @@ export function SearchPanel({
   const [geocoding, setGeocoding] = useState(false);
   const [geocodeMsg, setGeocodeMsg] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'list' | 'detail'>('list');
+  const [showAllRoutes, setShowAllRoutes] = useState(false);
   const [timePickerOpen, setTimePickerOpen] = useState(false);
   const [savedPlaces, setSavedPlaces] = useState<SavedPlacesMap>(() => loadSavedPlaces());
   const [recentTrips, setRecentTrips] = useState<RecentTrip[]>(() => loadRecentTrips());
@@ -175,7 +182,22 @@ export function SearchPanel({
   const pickedInSessionRef = useRef(false);
   const lastTypedQueryRef = useRef<{ field: 'origin' | 'destination'; text: string; hadResults: boolean } | null>(null);
 
+  const networkNodesRef = useRef(networkNodes);
+  networkNodesRef.current = networkNodes;
+
+  /** Stops come from the loaded network at once; the server is only asked until it is there. */
+  async function findStops(q: string, limit: number): Promise<TransitNode[]> {
+    const nodes = networkNodesRef.current;
+    if (nodes && q) return searchNodesLocally(nodes, q, limit);
+    return api.searchNodes(q, limit);
+  }
+
   const isIdleEmpty = !destination && !loadingRoutes && routes.length === 0;
+
+  // A new trip starts with the short list again.
+  useEffect(() => {
+    setShowAllRoutes(false);
+  }, [origin, destination]);
 
   useEffect(() => {
     setRecentTrips(loadRecentTrips());
@@ -523,15 +545,17 @@ export function SearchPanel({
     geocodeAbortRef.current?.abort();
 
     const reqId = ++searchReqIdRef.current;
+    if (networkNodesRef.current && q) {
+      setSuggestions(searchNodesLocally(networkNodesRef.current, q, 6));
+    }
     searchTimerRef.current = window.setTimeout(async () => {
       setGeocodeMsg(null);
-      let nodeList: TransitNode[] = [];
-      try {
-        nodeList = await api.searchNodes(q, 6);
-        if (searchReqIdRef.current === reqId) setSuggestions(nodeList);
-      } catch {
-        if (searchReqIdRef.current === reqId) setSuggestions([]);
-      }
+      const nodeSearch = findStops(q, 6)
+        .catch((): TransitNode[] => [])
+        .then((found) => {
+          if (searchReqIdRef.current === reqId) setSuggestions(found);
+          return found;
+        });
       let placeList: GeocodedPlace[] = [];
       if (q.length >= 2) {
         const ctrl = new AbortController();
@@ -549,6 +573,7 @@ export function SearchPanel({
         setPlaceSuggestions([]);
         setGeocoding(false);
       }
+      const nodeList = await nodeSearch;
       if (searchReqIdRef.current === reqId && q.length >= 2) {
         const hadResults = nodeList.length > 0 || placeList.length > 0;
         lastTypedQueryRef.current = { field: activeField, text: q, hadResults };
@@ -667,7 +692,7 @@ export function SearchPanel({
     try {
       // 1. Prefer exact, normalized, alias, or typo-tolerant transit hub match from our graph
       //    so queries like "BE College", "B. E. College", or "Sibpur" never snap to a distant landmark.
-      const nodes = looksLikeCoordinates(q) ? [] : await api.searchNodes(q, 1);
+      const nodes = looksLikeCoordinates(q) ? [] : await findStops(q, 1).catch(() => []);
       if (nodes.length > 0 && scoreNodeMatch(nodes[0], q, { includeZone: false }) >= 28) {
         applyPlace(field, {
           name: nodes[0].name,
@@ -788,7 +813,7 @@ export function SearchPanel({
             <ArrowLeft className="w-4 h-4" />
           </button>
           <img
-            src="/logo.png"
+            src="/logo.webp"
             alt="Kolkata Go"
             className="w-9 h-9 object-contain rounded-lg mix-blend-multiply shrink-0"
           />
@@ -1199,7 +1224,8 @@ export function SearchPanel({
       <div className={`flex-1 overflow-hidden flex flex-col ${sheetExpanded ? '' : 'hidden md:flex'}`}>
         {viewMode === 'detail' && selectedRoute ? (
           <ItineraryDrawer
-            key={`${selectedRoute.id}_${departAt ?? lastDepartInfo?.departAtIst ?? ''}_${dayOfWeek ?? lastDepartInfo?.dayOfWeek ?? ''}`}
+            // Starts afresh when the trains change, so old schedules never linger, but not on every refresh.
+            key={`${selectedRoute.id}_${departAt ?? ''}_${dayOfWeek ?? ''}_${selectedRoute.legs.map((l) => l.nextDeparture ?? '').join()}`}
             route={selectedRoute}
             departAtIst={departAt ?? lastDepartInfo?.departAtIst}
             dayOfWeek={dayOfWeek ?? lastDepartInfo?.dayOfWeek}
@@ -1246,8 +1272,15 @@ export function SearchPanel({
             )}
 
             {routeError && !loadingRoutes && (
-              <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700">
-                {routeError}
+              <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700 space-y-2" role="alert">
+                <p>{routeError}</p>
+                <button
+                  type="button"
+                  onClick={onRetryRoutes}
+                  className="rounded-lg bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 text-xs font-bold transition"
+                >
+                  Try again
+                </button>
               </div>
             )}
 
@@ -1275,7 +1308,7 @@ export function SearchPanel({
                               if (saved) onSetDestination(saved);
                               else handleSaveSlot(slot);
                             }}
-                            className="w-full px-3 py-2.5 flex items-center gap-2 text-left"
+                            className={`w-full pl-3 py-2.5 flex items-center gap-2 text-left ${saved ? 'pr-8' : 'pr-3'}`}
                           >
                             <span
                               className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
@@ -1299,11 +1332,12 @@ export function SearchPanel({
                             <button
                               type="button"
                               title={`Remove saved ${label}`}
+                              aria-label={`Remove saved ${label}`}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleClearSlot(slot);
                               }}
-                              className="absolute top-1.5 right-1.5 p-1 rounded-md text-slate-300 hover:text-rose-600 hover:bg-rose-50 opacity-0 group-hover:opacity-100 transition"
+                              className="absolute top-0.5 right-0.5 p-2 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:!opacity-100 transition"
                             >
                               <X className="w-3 h-3" />
                             </button>
@@ -1395,7 +1429,9 @@ export function SearchPanel({
                 {/* Quick Save Destination as Home / College */}
                 <div className="flex items-center justify-between gap-2 px-0.5">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    {routes.length} Route Option{routes.length === 1 ? '' : 's'}
+                    {showAllRoutes || shortList.length === routes.length
+                      ? `${routes.length} Route Option${routes.length === 1 ? '' : 's'}`
+                      : `Best ${shortList.length} of ${routes.length} Routes`}
                   </span>
                   <div className="flex items-center gap-1">
                     {(['home', 'college'] as const).map((slot) => {
@@ -1428,13 +1464,7 @@ export function SearchPanel({
 
                 {/* Quick Side-by-Side Comparison Strip */}
                 {routes.length >= 2 && (() => {
-                  const fastest = routes.reduce((a, b) => (a.totalTimeMin <= b.totalTimeMin ? a : b));
-                  const cheapest = routes.reduce((a, b) => (a.totalFareInr <= b.totalFareInr ? a : b));
-                  const fewest = routes.reduce((a, b) =>
-                    a.transfers < b.transfers || (a.transfers === b.transfers && a.totalTimeMin < b.totalTimeMin)
-                      ? a
-                      : b
-                  );
+                  const { fastest, cheapest, fewest } = pickHighlights(routes);
                   const items = [
                     { key: 'fast', title: 'Fastest', opt: fastest, primary: formatDuration(fastest.totalTimeMin), secondary: formatFare(fastest.totalFareInr) },
                     { key: 'cheap', title: 'Cheapest', opt: cheapest, primary: formatFare(cheapest.totalFareInr), secondary: formatDuration(cheapest.totalTimeMin) },
@@ -1483,7 +1513,7 @@ export function SearchPanel({
                   </div>
                 )}
 
-                {routes.map((opt) => {
+                {(showAllRoutes ? routes : shortList).map((opt) => {
                   const selected = opt.id === selectedRouteId;
                   return (
                     <button
@@ -1591,6 +1621,19 @@ export function SearchPanel({
                     </button>
                   );
                 })}
+
+                {shortList.length < routes.length && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllRoutes((v) => !v)}
+                    aria-expanded={showAllRoutes}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-[#004B8D]/40 py-3 text-xs font-bold text-[#004B8D] transition"
+                  >
+                    {showAllRoutes
+                      ? 'Show fewer routes'
+                      : `Show ${routes.length - shortList.length} more route${routes.length - shortList.length === 1 ? '' : 's'}`}
+                  </button>
+                )}
               </>
             )}
 

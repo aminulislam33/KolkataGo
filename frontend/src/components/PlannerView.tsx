@@ -1,7 +1,8 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Activity, AlertTriangle, Layers, LocateFixed, MapPin, X } from 'lucide-react';
 import type { TransportMode } from '../types/transit';
 import { MODE_META } from '../lib/format';
+import { shortListRoutes } from '../lib/topRoutes';
 import { useAppState } from '../state/AppState';
 import { ConditionsDrawer } from './ConditionsDrawer';
 import { MapLoadingPill } from './Loading';
@@ -58,6 +59,7 @@ export default function PlannerView() {
     snappedInfo,
     loadingRoutes,
     routeError,
+    retryRoutes,
     visibleModes,
     setVisibleModes,
     showIncidents,
@@ -85,6 +87,12 @@ export default function PlannerView() {
     handleResolve,
   } = useAppState();
 
+  // The map stays readable with the short list, even when the panel shows every route.
+  const shortList = useMemo(
+    () => shortListRoutes(routes, selectedRouteId),
+    [routes, selectedRouteId]
+  );
+
   const activeScenarioLabel = conditions?.scenarioLabel ?? 'Live Traffic';
   const activeReportsCount = conditions?.activeReports.length ?? 0;
 
@@ -98,7 +106,7 @@ export default function PlannerView() {
         origin={origin}
         gpsAccuracyMeters={gpsAccuracyMeters}
         destination={destination}
-        routes={routes}
+        routes={shortList}
         selectedRouteId={selectedRouteId}
         highlightedLegIndex={highlightedLegIndex}
         mobileSheetBottomRatio={mobileSheetBottomRatio}
@@ -124,6 +132,7 @@ export default function PlannerView() {
         dayOfWeek={dayOfWeek}
         lastDepartInfo={lastDepartInfo}
         routes={routes}
+        shortList={shortList}
         selectedRouteId={selectedRouteId}
         highlightedLegIndex={highlightedLegIndex}
         recentTripsVersion={recentTripsVersion}
@@ -131,6 +140,7 @@ export default function PlannerView() {
         networkNodes={network?.nodes}
         loadingRoutes={loadingRoutes}
         routeError={routeError}
+        onRetryRoutes={retryRoutes}
         pickMode={pickMode}
         onUseGps={handleUseGps}
         onSetOrigin={setOrigin}
@@ -176,7 +186,7 @@ export default function PlannerView() {
         <div className={`relative ${sheetObstructsTop ? 'pointer-events-none md:pointer-events-auto' : 'pointer-events-auto'}`}>
           <button
             onClick={() => setLayersOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-md border border-slate-200 px-3 md:px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-card hover:bg-slate-50 transition"
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/95 md:backdrop-blur-md border border-slate-200 px-3 md:px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-card hover:bg-slate-50 transition"
           >
             <Layers className="w-3.5 h-3.5 text-slate-500" />
             Layers
@@ -237,7 +247,7 @@ export default function PlannerView() {
 
         <button
           onClick={() => setConditionsOpen((v) => !v)}
-          className={`${sheetObstructsTop ? 'pointer-events-none md:pointer-events-auto' : 'pointer-events-auto'} inline-flex items-center gap-1.5 md:gap-2 rounded-full border px-3 md:px-3.5 py-2 text-xs font-semibold shadow-card backdrop-blur-md transition ${
+          className={`${sheetObstructsTop ? 'pointer-events-none md:pointer-events-auto' : 'pointer-events-auto'} inline-flex items-center gap-1.5 md:gap-2 rounded-full border px-3 md:px-3.5 py-2 text-xs font-semibold shadow-card md:backdrop-blur-md transition ${
             conditions?.scenario === 'heavy_monsoon'
               ? 'bg-sky-600 text-white border-sky-600'
               : conditions?.scenario === 'office_peak'
@@ -284,7 +294,7 @@ export default function PlannerView() {
         }}
         title={origin?.source === 'gps' ? 'Center on your live location' : 'Locate me with GPS'}
         aria-label="Center on live GPS location"
-        className={`fixed right-4 md:bottom-[112px] z-20 w-10 h-10 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-card flex items-center justify-center text-slate-700 hover:text-[#004B8D] hover:bg-white transition-all max-md:bottom-[var(--gps-btn-bottom)] ${
+        className={`fixed right-4 md:bottom-[112px] z-20 w-10 h-10 rounded-xl bg-white/95 md:backdrop-blur-md border border-slate-200 shadow-card flex items-center justify-center text-slate-700 hover:text-[#004B8D] hover:bg-white transition-all max-md:bottom-[var(--gps-btn-bottom)] ${
           sheetObstructsTop ? 'opacity-0 pointer-events-none md:opacity-100 md:pointer-events-auto' : 'opacity-100'
         }`}
         style={{ ['--gps-btn-bottom' as string]: `calc(${Math.round(mobileSheetBottomRatio * 100)}dvh + 12px)` }}
@@ -321,7 +331,10 @@ export default function PlannerView() {
       )}
 
       {toast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-full bg-slate-900/95 text-white px-4 py-2 text-xs font-medium shadow-float">
+        <div
+          role="status"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-max max-w-[calc(100vw-2rem)] text-center rounded-2xl bg-slate-900/95 text-white px-4 py-2 text-xs font-medium shadow-float"
+        >
           {toast}
         </div>
       )}
